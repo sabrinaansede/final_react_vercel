@@ -1,0 +1,611 @@
+/* AutiSi Plus — planes y suscripción */
+
+.autisi-plus-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  color: var(--color-ink);
+  background: var(--color-bg);
+}
+
+.autisi-plus-main {
+  width: 100%;
+  min-width: 0;
+  padding: var(--page-padding-top-mobile) var(--page-padding-horizontal-mobile) var(--page-padding-bottom-mobile);
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .autisi-plus-main {
+    padding: var(--page-padding-top-desktop) var(--page-padding-horizontal-xl) var(--page-padding-bottom-desktop);
+  }
+}
+
+/* Encabezado */
+
+.autisi-plus-heading {
+  margin-bottom: 28px;
+}
+
+.autisi-plus-eyebrow,
+.autisi-plus-plan-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-brand);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: .08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.autisi-plus-heading h1 {
+  margin: 10px 0 8px;
+  color: #444443;
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title);
+}
+
+.autisi-plus-heading > p {
+  max-width: 62ch;
+  margin: 0;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-text);
+}
+
+/* Estado actual de la cuenta */
+
+.autisi-plus-current {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid #D8E9F8;
+  border-radius: var(--radius-md);
+  background: #F2F9FE;
+}
+
+.autisi-plus-current-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  color: var(--color-brand);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.autisi-plus-current-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.autisi-plus-current-label {
+  display: block;
+  color: #647C99;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.autisi-plus-current-copy strong {
+  display: block;
+  margin-top: 2px;
+  color: #444443;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.autisi-plus-current-copy p {
+  margin: 3px 0 0;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+  line-height: 1.45;
+}
+
+.autisi-plus-signin {
+  flex: 0 0 auto;
+  color: var(--color-brand-dark);
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.autisi-plus-signin:hover {
+  color: var(--color-brand-dark);
+  text-decoration: underline;
+}
+
+/* Comparación de planes */
+
+.autisi-plus-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.autisi-plus-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 28px);
+  border: 1px solid #D9E8F6;
+  border-radius: var(--radius-lg);
+  background: #EFF6FD;
+  box-shadow: var(--shadow-sm);
+}
+
+.autisi-plus-card-featured {
+  border-color: #F0D5C9;
+  background: #FDF3EE;
+}
+
+.autisi-plus-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.autisi-plus-card-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  color: var(--color-brand);
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-card-title);
+}
+
+.autisi-plus-card-featured .autisi-plus-plan-kicker {
+  color: var(--color-coral);
+}
+
+.autisi-plus-card-featured .autisi-plus-card-heading h2 svg {
+  flex: 0 0 auto;
+  color: var(--color-coral);
+}
+
+.autisi-plus-card-featured .autisi-plus-card-heading h2 {
+  color: var(--color-coral);
+}
+
+.autisi-plus-plan-badge {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  color: var(--color-brand-dark);
+  background: #E4F1FC;
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.autisi-plus-coming-soon {
+  color: #B95B3E;
+  background: #FDEBE3;
+}
+
+.autisi-plus-price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 22px 0 6px;
+  color: #444443;
+  font-size: 27px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+}
+
+.autisi-plus-price span {
+  color: #7188A6;
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-medium);
+}
+
+.autisi-plus-coming-message {
+  margin: 20px 0 6px;
+  color: #444443;
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-subtitle);
+}
+
+.autisi-plus-card-description {
+  min-height: 42px;
+  margin: 0 0 14px;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-text);
+}
+
+.autisi-plus-price-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 20px;
+  padding: 11px 13px;
+  border: 1px solid #EDEFF3;
+  border-radius: var(--radius-sm);
+  background: #F8FAFC;
+  color: #647C99;
+  font-size: var(--font-size-label);
+  line-height: 1.45;
+}
+
+.autisi-plus-price-note svg {
+  flex: 0 0 17px;
+  margin-top: 1px;
+  color: var(--color-coral);
+}
+
+.autisi-plus-feature-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.autisi-plus-feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  color: #444443;
+  font-size: var(--font-size-meta);
+  line-height: 1.45;
+}
+
+.autisi-plus-feature-list li svg {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 4px;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  color: var(--color-brand);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.autisi-plus-card-featured .autisi-plus-feature-list li svg {
+  color: var(--color-coral);
+}
+
+.autisi-plus-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: auto;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: #FFFFFF;
+  background: var(--color-brand);
+  font: inherit;
+  font-size: var(--font-size-button);
+  font-weight: var(--font-weight-semibold);
+}
+
+.autisi-plus-button:disabled {
+  color: var(--color-brand-dark);
+  background: #E4F1FC;
+  cursor: not-allowed;
+}
+
+.autisi-plus-button-plus:disabled {
+  color: #B95B3E;
+  background: #FDEBE3;
+}
+
+/* Sección inferior: plataforma en comunidad */
+
+.autisi-plus-sustainability {
+  margin-top: 28px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid #E2EAF2;
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.autisi-plus-sustainability-heading {
+  margin-bottom: 20px;
+  max-width: 640px;
+}
+
+.autisi-plus-sustainability-heading h2 {
+  margin: 6px 0 8px;
+  color: #444443;
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-section);
+}
+
+.autisi-plus-sustainability-heading p {
+  margin: 0;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-text);
+}
+
+.autisi-plus-sustainability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.autisi-plus-support-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid #E6EDF3;
+  border-radius: var(--radius-md);
+  background: #F8FAFC;
+}
+
+.autisi-plus-alliance-card {
+  border-color: #CDE9E5;
+  background: #F3FAF9;
+}
+
+.autisi-plus-featured-places-card {
+  border-color: #F3D9CF;
+  background: #FDF6F3;
+}
+
+.autisi-plus-support-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  color: #2C8F87;
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.autisi-plus-featured-places-card .autisi-plus-support-icon {
+  color: var(--color-coral);
+}
+
+.autisi-plus-support-card.autisi-plus-alliance-card h3 {
+  color: #2FA8A0;
+}
+
+.autisi-plus-support-card.autisi-plus-featured-places-card h3 {
+  color: var(--color-coral);
+}
+
+.autisi-plus-support-card h3 {
+  margin: 14px 0 5px;
+  color: #444443;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-card-title);
+}
+
+.autisi-plus-support-card > p {
+  margin: 0;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-text);
+}
+
+.autisi-plus-support-card ul {
+  display: grid;
+  width: 100%;
+  gap: 10px;
+  margin: 15px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.autisi-plus-support-card li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #444443;
+  font-size: var(--font-size-meta);
+  line-height: 1.4;
+}
+
+.autisi-plus-support-card li svg {
+  flex: 0 0 auto;
+  padding: 4px;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  color: var(--color-brand);
+  background: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.autisi-plus-alliance-card li:nth-child(even) svg {
+  color: #2C8F87;
+}
+
+.autisi-plus-support-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: auto;
+  padding: 8px 15px;
+  border-radius: var(--radius-full);
+  color: #2C8F87;
+  background: var(--color-white);
+  border: 1px solid #CDE9E5;
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.autisi-plus-support-link:hover {
+  color: #2C8F87;
+  background: #E4F4F2;
+  text-decoration: none;
+}
+
+.autisi-plus-featured-places-card .autisi-plus-support-link:hover {
+  color: #B95B3E;
+  background: #FBEFEA;
+}
+
+.autisi-plus-featured-places-card .autisi-plus-support-link {
+  color: #B95B3E;
+  border-color: #F3D9CF;
+}
+
+.autisi-plus-place-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  margin: 16px 0;
+  padding: 12px 13px;
+  border-radius: var(--radius-sm);
+  color: #6D625E;
+  background: var(--color-white);
+  font-size: var(--font-size-label);
+  line-height: 1.45;
+}
+
+.autisi-plus-place-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 3px;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  color: var(--color-coral);
+  background: var(--color-white);
+}
+
+/* Nota de pagos */
+
+.autisi-plus-payment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid #E2EAF2;
+  border-radius: var(--radius-sm);
+  color: #647C99;
+  background: #F9FBFD;
+}
+
+.autisi-plus-payment-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  padding: 3px;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  color: var(--color-brand);
+  background: var(--color-white);
+}
+
+.autisi-plus-payment-note p {
+  margin: 0;
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-text);
+}
+
+.autisi-plus-payment-note strong {
+  color: #444443;
+}
+
+/* Tablet: apilar planes antes */
+
+@media (max-width: 860px) {
+  .autisi-plus-plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Móvil */
+
+@media (max-width: 700px) {
+  .autisi-plus-heading {
+    margin-bottom: 22px;
+  }
+
+  .autisi-plus-current {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    margin-bottom: 18px;
+  }
+
+  .autisi-plus-current-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .autisi-plus-signin {
+    align-self: center;
+    font-size: var(--font-size-label);
+  }
+
+  .autisi-plus-card {
+    padding: 20px;
+    border-radius: var(--radius-md);
+  }
+
+  .autisi-plus-card-description {
+    min-height: 0;
+  }
+
+  .autisi-plus-coming-message {
+    font-size: var(--font-size-body);
+  }
+
+  .autisi-plus-sustainability {
+    margin-top: 20px;
+    padding: 18px 16px;
+  }
+
+  .autisi-plus-sustainability-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .autisi-plus-support-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .autisi-plus-card-heading {
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .autisi-plus-card-heading h2 {
+    font-size: 20px;
+  }
+
+  .autisi-plus-price {
+    font-size: 24px;
+  }
+}

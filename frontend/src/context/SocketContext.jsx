@@ -1,18 +1,24 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { io } from 'socket.io-client'
 import Toast from '../components/toast.jsx'
+import { useAuth } from './AuthContext.jsx'
 
 const SocketContext = createContext(null)
 
 export const useSocket = () => useContext(SocketContext)
 
 export const SocketProvider = ({ children }) => {
+  const { token } = useAuth()
   const [socket, setSocket] = useState(null)
   const [toast, setToast] = useState(null)
 
   useEffect(() => {
+    if (!token) {
+      setSocket(null)
+      return undefined
+    }
     const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'
-    const s = io(BACKEND, { transports: ['websocket'], reconnection: true })
+    const s = io(BACKEND, { transports: ['websocket'], reconnection: true, auth: { token } })
     setSocket(s)
 
     s.on('connect', () => {
@@ -63,7 +69,7 @@ export const SocketProvider = ({ children }) => {
     return () => {
       s.disconnect()
     }
-  }, [])
+  }, [token])
 
   return (
     <SocketContext.Provider value={{ socket }}>

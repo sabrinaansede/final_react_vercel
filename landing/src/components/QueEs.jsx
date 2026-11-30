@@ -1,63 +1,29 @@
-import { Heart, Map, Users, Award } from 'lucide-react'
+import { ArrowRight, BookOpen, Compass, ListChecks } from 'lucide-react'
+import { APP_URL } from '../config/appUrl.js'
 
-const QueEs = () => {
-  const features = [
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto bg-blue-100 rounded-2xl flex items-center justify-center">
-          <Heart className="w-8 h-8 text-blue-500" fill="currentColor" />
-        </div>
-      ),
-      title: 'Encontrá calma',
-      description: 'Descubrí espacios tranquilos adaptados a tus necesidades sensoriales.',
-    },
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto bg-blue-100 rounded-2xl flex items-center justify-center">
-          <Map className="w-8 h-8 text-primary" />
-        </div>
-      ),
-      title: 'Explorá el mapa',
-      description: 'Navegá por un mapa interactivo con lugares certificados cerca tuyo.',
-    },
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto bg-blue-100 rounded-2xl flex items-center justify-center">
-          <Users className="w-8 h-8 text-blue-500" />
-        </div>
-      ),
-      title: 'Comunidad',
-      description: 'Conectá con otras familias y compartí experiencias en un espacio seguro.',
-    },
-    {
-      icon: (
-        <div className="w-16 h-16 mx-auto bg-blue-100 rounded-2xl flex items-center justify-center">
-          <Award className="w-8 h-8 text-blue-500" />
-        </div>
-      ),
-      title: 'Lugares certificados',
-      description: 'Accedé a espacios verificados con estándares de accesibilidad sensorial.',
-    },
-  ]
-
-  return (
-    <section id="que-es" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((feature, index) => (
-            <div
-              key={index}
-              className="bg-white p-6 rounded-3xl border border-gray-100 shadow-md hover:shadow-xl transition-all duration-300 text-center hover:-translate-y-1"
-            >
-              <div className="mb-4">{feature.icon}</div>
-              <h3 className="text-lg font-extrabold text-navy mb-2">{feature.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{feature.description}</p>
-            </div>
-          ))}
+const QueEs = () => (
+  <section id="que-es" className="about-section section-anchor">
+    <div className="about-layout">
+      <div className="about-copy">
+        <p className="section-kicker">Conocé AutiSi</p>
+        <h2>Un espacio para acompañarte en cada experiencia.</h2>
+        <p className="section-lead">
+          AutiSi reúne herramientas, información y experiencias para comprender,
+          acompañar y facilitar la vida cotidiana de las personas autistas y sus familias.
+        </p>
+        <a className="text-link" href={APP_URL}>Descubrí todo lo que ofrece AutiSi <ArrowRight size={17} aria-hidden="true" /></a>
+        <div className="about-points" aria-label="Qué podés hacer en AutiSi">
+          <span><Compass size={17} aria-hidden="true" /> Explorar</span>
+          <span><ListChecks size={17} aria-hidden="true" /> Prepararte</span>
+          <span><BookOpen size={17} aria-hidden="true" /> Informarte</span>
         </div>
       </div>
-    </section>
-  )
-}
+
+      <div className="about-visual">
+        <img className="about-family-photo" src="/assets/autismo.jpg" alt="Una persona adulta acompaña a un niño durante una actividad en casa" width="1077" height="716" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+)
 
 export default QueEs

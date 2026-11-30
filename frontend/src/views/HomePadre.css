@@ -1,0 +1,189 @@
+.home-family-page {
+  min-height: 100vh;
+  background: #f5f7f9;
+  color: #344458;
+  font-family: var(--font-family-sans, Inter, sans-serif);
+}
+
+.home-family-container {
+  padding-top: 30px;
+  padding-bottom: 72px;
+}
+
+.family-welcome {
+  position: relative;
+  display: grid;
+  min-height: 236px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+  align-items: center;
+  overflow: hidden;
+  margin-bottom: 30px;
+  padding: 34px 42px;
+  border: 1px solid #e1edf5;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(37 68 96 / 5%);
+}
+
+.family-welcome-copy { position: relative; z-index: 2; max-width: 650px; padding-right: 18px; }
+.family-eyebrow, .family-section-kicker { display: block; color: #287f79; font-size: var(--font-size-label); font-weight: 750; letter-spacing: .11em; line-height: 1.45; text-transform: uppercase; }
+.family-welcome h1 { margin: 10px 0 2px; color: #19365b; font-size: var(--font-size-h1); font-weight: 700; line-height: 1.2; }
+.family-welcome-title { margin: 0; color: #19365b; font-size: var(--font-size-h2); font-weight: 600; line-height: 1.3; }
+.family-welcome-description { max-width: 480px; margin: 10px 0 16px; color: #637386; font-size: var(--font-size-body); line-height: 1.5; }
+.family-account-badge { display: inline-flex; min-height: 31px; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid #d4ebe8; border-radius: 999px; background: #eef9f7; color: #287f79; font-size: var(--font-size-label); font-weight: 650; }
+.family-welcome-art { position: relative; display: grid; min-height: 190px; place-items: center; }
+.family-welcome-art img { position: relative; z-index: 1; width: min(100%, 285px); max-height: 205px; object-fit: contain; }
+.family-art-orbit { position: absolute; border: 1px solid rgb(67 161 242 / 14%); border-radius: 50%; }
+.family-art-orbit-one { width: 205px; height: 205px; }
+.family-art-orbit-two { width: 155px; height: 155px; border-color: rgb(89 194 186 / 24%); }
+.family-welcome-actions { position: absolute; z-index: 3; top: 18px; right: 20px; display: flex; gap: 8px; }
+.family-welcome-actions button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #e6edf2; border-radius: 13px; background: #fff; color: #53677e; cursor: pointer; transition: border-color .18s ease, color .18s ease, background .18s ease; }
+.family-welcome-actions button:hover { border-color: #b8d9f1; background: #f8fcff; color: #287fce; }
+
+.family-people-section, .family-actions-section { margin-top: 24px; }
+.family-people-section { scroll-margin-top: 105px; }
+.family-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
+.family-section-heading h2 { margin: 5px 0 0; color: #19365b; font-size: var(--font-size-h2); font-weight: 650; line-height: 1.3; }
+.family-actions-section .family-section-heading h2 { color: #19365b; }
+.family-section-heading > div > p { max-width: 800px; margin: 8px 0 0; color: #667689; font-size: var(--font-size-meta); line-height: 1.5; }
+.family-section-icon { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: #e9f5fd; color: #287fce; }
+.family-people-loading, .family-state-card { display: flex; align-items: center; gap: 18px; padding: 22px 24px; border: 1px solid #d7eaf5; border-radius: 18px; background: #eff8fe; box-shadow: 0 4px 16px rgb(37 68 96 / 4%); }
+.family-people-loading { min-height: 93px; color: #667689; font-size: 13px; }
+.family-state-card { min-height: 132px; }
+.family-state-icon { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border-radius: 16px; background: #dff0fc; color: #287fce; }
+.family-state-card h3 { margin: 0; color: #19365b; font-size: var(--font-size-h3); font-weight: 700; line-height: 1.35; }
+.family-state-card p { max-width: 780px; margin: 5px 0 0; color: #536d83; font-size: var(--font-size-meta); line-height: 1.5; }
+.family-inline-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 11px; padding: 0; border: 0; background: transparent; color: #287fce; font: inherit; font-size: var(--font-size-label); font-weight: 700; cursor: pointer; }
+.family-inline-link:hover { color: #1e679f; }
+.family-state-error { border-color: #f4d7d1; background: #fffaf9; }
+.family-state-error .family-state-icon { background: #fff0ec; color: #bd563f; }
+
+.family-people-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.family-person-card { display: grid; min-width: 0; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 17px; border: 1px solid #e6edf2; border-radius: 17px; background: #fff; box-shadow: 0 4px 16px rgb(37 68 96 / 3%); }
+.family-person-avatar { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 15px; background: #eaf8f6; color: #287f79; font-size: var(--font-size-body); font-weight: 700; }
+.family-person-copy { min-width: 0; }
+.family-person-copy h3 { overflow: hidden; margin: 0; color: #19365b; font-size: var(--font-size-h3); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.family-person-status { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: #287f79; font-size: var(--font-size-label); font-weight: 650; }
+.family-person-copy p { margin: 5px 0 0; color: #748295; font-size: var(--font-size-meta); line-height: 1.5; }
+.family-person-manage { display: inline-flex; align-items: center; gap: 3px; padding: 8px 5px 8px 8px; border: 0; border-radius: 8px; background: transparent; color: #287fce; font: inherit; font-size: var(--font-size-label); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.family-person-manage:hover { background: #f2f8fd; }
+
+.family-actions-section { padding: 0; border: 0; background: transparent; }
+.family-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.family-action-card { position: relative; display: flex; min-width: 0; min-height: 142px; align-items: center; gap: 16px; padding: 22px; border: 1px solid transparent; border-radius: 18px; color: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 16px rgb(37 68 96 / 4%); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.family-action-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(37 68 96 / 9%); }
+.family-action-card:focus-visible, .family-inline-link:focus-visible, .family-welcome-actions button:focus-visible { outline: 3px solid rgb(67 161 242 / 45%); outline-offset: 3px; }
+.family-action-blue-card { border-color: #cfe5f6; background: #eaf5fe; }
+.family-action-teal-card { border-color: #cce9e4; background: #eaf8f6; }
+.family-action-coral-card { border-color: #f2d9d1; background: #fdf0ec; }
+.family-action-magenta-card { border-color: #ead6e3; background: #f9edf4; }
+.family-action-professional-card { border-color: #efe4c5; background: #fff8e8; }
+.family-action-plus-card { border-color: #d8def2; background: #f0f2fb; }
+.family-action-icon { display: grid; width: 54px; height: 54px; flex: 0 0 auto; place-items: center; border-radius: 16px; background: rgb(255 255 255 / 76%); }
+.family-action-blue { background: #eaf4fd; color: #287fce; }
+.family-action-teal { background: #eaf8f6; color: #287f79; }
+.family-action-coral { background: #fff0ec; color: #c6533e; }
+.family-action-magenta { background: #f8edf4; color: #8c2865; }
+.family-action-professional { background: #fff; color: #a77a18; }
+.family-action-plus { background: #fff; color: #5264a5; }
+.family-action-copy { display: grid; min-width: 0; gap: 5px; flex: 1; }
+.family-action-copy strong { color: #19365b; font-size: var(--font-size-h3); font-weight: 700; line-height: 1.35; }
+.family-action-copy small { color: #718094; font-size: var(--font-size-meta); line-height: 1.5; }
+.family-action-arrow { flex: 0 0 auto; color: #526e87; }
+
+@media (min-width: 768px) {
+  .family-action-professional-card { grid-column: 1; width: 100%; justify-self: stretch; }
+}
+
+@media (max-width: 1050px) {
+  .family-welcome { padding: 30px; }
+  .family-person-card { grid-template-columns: 44px minmax(0, 1fr); }
+  .family-person-manage { grid-column: 2; justify-self: start; margin-top: -5px; }
+}
+
+@media (max-width: 767px) {
+  .home-family-page { min-height: calc(100vh - var(--nav-h, 94px)); }
+  .home-family-container { padding-top: 18px; padding-bottom: calc(var(--mobile-nav-h, 68px) + 28px); }
+  .family-welcome { min-height: 0; grid-template-columns: minmax(0, 1fr) 108px; margin-bottom: 25px; padding: 25px 18px 20px; border-radius: 19px; }
+  .family-welcome-copy { padding-right: 0; }
+  .family-eyebrow, .family-section-kicker { font-size: var(--font-size-label); }
+  .family-welcome h1 { margin-top: 12px; font-size: var(--font-size-h2); }
+  .family-welcome-title { max-width: 340px; margin-top: 4px; font-size: var(--font-size-h3); }
+  .family-welcome-description { max-width: 420px; margin: 9px 0 13px; font-size: var(--font-size-meta); }
+  .family-account-badge { min-height: 28px; font-size: var(--font-size-label); }
+  .family-welcome-art { width: 100%; min-height: 120px; align-self: end; margin: 0; }
+  .family-welcome-art img { width: 100%; max-height: 132px; }
+  .family-art-orbit-one { width: 112px; height: 112px; }
+  .family-art-orbit-two { width: 83px; height: 83px; }
+  .family-welcome-actions { top: 12px; right: 12px; gap: 5px; }
+  .family-welcome-actions button { width: 34px; height: 34px; border-radius: 11px; }
+  .family-welcome-actions button svg { width: 17px; height: 17px; }
+  .family-people-section, .family-actions-section { margin-top: 24px; }
+  .family-section-heading { gap: 10px; margin-bottom: 13px; }
+  .family-section-heading h2 { font-size: var(--font-size-section-header-mobile); }
+  .family-section-heading > div > p { font-size: var(--font-size-meta); }
+  .family-section-icon { width: 40px; height: 40px; border-radius: 13px; }
+  .family-state-card { align-items: flex-start; gap: 12px; padding: 17px 15px; border-radius: 15px; }
+  .family-state-icon { width: 44px; height: 44px; border-radius: 13px; }
+  .family-state-card h3 { font-size: var(--font-size-card-title-mobile); }
+  .family-state-card p { font-size: var(--font-size-meta); }
+  .family-people-grid { grid-template-columns: 1fr; gap: 9px; }
+  .family-person-card { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; padding: 13px; border-radius: 15px; }
+  .family-person-avatar { width: 40px; height: 40px; border-radius: 13px; font-size: var(--font-size-body); }
+  .family-person-copy h3 { font-size: var(--font-size-card-title-mobile); }
+  .family-person-status { font-size: var(--font-size-label); }
+  .family-person-copy p { font-size: var(--font-size-meta); }
+  .family-person-manage { grid-column: auto; align-self: center; justify-self: end; margin: 0; padding-inline: 3px; font-size: var(--font-size-label); }
+  .family-actions-grid { grid-template-columns: 1fr; gap: 9px; }
+  .family-action-card { min-height: 96px; gap: 13px; padding: 15px; border-radius: 15px; }
+  .family-action-icon { width: 46px; height: 46px; border-radius: 13px; }
+  .family-action-copy strong { font-size: var(--font-size-subtitle-mobile); }
+  .family-action-copy small { font-size: var(--font-size-label); }
+}
+
+@media (max-width: 380px) {
+  .family-welcome { grid-template-columns: minmax(0, 1fr) 75px; padding-inline: 14px; }
+  .family-welcome-art img { width: 100%; max-height: 112px; }
+  .family-welcome-title { font-size: var(--font-size-h3); }
+  .family-person-card { grid-template-columns: 38px minmax(0, 1fr); }
+  .family-person-manage { grid-column: 2; justify-self: start; margin-top: -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family-welcome-actions button, .family-action-card { transition: none; }
+}
+
+/* Typography follows the charcoal and gray palette used across AutiSi. */
+.home-family-page {
+  --family-heading-color: var(--color-ink, #444443);
+  --family-copy-color: var(--color-text-secondary, #6b7280);
+}
+
+.home-family-page,
+.home-family-page * {
+  font-family: var(--font-family-sans, Inter, sans-serif);
+}
+
+.home-family-page .family-welcome h1,
+.home-family-page .family-welcome-title,
+.home-family-page .family-section-heading h2,
+.home-family-page .family-state-card h3,
+.home-family-page .family-person-copy h3,
+.home-family-page .family-action-copy strong {
+  color: var(--family-heading-color);
+}
+
+.home-family-page .family-welcome-description,
+.home-family-page .family-section-heading > div > p,
+.home-family-page .family-state-card p,
+.home-family-page .family-person-copy p,
+.home-family-page .family-action-copy small,
+.home-family-page .family-eyebrow,
+.home-family-page .family-section-kicker,
+.home-family-page .family-account-badge,
+.home-family-page .family-person-status,
+.home-family-page .family-person-manage,
+.home-family-page .family-inline-link,
+.home-family-page .family-people-loading {
+  color: var(--family-copy-color);
+}

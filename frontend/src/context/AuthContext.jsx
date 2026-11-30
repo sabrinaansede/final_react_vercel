@@ -65,10 +65,21 @@ export function AuthProvider({ children }) {
     window.dispatchEvent(new Event("storage"));
   };
 
+  const updateUser = (partialUser) => {
+    setUser((prev) => {
+      const next = { ...(prev || {}), ...partialUser };
+      try {
+        localStorage.setItem("usuario", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    window.dispatchEvent(new Event("storage"));
+  };
+
   const isAdmin = user?.isAdmin === true;
 
   return (
-    <AuthContext.Provider value={{ user, token, guestMode, isAdmin, login, logout, enterGuestMode }}>
+    <AuthContext.Provider value={{ user, token, guestMode, isAdmin, login, logout, enterGuestMode, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,320 +1,291 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Users,
+  Activity,
+  Bell,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
   MapPin,
   MessageSquare,
-  Star,
-  Clock,
-  Bell,
-  FileText,
-  Stethoscope,
   RefreshCw,
-  Activity,
-  Mail,
-  Calendar
+  Star,
+  Stethoscope,
+  Users,
 } from 'lucide-react';
-import axios from 'axios';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import AdminPageLayout from './AdminPageLayout.jsx';
 
-const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com';
+
+const asList = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return null;
+};
+
+const requestData = async (path, token) => {
+  const response = await fetch(`${API_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload.message || payload.error || `Error HTTP ${response.status}`);
+  }
+  return payload;
+};
+
+const formatActivityDate = (value) => {
+  if (!value) return 'Fecha no disponible';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Fecha no disponible';
+  return new Intl.DateTimeFormat('es-AR', {
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+  }).format(date);
+};
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-  const [stats, setStats] = useState({
-    usuarios: 0,
-    lugares: 0,
-    publicaciones: 0,
-    reseñas: 0,
-    profesionales: 0,
-    articulos: 0,
-  });
-  const [recentActivities, setRecentActivities] = useState([]);
+  const { token } = useAuth();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [stats, setStats] = useState({
+    lugares: null,
+    pendientes: null,
+    usuarios: null,
+    profesionales: null,
+    publicaciones: null,
+    resenas: null,
+  });
+  const [activities, setActivities] = useState([]);
+
+  const fetchDashboardData = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
+
+    const results = await Promise.allSettled([
+      requestData('/api/lugares/todos', token),
+      requestData('/api/lugares/estadisticas', token),
+      requestData('/api/profesionales'),
+      requestData('/api/comunidad/posts'),
+      requestData('/api/resenas'),
+    ]);
+
+    const [placesResult, placeStatsResult, professionalsResult, postsResult, reviewsResult] = results;
+    const errors = [];
+    const getList = (result, name) => {
+      if (result.status === 'rejected') {
+        errors.push(`${name}: ${result.reason?.message || 'no disponible'}`);
+        return null;
+      }
+      const list = asList(result.value);
+      if (!list) errors.push(`${name}: el servidor devolvió un formato inesperado`);
+      return list;
+    };
+
+    const places = getList(placesResult, 'Lugares');
+    const professionals = getList(professionalsResult, 'Profesionales');
+    const posts = getList(postsResult, 'Publicaciones');
+    const reviews = getList(reviewsResult, 'Reseñas');
+    let pendingPlaces = null;
+    if (placeStatsResult.status === 'fulfilled' && Number.isFinite(placeStatsResult.value?.data?.pendientes)) {
+      pendingPlaces = placeStatsResult.value.data.pendientes;
+    } else {
+      errors.push('Pendientes: no se pudo obtener la estadística de moderación');
+    }
+
+    setStats({
+      lugares: places?.length ?? null,
+      pendientes: pendingPlaces,
+      // No existe una ruta de listado o conteo global de usuarios en la API actual.
+      usuarios: null,
+      profesionales: professionals?.length ?? null,
+      // La API de comunidad limita su respuesta a las últimas 200 publicaciones.
+      publicaciones: posts?.length ?? null,
+      resenas: reviews?.length ?? null,
+    });
+
+    const latestPlaces = (places || []).map((place) => ({
+      id: `lugar-${place._id}`,
+      type: 'lugar',
+      title: place.nombre || 'Lugar sin nombre',
+      detail: place.estado === 'pendiente' ? 'Propuesta pendiente' : 'Lugar registrado',
+      date: place.createdAt,
+    }));
+    const latestPosts = (posts || []).map((post) => ({
+      id: `post-${post._id}`,
+      type: 'publicacion',
+      title: post.text || 'Publicación sin texto',
+      detail: post.author ? `Por ${post.author}` : 'Publicación de la comunidad',
+      date: post.createdAt,
+    }));
+
+    setActivities(
+      [...latestPlaces, ...latestPosts]
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
+        .slice(0, 8),
+    );
+    if (errors.length) setLoadError(`Algunos datos no pudieron cargarse. ${errors.join(' · ')}`);
+    setLoading(false);
+  }, [token]);
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [fetchDashboardData]);
 
-  const fetchDashboardData = async () => {
-    try {
-      setLoading(true);
-      // En una implementación real, estos datos vendrían del backend
-      // Por ahora usamos datos de ejemplo
-      setStats({
-        usuarios: 1247,
-        lugares: 89,
-        publicaciones: 456,
-        reseñas: 1234,
-        profesionales: 45,
-        articulos: 23,
-      });
+  const metricCards = [
+    { label: 'Lugares cargados', value: stats.lugares, icon: MapPin, tint: 'blue', path: '/admin/lugares' },
+    { label: 'Pendientes de aprobación', value: stats.pendientes, icon: Clock, tint: 'coral', path: '/admin/lugares' },
+    { label: 'Usuarios registrados', value: stats.usuarios, icon: Users, tint: 'turquoise', note: 'No disponible en la API actual' },
+    { label: 'Profesionales', value: stats.profesionales, icon: Stethoscope, tint: 'turquoise' },
+    { label: 'Publicaciones', value: stats.publicaciones, icon: MessageSquare, tint: 'magenta', note: 'Máximo expuesto por la API: 200' },
+    { label: 'Reseñas', value: stats.resenas, icon: Star, tint: 'blue' },
+  ];
 
-      setRecentActivities([
-        { id: 1, type: 'lugar', message: 'Nuevo lugar agregado: "Café Posible"', time: 'Hace 5 minutos', user: 'Admin' },
-        { id: 2, type: 'usuario', message: 'Nuevo usuario registrado: María G.', time: 'Hace 12 minutos', user: 'Sistema' },
-        { id: 3, type: 'publicacion', message: 'Publicación reportada en Comunidad', time: 'Hace 25 minutos', user: 'Usuario' },
-        { id: 4, type: 'resena', message: 'Nueva reseña en "Bullrich APADEA"', time: 'Hace 1 hora', user: 'Juan P.' },
-        { id: 5, type: 'lugar', message: 'Lugar actualizado: "Abasto APADEA"', time: 'Hace 2 horas', user: 'Admin' },
-        { id: 6, type: 'profesional', message: 'Nuevo profesional agregado: Dr. García', time: 'Hace 3 horas', user: 'Admin' },
-      ]);
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const pendingTasks = stats.pendientes > 0
+    ? [{
+        label: 'Lugares pendientes de aprobación',
+        count: stats.pendientes,
+        path: '/admin/lugares',
+        icon: MapPin,
+      }]
+    : [];
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <div className="w-10 h-10 border-3 border-gray-200 border-t-[#43A1F2] rounded-full animate-spin"></div>
-        <p className="text-gray-600">Cargando dashboard...</p>
-      </div>
-    );
-  }
-
-  const getActivityIcon = (type) => {
-    switch (type) {
-      case 'lugar': return { icon: MapPin, bg: 'bg-blue-100', color: 'text-[#43A1F2]', label: 'Lugar' };
-      case 'usuario': return { icon: Users, bg: 'bg-green-100', color: 'text-green-600', label: 'Usuario' };
-      case 'publicacion': return { icon: MessageSquare, bg: 'bg-purple-100', color: 'text-purple-600', label: 'Publicación' };
-      case 'resena': return { icon: Star, bg: 'bg-yellow-100', color: 'text-yellow-600', label: 'Reseña' };
-      case 'profesional': return { icon: Stethoscope, bg: 'bg-pink-100', color: 'text-pink-600', label: 'Profesional' };
-      default: return { icon: MessageSquare, bg: 'bg-gray-100', color: 'text-gray-600', label: 'General' };
-    }
-  };
+  const activityIcon = (type) => type === 'lugar'
+    ? { Icon: MapPin, tint: 'blue' }
+    : { Icon: MessageSquare, tint: 'turquoise' };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <aside className="w-72 bg-white border-r border-gray-200 flex flex-col fixed h-full">
-        {/* User Profile */}
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#43A1F2] to-[#2E7BB8] flex items-center justify-center text-white font-semibold text-lg">
-              {user?.nombre ? user.nombre.charAt(0).toUpperCase() : 'A'}
+    <AdminPageLayout
+      title="Resumen"
+      description="Panel general de administración"
+      mobileTitle="Panel general de administración"
+      mobileDescription="Resumen"
+      actionButton={
+        <button
+          type="button"
+          onClick={fetchDashboardData}
+          disabled={loading}
+          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#43a1f2] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#338bd8] disabled:cursor-wait disabled:opacity-60 sm:px-4"
+        >
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+          <span className="hidden sm:inline">Actualizar</span>
+        </button>
+      }
+    >
+        <div className="admin-summary-content">
+          {loadError && (
+            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ec7054]/25 bg-white px-4 py-3 text-sm text-slate-700">
+              <span>{loadError}</span>
+              <button type="button" onClick={fetchDashboardData} className="font-semibold text-[#267cc3] hover:underline">Reintentar</button>
             </div>
-            <div>
-              <h3 className="font-semibold text-gray-900">{user?.nombre || 'Administrador'}</h3>
-              <p className="text-xs text-gray-500 flex items-center gap-1">
-                <Mail size={12} />
-                {user?.email || 'admin@autisi.com'}
-              </p>
+          )}
+
+          <section aria-label="Indicadores principales" className="admin-summary__stats grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {metricCards.map(({ label, value, icon: Icon, tint, path, note }) => {
+              const content = (
+                <>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tint === 'blue' ? 'bg-[#43a1f2]/10 text-[#3187d2]' : tint === 'turquoise' ? 'bg-[#59c2ba]/15 text-[#248d86]' : tint === 'coral' ? 'bg-[#ec7054]/10 text-[#c45a44]' : 'bg-[#961e67]/10 text-[#961e67]'}`}>
+                    <Icon size={19} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-2xl font-semibold leading-tight tabular-nums text-slate-900">{loading && value === null ? '—' : value === null ? '—' : value.toLocaleString('es-AR')}</span>
+                    <span className="mt-1 block text-sm font-medium leading-snug text-slate-600">{label}</span>
+                    {note && <span className="mt-1 block text-xs leading-snug text-slate-400">{note}</span>}
+                  </span>
+                  {path && <ChevronRight size={17} className="shrink-0 text-slate-400" aria-hidden="true" />}
+                </>
+              );
+              const className = `admin-summary__stat-card flex min-w-0 items-center gap-3 rounded-xl border bg-white px-3 py-3 text-left shadow-[0_2px_10px_rgba(15,23,42,0.035)] ${path ? 'border-slate-200 transition hover:border-[#43a1f2]/50 hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#43a1f2]' : 'border-slate-200'}`;
+              return path ? (
+                <button key={label} type="button" onClick={() => navigate(path)} className={className}>{content}</button>
+              ) : (
+                <div key={label} className={className}>{content}</div>
+              );
+            })}
+          </section>
+
+          <section className="admin-summary__attention rounded-xl border border-slate-200 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.035)] sm:p-5" aria-labelledby="admin-attention-title">
+            <div className="admin-summary__attention-heading mb-4 flex items-start justify-between gap-4">
+              <div>
+                <h2 id="admin-attention-title" className="text-base font-semibold text-slate-900">Necesita tu atención</h2>
+                <p className="mt-1 text-sm text-slate-500">Tareas administrativas pendientes</p>
+              </div>
+              {pendingTasks.length > 0 && <span className="rounded-full bg-[#ec7054]/10 px-2.5 py-1 text-xs font-semibold text-[#b84935]">{pendingTasks.reduce((sum, task) => sum + task.count, 0)} pendientes</span>}
             </div>
+            {loading && stats.pendientes === null ? (
+              <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">Consultando pendientes…</p>
+            ) : pendingTasks.length ? (
+              <div className="admin-summary__tasks divide-y divide-slate-100">
+                {pendingTasks.map(({ label, count, path, icon: Icon }) => (
+                  <button key={label} type="button" onClick={() => navigate(path)} className="admin-summary__task flex w-full items-center gap-3 py-3 text-left first:pt-0 last:pb-0">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#ec7054]/10 text-[#c45a44]"><Icon size={18} /></span>
+                    <span className="min-w-0 flex-1 text-sm font-medium text-slate-700">{label}</span>
+                    <span className="rounded-full bg-[#ec7054]/10 px-2.5 py-1 text-sm font-semibold text-[#b84935]">{count}</span>
+                    <ChevronRight size={17} className="text-slate-400" />
+                  </button>
+                ))}
+              </div>
+            ) : stats.pendientes === null ? (
+              <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">No se pudo consultar la moderación de lugares.</p>
+            ) : (
+              <div className="flex items-center gap-3 rounded-lg bg-[#59c2ba]/10 px-4 py-3">
+                <CheckCircle2 size={19} className="shrink-0 text-[#278d86]" />
+                <p className="text-sm text-slate-700">No hay tareas pendientes por ahora.</p>
+              </div>
+            )}
+          </section>
+
+          <div className="admin-summary__lower-grid grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
+            <section className="admin-summary__panel min-w-0 rounded-xl border border-slate-200 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.035)]" aria-labelledby="admin-activity-title">
+              <div className="admin-summary__panel-header flex items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-5">
+                <div>
+                  <h2 id="admin-activity-title" className="text-base font-semibold text-slate-900">Actividad reciente</h2>
+                  <p className="mt-1 text-sm text-slate-500">Lugares y publicaciones disponibles en el sistema</p>
+                </div>
+                <Activity size={19} className="text-[#43a1f2]" />
+              </div>
+              {activities.length ? (
+                <ul className="admin-summary__activity-list">
+                  {activities.map((activity) => {
+                    const { Icon, tint } = activityIcon(activity.type);
+                    return (
+                      <li key={activity.id} className="admin-summary__activity-item">
+                        <span className={`admin-summary__activity-icon ${tint === 'blue' ? 'is-blue' : 'is-turquoise'}`} aria-hidden="true"><Icon size={17} /></span>
+                        <span className="admin-summary__activity-copy">
+                          <span className="admin-summary__activity-title">{activity.title}</span>
+                          <span className="admin-summary__activity-detail">{activity.detail}</span>
+                        </span>
+                        <time className="admin-summary__activity-time">{formatActivityDate(activity.date)}</time>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="px-5 py-8 text-center text-sm text-slate-500">{loading ? 'Cargando actividad…' : 'No hay actividad disponible para mostrar.'}</p>
+              )}
+            </section>
+
+            <section className="admin-summary__panel admin-summary__quick-actions min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.035)] sm:p-5" aria-labelledby="admin-quick-actions-title">
+              <h2 id="admin-quick-actions-title" className="text-base font-semibold text-slate-900">Accesos rápidos</h2>
+              <p className="mt-1 text-sm text-slate-500">Atajos a herramientas disponibles</p>
+              <div className="admin-summary__quick-list mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
+                {[
+                  { label: 'Gestionar lugares', path: '/admin/lugares', icon: MapPin, tint: 'blue' },
+                  { label: 'Profesionales', path: '/admin/profesionales', icon: Stethoscope, tint: 'turquoise' },
+                  { label: 'Notificaciones', path: '/admin/notificaciones', icon: Bell, tint: 'coral' },
+                ].map(({ label, path, icon: Icon, tint }) => (
+                  <button key={path} type="button" onClick={() => navigate(path)} className="flex min-w-0 items-center gap-3 rounded-lg border border-slate-100 px-3 py-3 text-left text-sm font-medium text-slate-700 transition hover:border-slate-200 hover:bg-slate-50">
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${tint === 'blue' ? 'bg-[#43a1f2]/10 text-[#3187d2]' : tint === 'turquoise' ? 'bg-[#59c2ba]/15 text-[#248d86]' : 'bg-[#ec7054]/10 text-[#c45a44]'}`}><Icon size={16} /></span>
+                    <span className="min-w-0 flex-1">{label}</span>
+                    <ChevronRight size={16} className="shrink-0 text-slate-400" />
+                  </button>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 p-4 overflow-y-auto">
-          <ul className="space-y-1">
-            <li>
-              <button
-                onClick={() => navigate('/admin')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium bg-[#43A1F2] text-white transition-colors"
-              >
-                <Activity size={18} />
-                <span>Resumen</span>
-              </button>
-            </li>
-            <li>
-              <button
-                onClick={() => navigate('/admin/profesionales')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-              >
-                <Stethoscope size={18} />
-                <span>Profesionales</span>
-              </button>
-            </li>
-            <li>
-              <button
-                onClick={() => navigate('/admin/contenido')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-              >
-                <FileText size={18} />
-                <span>Contenido</span>
-              </button>
-            </li>
-            <li>
-              <button
-                onClick={() => navigate('/admin/notificaciones')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-              >
-                <Bell size={18} />
-                <span>Notificaciones</span>
-              </button>
-            </li>
-            <li>
-              <button
-                onClick={() => navigate('/admin/lugares')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-              >
-                <MapPin size={18} />
-                <span>Lugares</span>
-              </button>
-            </li>
-            <li>
-              <button
-                onClick={() => navigate('/admin/comunidad')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-              >
-                <MessageSquare size={18} />
-                <span>Comunidad</span>
-              </button>
-            </li>
-            <li>
-              <button
-                onClick={() => navigate('/admin/usuarios')}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-              >
-                <Users size={18} />
-                <span>Usuarios</span>
-              </button>
-            </li>
-          </ul>
-        </nav>
-
-        {/* Quick Actions */}
-        <div className="p-4 border-t border-gray-200">
-          <h4 className="text-xs font-semibold text-gray-500 uppercase mb-3 px-2">Acciones Rápidas</h4>
-          <div className="space-y-1">
-            <button
-              onClick={() => navigate('/admin/profesionales')}
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <Stethoscope size={16} />
-              <span>Crear Profesional</span>
-            </button>
-            <button
-              onClick={() => navigate('/admin/contenido')}
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <FileText size={16} />
-              <span>Publicar Contenido</span>
-            </button>
-            <button
-              onClick={() => navigate('/admin/notificaciones')}
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors"
-            >
-              <Bell size={16} />
-              <span>Enviar Notificación</span>
-            </button>
-            <button
-              onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
-            >
-              <LogOut size={16} />
-              <span>Cerrar Sesión</span>
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <main className="flex-1 ml-72">
-        {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Panel de Administración</h1>
-              <p className="text-sm text-gray-500 mt-1">Bienvenido al panel de administración, {user?.nombre?.split(' ')[0] || 'Administrador'}. Gestiona profesionales, contenido y configura la plataforma.</p>
-            </div>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-lg hover:bg-[#2E7BB8] transition-colors flex items-center gap-2"
-            >
-              <RefreshCw size={16} />
-              Actualizar
-            </button>
-          </div>
-        </header>
-
-        {/* Content */}
-        <div className="p-8">
-          {/* Metrics Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <Users size={20} className="text-[#43A1F2]" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">{stats.usuarios.toLocaleString()}</div>
-                  <div className="text-sm text-gray-500">Usuarios Registrados</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center">
-                  <MapPin size={20} className="text-green-600" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">{stats.lugares}</div>
-                  <div className="text-sm text-gray-500">Lugares Cargados</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
-                  <MessageSquare size={20} className="text-purple-600" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">{stats.publicaciones}</div>
-                  <div className="text-sm text-gray-500">Publicaciones</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center">
-                  <Star size={20} className="text-orange-600" />
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-gray-900">{stats.reseñas.toLocaleString()}</div>
-                  <div className="text-sm text-gray-500">Reseñas</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
-              <h3 className="text-lg font-bold text-gray-900">Actividad Reciente</h3>
-            </div>
-            <div className="p-6">
-              <div className="space-y-4">
-                {recentActivities.slice(0, 5).map((activity) => {
-                  const { icon: ActivityIcon, bg, color } = getActivityIcon(activity.type);
-                  return (
-                    <div key={activity.id} className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${bg} ${color} flex-shrink-0`}>
-                        <ActivityIcon size={18} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">{activity.message}</p>
-                        <p className="text-xs text-gray-500">{activity.time}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+    </AdminPageLayout>
   );
 };
 

@@ -96,8 +96,9 @@ const EmergencyMode = ({ isOpen, onClose }) => {
             <button
               onClick={() => setSelectedOption(null)}
               className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              aria-label="Volver a opciones de emergencia"
             >
-              <X size={20} className="text-gray-600" />
+              <X size={20} className="text-gray-600" aria-hidden="true" />
             </button>
           </div>
           
@@ -111,8 +112,9 @@ const EmergencyMode = ({ isOpen, onClose }) => {
                 <a
                   href="tel:1112345678"
                   className="p-3 bg-[#43A1F2] text-white rounded-full hover:bg-[#2E7BB8] transition-colors"
+                  aria-label="Llamar a Mamá"
                 >
-                  <Phone size={20} />
+                  <Phone size={20} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -126,8 +128,9 @@ const EmergencyMode = ({ isOpen, onClose }) => {
                 <a
                   href="tel:1123456789"
                   className="p-3 bg-[#43A1F2] text-white rounded-full hover:bg-[#2E7BB8] transition-colors"
+                  aria-label="Llamar a Papá"
                 >
-                  <Phone size={20} />
+                  <Phone size={20} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -141,8 +144,9 @@ const EmergencyMode = ({ isOpen, onClose }) => {
                 <a
                   href="tel:1134567890"
                   className="p-3 bg-[#43A1F2] text-white rounded-full hover:bg-[#2E7BB8] transition-colors"
+                  aria-label="Llamar a Dra. Martínez"
                 >
-                  <Phone size={20} />
+                  <Phone size={20} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -177,7 +181,7 @@ const EmergencyMode = ({ isOpen, onClose }) => {
               <AlertTriangle size={32} className="text-white md:size-40" />
             </div>
           </div>
-          <h2 className="text-2xl md:text-[38px] font-bold text-slate-800 mb-2">Modo de Emergencia</h2>
+          <h1 className="text-2xl md:text-[38px] font-bold text-slate-800 mb-2">Modo de Emergencia</h1>
           <p className="text-sm md:text-[18px] text-slate-600">Seleccioná una opción para recibir ayuda rápidamente.</p>
         </div>
         
@@ -197,7 +201,7 @@ const EmergencyMode = ({ isOpen, onClose }) => {
                     <Icon size={32} className="hidden md:block" />
                   </div>
                   <div className="flex-1 ml-3 md:ml-4 text-left">
-                    <h3 className="text-base md:text-xl font-bold text-slate-800 mb-1">{option.title}</h3>
+                    <span className="text-base md:text-xl font-bold text-slate-800 mb-1">{option.title}</span>
                     <p className="text-xs md:text-base text-slate-600">{option.description}</p>
                   </div>
                   <div className="p-2 md:p-3 bg-slate-100 rounded-full ml-2 flex-shrink-0">

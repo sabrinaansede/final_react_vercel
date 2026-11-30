@@ -2,7 +2,23 @@
 import mongoose from 'mongoose';
 import Usuario from "../models/usuario.model.js";
 import Reseña from "../models/resenas.model.js";
-const crearUsuario = async ( request, response) =>{
+import Vinculacion from "../models/vinculacion.model.js";
+
+const getAuthUserId = (req) => req.user?.id || req.user?._id;
+
+const toPublicUser = (usuario) => {
+  if (!usuario) return null;
+  const obj = typeof usuario.toObject === "function" ? usuario.toObject() : { ...usuario };
+  delete obj.password;
+  return obj;
+};
+
+const loadAuthenticatedUser = async (req) => {
+  const id = getAuthUserId(req);
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
+  return Usuario.findById(id);
+};
+const crearUsuario = async ( request, response ) =>{
     const body = request.body;
     const nuevoUsuario =  new Usuario(body);
     const usuario = await nuevoUsuario.save();
@@ -10,47 +26,52 @@ const crearUsuario = async ( request, response) =>{
     response.json({ msg: "Usuario creado", data: usuario});
 }
 
-const listarUsuario = async ( request, response) =>{
+const listarUsuario = async ( request, response ) =>{
     const usuarios = await Usuario.find();
     response.json( {data: usuarios });
 }
 
-const getUserById = async ( request, response) => {
+const getUserById = async ( request, response ) => {
     const id = request.params.id;
     const user = await Usuario.findById(id);
     if( user){
-        response.status(200).json( {data: user});
+        response.status(200).json({ data: user});
     } else {
         response.status(404).json({ msg: 'Usuario no Encontrado'});
     }
 }
 
-const deleteUserById = async ( request, response) => {
-    const id = request.params.id;
-    const user = await Usuario.findByIdAndDelete(id);
-    if( user){
-        response.status(200).json( {data: user});
-    } else {
+const deleteUserById = async ( request, response ) => {
+  const id = request.params.id;
+  const user = await Usuario.findByIdAndDelete(id);
+  if( user){
+        response.status(200).json({ data: user});
+  } else {
         response.status(404).json({ msg: 'Usuario no Encontrado'});
-    }
+  }
 }
-const updeteUserById = async ( request, response) => {
-    const id = request.params.id;
-    const body = request.body;
 
-    const user = await Usuario.findByIdAndUpdate(id, body);
-    if( user){
-        response.status(200).json( {data: user});
-    } else {
-        response.status(404).json({ msg: 'Usuario no Encontrado'});
-    }
-}
+// Función vulnerable eliminada por seguridad - no permitir actualización arbitraria de usuarios
+// const updeteUserById = async ( request, response) => {
+//   const id = request.params.id;
+//   const body = request.body;
+//   const user = await Usuario.findByIdAndUpdate(id, body);
+//   if( user){
+//         response.status(200).json({ data: user});
+//   } else {
+//         response.status(404).json({ msg: 'Usuario no Encontrado'});
+//   }
+// }
 
 // Obtener estadísticas del usuario
 const obtenerEstadisticas = async (req, res) => {
   try {
-    console.log('Obteniendo estadísticas para el usuario:', req.params.id);
     const usuarioId = req.params.id;
+    const authUserId = getAuthUserId(req);
+
+    if (!authUserId || String(usuarioId) !== String(authUserId)) {
+      return res.status(403).json({ error: 'No tenés permiso para consultar estas estadísticas' });
+    }
     
     // Verificar que el ID del usuario sea válido
     if (!usuarioId || !mongoose.Types.ObjectId.isValid(usuarioId)) {
@@ -87,10 +108,10 @@ const obtenerEstadisticas = async (req, res) => {
 
     // Obtener actividades recientes (últimas 5)
     const actividades = await Reseña.find({ usuario: usuarioId })
-      .sort({ fechaCreacion: -1 })
+      .sort({ creadoEn: -1 })
       .limit(5)
       .populate('lugar', 'nombre')
-      .select('puntuacion comentario lugar fechaCreacion');
+      .select('puntuacion comentario lugar creadoEn');
 
     console.log(`Se encontraron ${actividades.length} actividades recientes`);
 
@@ -103,7 +124,7 @@ const obtenerEstadisticas = async (req, res) => {
         actividadesRecientes: actividades.map(act => ({
           tipo: 'resena',
           mensaje: `Publicaste una reseña en ${act.lugar?.nombre || 'un lugar'}`,
-          fecha: act.fechaCreacion,
+          fecha: act.creadoEn || act.createdAt,
           lugar: act.lugar?._id
         }))
       }
@@ -120,11 +141,220 @@ const obtenerEstadisticas = async (req, res) => {
   }
 };
 
-export { 
-  crearUsuario, 
-  listarUsuario, 
-  getUserById, 
-  deleteUserById, 
-  updeteUserById,
-  obtenerEstadisticas 
+const obtenerPerfil = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+    return res.json({ data: toPublicUser(usuario) });
+  } catch (error) {
+    console.error("Error al obtener perfil:", error);
+    return res.status(500).json({ message: "Error al obtener el perfil" });
+  }
+};
+
+const obtenerPerfilComunidad = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: 'El perfil solicitado no es válido.' });
+    }
+    const usuario = await Usuario.findById(id).select('_id nombre createdAt');
+    if (!usuario) return res.status(404).json({ message: 'No encontramos este perfil.' });
+    return res.json({ data: usuario });
+  } catch (error) {
+    console.error('Error al obtener perfil público de Comunidad:', error);
+    return res.status(500).json({ message: 'No se pudo cargar el perfil.' });
+  }
+};
+
+const actualizarPerfil = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+
+    const { nombre, telefono, tipoUsuario } = req.body || {};
+
+    // Bloquear explícitamente cambios a isAdmin
+    if (req.body?.isAdmin !== undefined) {
+      return res.status(403).json({ message: "No tenés permiso para modificar este campo" });
+    }
+    if (tipoUsuario !== undefined && tipoUsuario !== usuario.tipoUsuario) {
+      return res.status(403).json({ message: "El tipo de cuenta no se puede cambiar desde el perfil" });
+    }
+
+    if (typeof nombre === "string") {
+      const nombreLimpio = nombre.trim();
+      if (!nombreLimpio) {
+        return res.status(400).json({ message: "El nombre no puede estar vacío" });
+      }
+      usuario.nombre = nombreLimpio;
+    }
+
+    if (telefono !== undefined) {
+      const telefonoLimpio = String(telefono || "").trim();
+      usuario.telefono = telefonoLimpio || undefined;
+    }
+
+    await usuario.save();
+    return res.json({ data: toPublicUser(usuario) });
+  } catch (error) {
+    console.error("Error al actualizar perfil:", error);
+    return res.status(500).json({ message: "Error al actualizar el perfil" });
+  }
+};
+
+const listarPersonasACargo = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+    if (usuario.tipoUsuario !== "padre") {
+      return res.status(403).json({ message: "Solo las cuentas de padre, madre o acompañante pueden gestionar personas a cargo" });
+    }
+    return res.json({ data: usuario.personasACargo || [] });
+  } catch (error) {
+    console.error("Error al listar personas a cargo:", error);
+    return res.status(500).json({ message: "Error al obtener las personas a cargo" });
+  }
+};
+
+const crearPersonaACargo = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+    if (usuario.tipoUsuario !== "padre") {
+      return res.status(403).json({ message: "Solo las cuentas de padre, madre o acompañante pueden agregar personas a cargo" });
+    }
+
+    const nombre = String(req.body?.nombre || "").trim();
+    const apellido = String(req.body?.apellido || "").trim();
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    if (!nombre) {
+      return res.status(400).json({ message: "El nombre de la persona a cargo es obligatorio" });
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ message: "Ingresá un email válido para la cuenta AutiSi o dejalo vacío" });
+    }
+
+    const fechaNacimiento = req.body?.fechaNacimiento || undefined;
+    const notas = String(req.body?.notas || "").trim();
+
+    usuario.personasACargo.push({
+      apellido,
+      nombre,
+      email,
+      fechaNacimiento: fechaNacimiento || undefined,
+      notas,
+    });
+    await usuario.save();
+
+    const creada = usuario.personasACargo[usuario.personasACargo.length - 1];
+    return res.status(201).json({ data: creada });
+  } catch (error) {
+    console.error("Error al crear persona a cargo:", error);
+    return res.status(500).json({ message: "Error al crear la persona a cargo" });
+  }
+};
+
+const actualizarPersonaACargo = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+    if (usuario.tipoUsuario !== "padre") {
+      return res.status(403).json({ message: "Solo las cuentas de padre, madre o acompañante pueden editar personas a cargo" });
+    }
+
+    const persona = usuario.personasACargo.id(req.params.personaId);
+    if (!persona) {
+      return res.status(404).json({ message: "Persona a cargo no encontrada" });
+    }
+
+    if (req.body?.nombre !== undefined) {
+      const nombre = String(req.body.nombre).trim();
+      if (!nombre) {
+        return res.status(400).json({ message: "El nombre de la persona a cargo es obligatorio" });
+      }
+      persona.nombre = nombre;
+    }
+    if (req.body?.apellido !== undefined) {
+      persona.apellido = String(req.body.apellido || "").trim();
+    }
+    if (req.body?.email !== undefined) {
+      const email = String(req.body.email || "").trim().toLowerCase();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ message: "Ingresá un email válido para la cuenta AutiSi o dejalo vacío" });
+      }
+      persona.email = email;
+    }
+    if (req.body?.fechaNacimiento !== undefined) {
+      persona.fechaNacimiento = req.body.fechaNacimiento || undefined;
+    }
+    if (req.body?.notas !== undefined) {
+      persona.notas = String(req.body.notas || "").trim();
+    }
+
+    await usuario.save();
+    return res.json({ data: persona });
+  } catch (error) {
+    console.error("Error al actualizar persona a cargo:", error);
+    return res.status(500).json({ message: "Error al actualizar la persona a cargo" });
+  }
+};
+
+const eliminarPersonaACargo = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+    if (usuario.tipoUsuario !== "padre") {
+      return res.status(403).json({ message: "Solo las cuentas de padre, madre o acompañante pueden eliminar personas a cargo" });
+    }
+
+    const persona = usuario.personasACargo.id(req.params.personaId);
+    if (!persona) {
+      return res.status(404).json({ message: "Persona a cargo no encontrada" });
+    }
+
+    const relacionExistente = await Vinculacion.findOne({
+      familiarId: usuario._id,
+      perfilAcompanamientoId: persona._id,
+      estado: { $in: ["pendiente", "activa"] },
+    });
+    if (relacionExistente) {
+      return res.status(409).json({ message: "No se puede eliminar este perfil mientras tenga una solicitud pendiente o un vínculo activo." });
+    }
+
+    persona.deleteOne();
+    await usuario.save();
+    return res.json({ message: "Persona a cargo eliminada", data: { _id: req.params.personaId } });
+  } catch (error) {
+    console.error("Error al eliminar persona a cargo:", error);
+    return res.status(500).json({ message: "Error al eliminar la persona a cargo" });
+  }
+};
+
+export {
+  crearUsuario,
+  listarUsuario,
+  getUserById,
+  deleteUserById,
+  // updeteUserById, // Eliminado por seguridad - no permite actualización arbitraria
+  obtenerEstadisticas,
+  obtenerPerfil,
+  obtenerPerfilComunidad,
+  actualizarPerfil,
+  listarPersonasACargo,
+  crearPersonaACargo,
+  actualizarPersonaACargo,
+  eliminarPersonaACargo,
 };

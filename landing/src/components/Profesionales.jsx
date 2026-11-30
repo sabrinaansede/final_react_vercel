@@ -129,6 +129,7 @@ const ProfessionalCard = ({ professional, onViewProfile }) => {
 
       <button
         onClick={() => onViewProfile(professional)}
+        aria-label={`Ver perfil de ${professional.name}`}
         className="w-full bg-primary text-white py-3 rounded-full font-bold text-sm hover:bg-primary-dark transition-colors"
       >
         Ver perfil
@@ -178,7 +179,7 @@ const ProfileModal = ({ professional, onClose }) => {
 
         <div className="px-6 py-6 space-y-5">
           <div>
-            <h4 className="text-sm font-extrabold text-navy mb-2">Sobre el profesional</h4>
+            <h3 className="text-sm font-extrabold text-navy mb-2">Sobre el profesional</h3>
             <p className="text-sm text-text-muted leading-relaxed">{professional.description}</p>
           </div>
 
@@ -197,7 +198,7 @@ const ProfileModal = ({ professional, onClose }) => {
           </div>
 
           <div>
-            <h4 className="text-sm font-extrabold text-navy mb-2">Contacto</h4>
+            <h3 className="text-sm font-extrabold text-navy mb-2">Contacto</h3>
             <div className="space-y-2">
               <a
                 href={`mailto:${professional.email}`}

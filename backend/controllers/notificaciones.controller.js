@@ -1,5 +1,7 @@
 import PushSubscription from "../models/pushSubscription.model.js";
 import Notificacion from "../models/notificacion.model.js";
+import Usuario from "../models/usuario.model.js";
+import mongoose from "mongoose";
 import webpush from "web-push";
 
 // Configurar VAPID keys
@@ -60,16 +62,25 @@ export const subscribeToPush = async (req, res) => {
 // Enviar notificación push
 export const sendNotification = async (req, res) => {
   try {
-    const { titulo, mensaje, tipo, url, targetAudience, targetUsers } = req.body;
+    const { titulo, mensaje, tipo, url } = req.body;
+    const targetAudience = req.body?.targetAudience || 'all';
+    const rawTargetUsers = req.body?.targetUsers;
+    const targetUsers = Array.isArray(rawTargetUsers) ? [...new Set(rawTargetUsers.map(String))] : [];
     const enviadoPor = req.user.id;
 
     if (!titulo || !mensaje) {
       return res.status(400).json({ message: "Título y mensaje son requeridos" });
     }
+    if (!['all', 'registered', 'specific'].includes(targetAudience)) {
+      return res.status(400).json({ message: "Audiencia de notificación inválida" });
+    }
+    if (targetAudience === 'specific' && (!targetUsers.length || targetUsers.some((id) => !mongoose.Types.ObjectId.isValid(id)))) {
+      return res.status(400).json({ message: "Indicá destinatarios válidos para esta notificación" });
+    }
 
     // Obtener suscripciones activas según el público objetivo
     let subscriptions;
-    if (targetAudience === 'specific' && targetUsers && targetUsers.length > 0) {
+    if (targetAudience === 'specific') {
       subscriptions = await PushSubscription.find({
         usuario: { $in: targetUsers },
         isActive: true,
@@ -78,10 +89,6 @@ export const sendNotification = async (req, res) => {
       subscriptions = await PushSubscription.find({ isActive: true });
     } else {
       subscriptions = await PushSubscription.find({ isActive: true });
-    }
-
-    if (subscriptions.length === 0) {
-      return res.status(404).json({ message: "No hay suscripciones activas" });
     }
 
     // Preparar payload de la notificación
@@ -130,7 +137,22 @@ export const sendNotification = async (req, res) => {
     // Emitir evento en tiempo real a través de Socket.IO
     try {
       const io = req.app && req.app.get && req.app.get('io');
-      if (io) io.emit('new-notification', newNotificacion);
+      if (io) {
+        const recipientIds = newNotificacion.targetAudience === 'specific'
+          ? newNotificacion.targetUsers.map((id) => String(id))
+          : (await Usuario.find({}, '_id').lean()).map((user) => String(user._id));
+        const payloadForClient = {
+          _id: newNotificacion._id,
+          titulo: newNotificacion.titulo,
+          mensaje: newNotificacion.mensaje,
+          tipo: newNotificacion.tipo,
+          url: newNotificacion.url,
+          enviadoAt: newNotificacion.enviadoAt,
+        };
+        for (const recipientId of new Set(recipientIds)) {
+          io.to(`user:${recipientId}`).emit('new-notification', payloadForClient);
+        }
+      }
     } catch (e) {
       console.warn('No se pudo emitir evento socket (notificación):', e.message);
     }
@@ -155,7 +177,7 @@ export const getUserNotifications = async (req, res) => {
       $or: [
         { targetAudience: 'all' },
         { targetAudience: 'registered' },
-        { targetUsers: usuarioId },
+        { targetAudience: 'specific', targetUsers: usuarioId },
       ],
     })
       .sort({ enviadoAt: -1 })
@@ -179,8 +201,18 @@ export const markNotificationAsRead = async (req, res) => {
   try {
     const { notificationId } = req.params;
     const usuarioId = req.user.id;
+    if (!mongoose.Types.ObjectId.isValid(notificationId)) {
+      return res.status(404).json({ message: "Notificación no encontrada" });
+    }
 
-    const notificacion = await Notificacion.findById(notificationId);
+    const notificacion = await Notificacion.findOne({
+      _id: notificationId,
+      $or: [
+        { targetAudience: 'all' },
+        { targetAudience: 'registered' },
+        { targetAudience: 'specific', targetUsers: usuarioId },
+      ],
+    });
     if (!notificacion) {
       return res.status(404).json({ message: "Notificación no encontrada" });
     }

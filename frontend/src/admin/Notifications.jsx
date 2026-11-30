@@ -123,8 +123,7 @@ const Notifications = () => {
         </button>
       }
     >
-      <div className="space-y-8">
-        {/* Form Card */}
+      <div className="admin-notifications">
         {showForm && (
           <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
             <div className="p-6 border-b border-gray-200">
@@ -233,7 +232,6 @@ const Notifications = () => {
           </div>
         )}
 
-        {/* Notifications List */}
         <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
           <div className="p-6 border-b border-gray-200">
             <h3 className="text-lg font-bold text-gray-900">Historial de Notificaciones</h3>

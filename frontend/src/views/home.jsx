@@ -1,271 +1,454 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AuthLanding from "../components/AuthLanding.jsx";
-import ActiveChecklist from "../components/ActiveChecklist";
 import EmergencyMode from "../components/EmergencyMode";
-import { AlertTriangle, Heart, MapPin, MessageCircle, Wind, Search, Bell, User, ArrowRight, BookOpen, Stethoscope } from "lucide-react";
+import { AlertTriangle, MapPin, Wind, User, ArrowRight, BookOpen, Stethoscope, Frown, Meh, Smile, Laugh, MessageSquare, ClipboardCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
-import "./home.css";
+import {
+  getTipoUsuario,
+  puedeUsarBienestarPersonal,
+  puedeGestionarPersonasACargo,
+  esLocal,
+  MOOD_TO_EMOCION,
+  EMOCION_TO_MOOD,
+} from "../utils/userRoles.js";
+import HomePadre from "./HomePadre.jsx";
+import "../styles/home.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
-const LUGARES_DESTACADOS = [
-  { _id: "dest-bullrich", nombre: "Bullrich APADEA", tipo: "Centro cultural", certificacion: "APADEA", rating: 4.8, distancia: "1.2 km" },
-  { _id: "dest-abasto", nombre: "Abasto APADEA", tipo: "Shopping", certificacion: "APADEA", rating: 4.6, distancia: "2.4 km" },
-  { _id: "dest-cafe", nombre: "Café Posible", tipo: "Cafetería", certificacion: "Comunidad", rating: 4.5, distancia: "0.8 km" },
-];
-
 const MOODS = [
-  { id: "muy-mal", emoji: "☹️", label: "Mal" },
-  { id: "asi-asi", emoji: "😐", label: "Más o menos" },
-  { id: "bien", emoji: "🙂", label: "Bien" },
-  { id: "genial", emoji: "😄", label: "Genial" },
+  { id: "muy-mal", icon: Frown, label: "Mal" },
+  { id: "asi-asi", icon: Meh, label: "Más o menos" },
+  { id: "bien", icon: Smile, label: "Bien" },
+  { id: "genial", icon: Laugh, label: "Genial" },
 ];
 
-const PRIMARY_CARDS = [
+const QUICK_ACTIONS = [
   {
     id: "calma",
-    title: "Encontrá tu calma",
-    text: "Herramientas para regularte y sentirte mejor.",
+    title: "Encontrar calma",
+    description: "Herramientas para tu bienestar",
     to: "/tecnicas",
     icon: Wind,
-    tone: "blue",
-    keywords: ["calma", "regular", "técnica", "tecnicas", "bienestar", "respir", "autorregul"],
+    iconColor: "#287F79",
+    color: "#EAF8F6",
   },
   {
-    id: "lugares",
-    title: "Explorar lugares",
-    text: "Descubrí espacios inclusivos.",
+    id: "mapa",
+    title: "Explorar el mapa",
+    description: "Lugares inclusivos cerca tuyo",
     to: "/mapa",
     icon: MapPin,
-    tone: "teal",
-    keywords: ["lugar", "mapa", "espacio", "inclusiv", "explorar"],
+    iconColor: "#2B8FD9",
+    color: "#EAF5FE",
   },
   {
-    id: "aprender",
-    title: "Aprendé y comprendé",
-    text: "Información clara para comprender el autismo y acompañar de manera respetuosa.",
+    id: "prepararme",
+    title: "Prepararme",
+    description: "Checklists para tus actividades",
+    to: "/checklist",
+    icon: ClipboardCheck,
+    iconColor: "#C85E46",
+    color: "#FDF0EC",
+  },
+  {
+    id: "informacion",
+    title: "Información sobre autismo",
+    description: "Aprendé y descubrí más",
     to: "/informacion-autismo",
     icon: BookOpen,
-    tone: "yellow",
-    keywords: ["aprender", "comprend", "inform", "autismo", "educ", "conoc", "apoyar"],
-  },
-  {
-    id: "comunidad",
-    title: "Comunidad",
-    text: "Compartí y conectate.",
-    to: "/comunidad",
-    icon: MessageCircle,
-    tone: "coral",
-    keywords: ["comunidad", "compart", "foro", "conect"],
+    iconColor: "#961E67",
+    color: "#F9EDF4",
   },
 ];
 
 const Home = () => {
   const navigate = useNavigate();
-  const { guestMode } = useAuth();
+  const location = useLocation();
+  const { guestMode, user, token } = useAuth();
   const [usuario, setUsuario] = useState(null);
-  const [lugares, setLugares] = useState([]);
+  const [activeChecklist, setActiveChecklist] = useState(null);
   const [estadoAnimo, setEstadoAnimo] = useState(null);
   const [emergencyModeOpen, setEmergencyModeOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showMoodPanel, setShowMoodPanel] = useState(true);
+  const [personasACargo] = useState([]);
+  const [personaSeleccionada, setPersonaSeleccionada] = useState("");
+  const [moodError, setMoodError] = useState("");
+  const [moodSaving, setMoodSaving] = useState(false);
+
+  // Generar días de la semana
+  const getWeekDays = () => {
+    const days = [];
+    const today = new Date();
+    const startOfWeek = new Date(today);
+    startOfWeek.setDate(today.getDate() - today.getDay()); // Empezar desde domingo
+
+    const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(startOfWeek);
+      date.setDate(startOfWeek.getDate() + i);
+      days.push({
+        dayName: dayNames[i],
+        dayNumber: date.getDate(),
+        isToday: date.toDateString() === today.toDateString(),
+        date: date,
+      });
+    }
+    return days;
+  };
+
+  const weekDays = getWeekDays();
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem("usuario");
       setUsuario(raw ? JSON.parse(raw) : null);
-    } catch {}
+    } catch {
+      // Local storage can be unavailable in private or restricted browsing modes.
+    }
     const onStorage = () => {
       try {
         const raw = localStorage.getItem("usuario");
         setUsuario(raw ? JSON.parse(raw) : null);
-      } catch {}
+      } catch {
+        // Keep the current screen usable if local storage cannot be read.
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   useEffect(() => {
-    const fetchLugares = async () => {
+    const loadActiveChecklist = () => {
       try {
-        const res = await axios.get(`${API_URL}/api/lugares`);
-        const data = Array.isArray(res.data) ? res.data : res.data?.data || [];
-        setLugares(data.length > 0 ? data : LUGARES_DESTACADOS);
+        const saved = localStorage.getItem("activeChecklist");
+        setActiveChecklist(saved ? JSON.parse(saved) : null);
       } catch {
-        setLugares(LUGARES_DESTACADOS);
+        setActiveChecklist(null);
       }
     };
-    if (usuario) fetchLugares();
-  }, [usuario]);
+    loadActiveChecklist();
+    window.addEventListener("storage", loadActiveChecklist);
+    return () => window.removeEventListener("storage", loadActiveChecklist);
+  }, []);
 
-  const lugaresMostrar = lugares.length > 0 ? lugares : LUGARES_DESTACADOS;
+  const checklistItems = Array.isArray(activeChecklist?.items) ? activeChecklist.items : [];
+  const checklistCompleted = checklistItems.filter((item) => item.completado).length;
+  const checklistProgress = checklistItems.length ? Math.round((checklistCompleted / checklistItems.length) * 100) : 0;
+  const hasChecklistInProgress = checklistItems.length > 0 && checklistCompleted < checklistItems.length;
   const isGuest = Boolean(guestMode);
   const isSignedIn = Boolean(usuario) && !guestMode;
+  const usuarioActual = user || usuario;
+  const showPersonalMood = isSignedIn && puedeUsarBienestarPersonal(usuarioActual);
+  const showAccompaniedMood = isSignedIn && puedeGestionarPersonasACargo(usuarioActual);
+  const showMoodPanel = showPersonalMood || showAccompaniedMood;
 
-  const filteredCards = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return PRIMARY_CARDS;
-    return PRIMARY_CARDS.filter(
-      (card) =>
-        card.title.toLowerCase().includes(q) ||
-        card.text.toLowerCase().includes(q) ||
-        card.keywords.some((word) => word.includes(q) || q.includes(word))
-    );
-  }, [searchQuery]);
+  useEffect(() => {
+    if (location.pathname !== "/" || location.hash !== "#personas-que-acompano") return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("personas-que-acompano")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
 
-  const openCard = (card) => {
-    if (card.to) navigate(card.to);
+  useEffect(() => {
+    const loadBienestar = async () => {
+      if (!token || (!showPersonalMood && !showAccompaniedMood)) return;
+      if (showAccompaniedMood) return;
+      try {
+        const registrosRes = await axios.get(`${API_URL}/api/registros-emocionales`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const registros = Array.isArray(registrosRes.data) ? registrosRes.data : [];
+        const today = new Date().toDateString();
+        const deHoy = registros.find((registro) => {
+          const mismaFecha = new Date(registro.fecha).toDateString() === today;
+          if (!mismaFecha) return false;
+          if (showAccompaniedMood) {
+            return String(registro.personaACargo) === String(personaSeleccionada || registros[0]?.personaACargo);
+          }
+          return !registro.personaACargo;
+        });
+        if (deHoy?.emocion) {
+          const moodId = EMOCION_TO_MOOD[deHoy.emocion];
+          const mood = MOODS.find((item) => item.id === moodId);
+          if (mood) setEstadoAnimo(mood);
+        }
+      } catch (error) {
+        console.error("Error al cargar bienestar emocional:", error);
+      }
+    };
+    loadBienestar();
+  }, [token, showPersonalMood, showAccompaniedMood, personaSeleccionada]);
+
+  const guardarEstadoAnimo = async (mood) => {
+    setMoodError("");
+    if (!token) {
+      setMoodError("Iniciá sesión para guardar tu estado de ánimo.");
+      return;
+    }
+    if (showAccompaniedMood && !personaSeleccionada) {
+      setMoodError("Primero agregá o seleccioná a la persona a cargo.");
+      return;
+    }
+
+    setMoodSaving(true);
+    try {
+      await axios.post(
+        `${API_URL}/api/registros-emocionales`,
+        {
+          emocion: MOOD_TO_EMOCION[mood.id],
+          fecha: new Date().toISOString(),
+          ...(showAccompaniedMood ? { personaACargo: personaSeleccionada } : {}),
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setEstadoAnimo(mood);
+    } catch (error) {
+      console.error("Error al guardar el estado de ánimo:", error);
+      setMoodError(error.response?.data?.error || "No se pudo guardar el registro emocional.");
+    } finally {
+      setMoodSaving(false);
+    }
   };
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (filteredCards.length === 1) openCard(filteredCards[0]);
-  };
+  const personaActiva = personasACargo.find((persona) => persona._id === personaSeleccionada);
 
-  if (!usuario && !isGuest) {
+  if (!usuarioActual && !isGuest) {
     return <AuthLanding initialTab="login" />;
   }
 
+  if (getTipoUsuario(usuarioActual) === "padre") {
+    return <HomePadre user={usuarioActual} />;
+  }
+
   return (
-    <div className="autisi-home">
-      <div className="autisi-home-inner">
-        <header className="autisi-home-header">
-          <div className="autisi-home-greeting">
-            <h1>Hola, ¿qué querés hacer hoy?</h1>
-            <p>Estoy acá para acompañarte.</p>
+    <div className="home-page-new">
+      <div className="home-container-new">
+        {/* 1. Header Compacto */}
+        <header className="home-header-new">
+          <div className="home-header-content">
+            <h1>Hola, {usuarioActual?.nombre || usuario?.nombre || 'bienvenida'} 👋</h1>
+            <p className="home-header-subtitle">AutiSi te acompaña con herramientas, espacios y recursos para tu día.</p>
           </div>
-          <div className="autisi-home-header-actions">
+          <div className="home-header-actions">
             {isSignedIn && (
-              <>
-                <button
-                  type="button"
-                  className="autisi-home-icon-btn"
-                  onClick={() => navigate("/notificaciones")}
-                  aria-label="Notificaciones"
-                >
-                  <Bell size={20} />
-                </button>
-                <button
-                  type="button"
-                  className="autisi-home-icon-btn"
-                  onClick={() => navigate("/perfil")}
-                  aria-label="Perfil"
-                >
-                  <User size={20} />
-                </button>
-              </>
+              <button
+                type="button"
+                className="home-icon-btn"
+                onClick={() => navigate("/perfil")}
+                aria-label="Ir a mi perfil"
+              >
+                <User size={20} aria-hidden="true" />
+              </button>
             )}
           </div>
         </header>
 
-        <div className="autisi-home-mascot-slot" aria-hidden="true" />
-
-        <form className="autisi-home-search" onSubmit={handleSearchSubmit} role="search">
-          <label htmlFor="autisi-home-search-input" className="sr-only">
-            ¿Qué necesitás ahora?
-          </label>
-          <Search size={18} aria-hidden="true" />
-          <input
-            id="autisi-home-search-input"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="¿Qué necesitás ahora?"
-            autoComplete="off"
-          />
-        </form>
-
-        {showMoodPanel && (
-          <section className="autisi-home-mood" aria-labelledby="autisi-mood-title">
-            <div className="autisi-home-mood-head">
-              <h2 id="autisi-mood-title">¿Cómo te sentís hoy?</h2>
-              <p>Elegí una opción para registrar tu estado de ánimo.</p>
-            </div>
-            {estadoAnimo && (
-              <p className="autisi-home-mood-selected">
-                Hoy te sentís: <strong>{estadoAnimo.label}</strong>
-              </p>
-            )}
-            <div className="autisi-home-mood-row">
-              {MOODS.map((mood) => (
+        {/* 2. Accesos principales */}
+        <section className="home-quick-actions-section" aria-labelledby="quick-actions-title">
+          <div className="home-primary-heading">
+            <h2 id="quick-actions-title">¿Qué necesitás hoy?</h2>
+          </div>
+          <div className="home-quick-actions-grid" role="list">
+            {QUICK_ACTIONS.map((action) => {
+              const ActionIcon = action.icon;
+              return (
                 <button
-                  key={mood.id}
+                  key={action.id}
                   type="button"
-                  className={`autisi-home-mood-btn ${estadoAnimo?.id === mood.id ? "is-active" : ""}`}
-                  onClick={() => setEstadoAnimo(mood)}
-                  aria-pressed={estadoAnimo?.id === mood.id}
-                  aria-label={mood.label}
+                  className="home-quick-action-card"
+                  onClick={() => navigate(action.to)}
+                  aria-label={`${action.title}. ${action.description}`}
+                  style={{ backgroundColor: action.color }}
+                  role="listitem"
                 >
-                  <span aria-hidden="true">{mood.emoji}</span>
-                  <span>{mood.label}</span>
+                  <div className="home-quick-action-icon" style={{ color: action.iconColor }}>
+                    <ActionIcon size={28} className="home-quick-action-icon-svg" aria-hidden="true" />
+                  </div>
+                  <div className="home-quick-action-content">
+                    <h3>{action.title}</h3>
+                    <p>{action.description}</p>
+                  </div>
+                  <ArrowRight size={16} className="home-quick-action-arrow" aria-hidden="true" />
                 </button>
-              ))}
+              );
+            })}
+          </div>
+        </section>
+
+        {hasChecklistInProgress && (
+          <section className="home-checklist-resume" aria-labelledby="home-checklist-resume-title">
+            <div className="home-checklist-resume-icon"><ClipboardCheck size={21} /></div>
+            <div className="home-checklist-resume-content">
+              <span className="home-secondary-eyebrow">Continuá con tu actividad</span>
+              <h2 id="home-checklist-resume-title">{activeChecklist.nombre || 'Tu checklist'}</h2>
+              <p>{checklistCompleted} de {checklistItems.length} tareas completadas · {checklistItems.length - checklistCompleted} pendientes</p>
+              <div className="home-checklist-progress" role="progressbar" aria-valuenow={checklistProgress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progreso: ${checklistProgress}%`}>
+                <span style={{ width: `${checklistProgress}%` }} />
+              </div>
             </div>
+            <button type="button" className="home-checklist-resume-action" onClick={() => navigate('/checklist')}>Continuar <ArrowRight size={16} /></button>
           </section>
         )}
 
-        <section className="autisi-home-grid" aria-label="Accesos principales">
-          {filteredCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.id}
-                type="button"
-                className={`autisi-home-card tone-${card.tone}`}
-                onClick={() => openCard(card)}
-                aria-label={`${card.title}. ${card.text}`}
-              >
-                <span className="autisi-home-card-icon" aria-hidden="true">
-                  <Icon size={32} />
-                </span>
-                <span className="autisi-home-card-copy">
-                  <span className="autisi-home-card-title">{card.title}</span>
-                  <span className="autisi-home-card-text">{card.text}</span>
-                </span>
-                <span className="autisi-home-card-go" aria-hidden="true">
-                  <ArrowRight size={18} />
-                </span>
-              </button>
-            );
-          })}
+        {/* 3. Bienestar emocional según el perfil */}
+        {showMoodPanel && (
+          <section className="home-mood-section" aria-labelledby="home-mood-title">
+            <div className="home-mood-header">
+              <span className="home-secondary-eyebrow">Tu bienestar</span>
+              <h2 id="home-mood-title">
+                {showAccompaniedMood
+                  ? (personaActiva ? `¿Cómo se siente ${personaActiva.nombre} hoy?` : "Bienestar de personas a cargo")
+                  : "¿Cómo te sentís hoy?"}
+              </h2>
+              <p>
+                {showAccompaniedMood
+                  ? "El registro queda asociado a la persona seleccionada, no a tu cuenta personal."
+                  : "Elegí una opción para registrar tu estado de ánimo."}
+              </p>
+            </div>
+            {showAccompaniedMood && (
+              <div className="home-mood-person-select">
+                {personasACargo.length > 0 ? (
+                  <label htmlFor="home-persona-cargo">
+                    Persona a cargo
+                    <select
+                      id="home-persona-cargo"
+                      value={personaSeleccionada}
+                      onChange={(e) => {
+                        setPersonaSeleccionada(e.target.value);
+                        setEstadoAnimo(null);
+                      }}
+                    >
+                      {personasACargo.map((persona) => (
+                        <option key={persona._id} value={persona._id}>
+                          {persona.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p className="home-mood-selected">
+                    Todavía no hay personas a cargo. Agregalas desde tu perfil para registrar su bienestar.
+                  </p>
+                )}
+              </div>
+            )}
+            {estadoAnimo && (
+              <p className="home-mood-selected" role="status" aria-live="polite">
+                {showAccompaniedMood ? "Hoy se siente:" : "Hoy te sentís:"} <strong>{estadoAnimo.label}</strong>
+              </p>
+            )}
+            {(showPersonalMood || personasACargo.length > 0) && (
+              <div className="home-mood-row" role="radiogroup" aria-labelledby="home-mood-title">
+                {MOODS.map((mood) => {
+                  const MoodIcon = mood.icon;
+                  return (
+                    <button
+                      key={mood.id}
+                      type="button"
+                      className={`home-mood-btn ${estadoAnimo?.id === mood.id ? "is-active" : ""}`}
+                      onClick={() => guardarEstadoAnimo(mood)}
+                      disabled={moodSaving}
+                      aria-pressed={estadoAnimo?.id === mood.id}
+                      aria-label={`Estado de ánimo: ${mood.label}`}
+                    >
+                      <MoodIcon size={24} aria-hidden="true" />
+                      <span>{mood.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {moodError && <p className="home-mood-error">{moodError}</p>}
+            <button
+              type="button"
+              className="home-mood-history-link"
+              onClick={() => navigate('/historial-emociones')}
+              aria-label="Ver historial de emociones"
+            >
+              Ver historial →
+            </button>
+          </section>
+        )}
+        {isSignedIn && esLocal(usuarioActual) && (
+          <p className="sr-only">Las cuentas de local no tienen registro emocional personal.</p>
+        )}
+
+        {/* 4. Mi día */}
+        <section className="home-my-day-section" aria-labelledby="my-day-title">
+          <div className="section-header-new">
+            <h2 id="my-day-title">Mi día</h2>
+            <p className="section-subtitle-new">Una mirada rápida a tu semana</p>
+          </div>
+          <div className="home-my-day-card">
+            <div className="home-calendar-days compact" role="list" aria-label="Calendario semanal">
+              {weekDays.map((day) => (
+                <div
+                  key={day.dayName}
+                  className={`home-calendar-day ${day.isToday ? 'is-today' : ''}`}
+                  role="listitem"
+                  aria-label={`${day.dayName} ${day.dayNumber}${day.isToday ? ', hoy' : ''}`}
+                >
+                  <span className="home-calendar-day-name">{day.dayName}</span>
+                  <span className="home-calendar-day-number">{day.dayNumber}</span>
+                </div>
+              ))}
+            </div>
+            <div className="home-day-empty">
+              <p>Todavía no hay rutinas programadas.</p>
+              <span>Si vas a salir, podés preparar una checklist para organizarte.</span>
+              <button type="button" className="home-day-checklist-link" onClick={() => navigate('/checklist')}>Preparar una actividad <ArrowRight size={15} /></button>
+            </div>
+          </div>
         </section>
 
+        {/* 5. Descubrimiento */}
+        <section className="home-for-you-section" aria-labelledby="for-you-title">
+          <div className="section-header-new">
+            <div><h2 id="for-you-title">Descubrí más de AutiSi</h2><p className="section-subtitle-new">Conectá con espacios y personas que acompañan.</p></div>
+          </div>
+          <div className="home-discovery-list" role="list">
+            {[
+              { id: 'comunidad', title: 'Comunidad', description: 'Compartí experiencias y encontrá compañía.', to: '/comunidad', icon: MessageSquare, color: '#43A1F2', background: '#EAF5FE' },
+              { id: 'profesionales', title: 'Profesionales', description: 'Explorá perfiles y opciones de acompañamiento.', to: '/profesionales', icon: Stethoscope, color: '#287F79', background: '#EAF8F6' },
+            ].map((item) => {
+              const IconComponent = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="home-discovery-row"
+                  onClick={() => navigate(item.to)}
+                  aria-label={`${item.title}. ${item.description}`}
+                  role="listitem"
+                >
+                  <span className="home-discovery-icon" style={{ color: item.color }}><IconComponent size={22} aria-hidden="true" /></span>
+                  <span className="home-discovery-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
+                  <ArrowRight size={18} className="home-discovery-arrow" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Secondary Section - Emergency */}
         {isSignedIn && (
           <button
             type="button"
-            className="autisi-home-professionals"
-            onClick={() => navigate("/profesionales")}
+            className="home-emergency-btn"
+            onClick={() => setEmergencyModeOpen(true)}
+            aria-label="Necesito ayuda - Acceder al modo de emergencia"
           >
-            <span className="autisi-home-professionals-icon" aria-hidden="true">
-              <Stethoscope size={20} />
-            </span>
-            <span className="autisi-home-professionals-content">
-              <span className="autisi-home-professionals-title">Encontrá profesionales</span>
-              <span className="autisi-home-professionals-text">Accedé a profesionales y especialistas que pueden acompañarte.</span>
-            </span>
-            <span className="autisi-home-professionals-cta" aria-hidden="true">
-              Ver profesionales →
+            <AlertTriangle size={22} aria-hidden="true" />
+            <span>
+              <strong>Modo de emergencia</strong>
+              <small>Acceso rápido si necesitás ayuda</small>
             </span>
           </button>
-        )}
-
-        {isSignedIn && (
-          <div className="autisi-home-secondary">
-            <ActiveChecklist />
-            <button
-              type="button"
-              className="autisi-home-emergency"
-              onClick={() => setEmergencyModeOpen(true)}
-            >
-              <AlertTriangle size={22} />
-              <span>
-                <strong>Necesito ayuda</strong>
-                <small>Accedé al modo de emergencia</small>
-              </span>
-            </button>
-          </div>
         )}
       </div>
 

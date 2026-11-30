@@ -1,52 +1,35 @@
-const Mapa = () => {
-  return (
-    <section id="mapa" className="py-16 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="relative">
-            <img 
-              src="/assets/mapa.png" 
-              alt="Mapa de espacios inclusivos" 
-              className="w-full h-[500px] object-cover rounded-3xl shadow-2xl"
-            />
-          </div>
+import { ArrowRight, MessageSquareText, SlidersHorizontal, Volume2, Sun, UsersRound, MapPinned } from 'lucide-react'
+import { APP_URL } from '../config/appUrl.js'
 
-          <div>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-              Explorá espacios <span className="text-primary">inclusivos</span> con AutiSi
-            </h2>
-            <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              Descubre lugares amigables y adaptados para personas con autismo en toda la ciudad. 
-              Nuestro mapa te ayuda a encontrar espacios seguros, tranquilos y comprensivos donde 
-              te sentirás cómodo.
-            </p>
+const points = [
+  { icon: MapPinned, text: 'Lugares inclusivos aprobados' },
+  { icon: SlidersHorizontal, text: 'Filtros por características sensoriales' },
+  { icon: MessageSquareText, text: 'Opiniones y experiencias de usuarios' },
+]
 
-            <div className="space-y-4 mb-8">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-primary rounded-full"></div>
-                <p className="text-gray-700">Lugares sensor-friendly</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-primary rounded-full"></div>
-                <p className="text-gray-700">Espacios con personal capacitado</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-primary rounded-full"></div>
-                <p className="text-gray-700">Ambientes tranquilos y seguros</p>
-              </div>
-            </div>
-
-            <a
-              href="#descargar"
-              className="inline-block bg-primary text-white px-8 py-4 rounded-xl font-semibold hover:bg-primary-dark transition-all duration-300 hover:shadow-lg"
-            >
-              Ver Mapa Completo
-            </a>
-          </div>
+const Mapa = () => (
+  <section id="mapa" className="map-section section-anchor">
+    <div className="map-section-layout">
+      <div className="map-section-copy">
+        <p className="section-kicker">El mapa de AutiSi</p>
+        <h2>Encontrá espacios que te hagan sentir más cómodo.</h2>
+        <p className="section-lead">Explorá lugares inclusivos y consultá información sobre aspectos sensoriales como el ruido, la iluminación y la intensidad de las multitudes.</p>
+        <div className="sensory-list" aria-label="Características sensoriales disponibles">
+          <span><Volume2 size={17} aria-hidden="true" /> Ruido</span>
+          <span><Sun size={17} aria-hidden="true" /> Iluminación</span>
+          <span><UsersRound size={17} aria-hidden="true" /> Intensidad de las multitudes</span>
         </div>
+        <ul className="map-points">
+          {points.map(({ icon: Icon, text }) => <li key={text}><Icon size={17} aria-hidden="true" />{text}</li>)}
+        </ul>
+        <a className="text-link" href={`${APP_URL}/mapa`}>Explorar el mapa <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
-    </section>
-  )
-}
+      <figure className="map-screenshot-card">
+        <img src="/assets/mapa.png" alt="Captura del mapa de AutiSi con espacios inclusivos en Buenos Aires" width="924" height="693" loading="lazy" decoding="async" />
+        <figcaption><span className="map-status-dot" /> Se muestran públicamente los lugares aprobados</figcaption>
+      </figure>
+    </div>
+  </section>
+)
 
 export default Mapa

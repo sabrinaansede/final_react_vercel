@@ -1,12 +1,22 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Star, MapPin, MessageSquare, Trash2, Edit } from "lucide-react";
+import { Star, MapPin, MessageSquare, Trash2, Edit, X, MoreVertical } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import "./misresenas.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
+const getReviewComment = (review) => review?.comentario ?? review?.texto ?? "";
 
 const MisResenas = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [reseñas, setReseñas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [mensaje, setMensaje] = useState("");
+  const [editando, setEditando] = useState(null);
+  const [editForm, setEditForm] = useState({ puntuacion: 0, comentario: "" });
+  const [resenaAEliminar, setResenaAEliminar] = useState(null);
+  const [eliminandoResena, setEliminandoResena] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(null);
   const usuario = useMemo(() => {
     try { return JSON.parse(localStorage.getItem("usuario") || "null"); } catch { return null; }
   }, []);
@@ -32,57 +42,154 @@ const MisResenas = () => {
   }, [usuario]);
 
   // Función para renderizar las estrellas de puntuación
-  const renderStars = (rating) => {
+  const renderStars = (rating, interactive = false, onStarClick = null) => {
     return Array(5).fill(0).map((_, i) => (
-      <Star 
-        key={i} 
-        size={16} 
-        fill={i < rating ? "#F59E0B" : "none"} 
-        color={i < rating ? "#F59E0B" : "#E2E8F0"} 
-        className="star"
+      <Star
+        key={i}
+        size={16}
+        fill={i < rating ? "#F59E0B" : "none"}
+        color={i < rating ? "#F59E0B" : "#E2E8F0"}
+        className={`star ${interactive ? "cursor-pointer hover:scale-110 transition-transform" : ""}`}
+        onClick={interactive ? () => onStarClick && onStarClick(i + 1) : undefined}
       />
     ));
   };
 
+  // Función para iniciar edición
+  const iniciarEdicion = (reseña) => {
+    setEditando(reseña._id);
+    setEditForm({
+      puntuacion: reseña.puntuacion || 0,
+      comentario: getReviewComment(reseña)
+    });
+    setMensaje("");
+  };
+
+  useEffect(() => {
+    const reviewId = location.state?.editReviewId;
+    if (loading || !reviewId) return;
+    const review = reseñas.find((item) => String(item._id) === String(reviewId));
+    if (!review) return;
+    iniciarEdicion(review);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [loading, location.pathname, location.state, navigate, reseñas]);
+
+  // Cerrar menú al hacer clic fuera
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuAbierto && !event.target.closest('.relative')) {
+        setMenuAbierto(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [menuAbierto]);
+
+  // Función para cancelar edición
+  const cancelarEdicion = () => {
+    setEditando(null);
+    setEditForm({ puntuacion: 0, comentario: "" });
+  };
+
+  // Función para guardar edición
+  const guardarEdicion = async (reseñaId) => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_URL}/api/resenas/${reseñaId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(editForm),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setReseñas((prev) =>
+          prev.map((r) => (r._id === reseñaId ? { ...r, ...data.data } : r))
+        );
+        setMensaje("✅ Reseña actualizada correctamente.");
+        cancelarEdicion();
+      } else {
+        setMensaje(`❌ ${data.error || data.message || "Error al actualizar la reseña"}`);
+      }
+    } catch (e) {
+      console.error(e);
+      setMensaje("❌ Error al actualizar la reseña.");
+    }
+  };
+
+  // Función para eliminar reseña
+  const eliminarReseña = async () => {
+    if (!resenaAEliminar || eliminandoResena) return;
+    setEliminandoResena(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_URL}/api/resenas/${resenaAEliminar._id}`, {
+        method: "DELETE",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setReseñas((prev) => prev.filter((r) => r._id !== resenaAEliminar._id));
+        setMensaje("✅ Reseña eliminada correctamente.");
+        setResenaAEliminar(null);
+      } else {
+        setMensaje(`❌ ${data.message || "Error al eliminar la reseña"}`);
+      }
+    } catch (e) {
+      console.error(e);
+      setMensaje("❌ Error al eliminar la reseña.");
+    } finally {
+      setEliminandoResena(false);
+    }
+  };
+
   if (!usuario) {
     return (
-      <div className="min-h-[calc(100vh-94px)] bg-[#f9fafb] px-4 py-4 pb-8">
-        <div className="max-w-[1280px] mx-auto">
-          <div className="text-center mb-10">
-            <h1 className="text-[30px] font-bold text-[#111827] mb-2">Mis reseñas</h1>
-            <p className="text-base text-[#6b7280]">Iniciá sesión para ver tus reseñas.</p>
-          </div>
+      <div className="min-h-[calc(100vh-94px)] bg-[#F5F5F5] px-4 pt-16 md:pt-20 md:pl-12 md:pr-12 pb-8">
+        <div className="w-full">
+          <header className="mis-resenas-header">
+            <h1>Mis reseñas</h1>
+            <p>Iniciá sesión para ver tus reseñas.</p>
+          </header>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-94px)] bg-[#f9fafb] px-4 py-4 pb-8">
-      <div className="max-w-[1280px] mx-auto">
-        <div className="text-center mb-10">
-          <h1 className="text-[30px] font-bold text-[#111827] mb-2">Mis reseñas</h1>
-          <p className="text-base text-[#6b7280]">Tus opiniones sobre los lugares visitados</p>
-        </div>
+    <div className="min-h-[calc(100vh-94px)] bg-[#F5F5F5] px-4 pt-16 md:pt-20 md:pl-12 md:pr-12 pb-8">
+      <div className="w-full">
+        <header className="mis-resenas-header">
+          <h1>Mis reseñas</h1>
+          <p>Tus opiniones sobre los lugares visitados</p>
+        </header>
 
         {loading && (
           <div className="text-center py-10">
-            <div className="inline-block w-8 h-8 border-[3px] border-[#e5e7eb] border-t-[#3b82f6] rounded-full animate-spin mb-4"></div>
-            <p className="text-[#6b7280] mt-2">Cargando tus reseñas...</p>
+            <div className="inline-block w-8 h-8 border-[3px] border-[#e5e7eb] border-t-[#43A1F2] rounded-full animate-spin mb-4"></div>
+            <p className="text-[#64748B] mt-2">Cargando tus reseñas...</p>
           </div>
         )}
 
         {mensaje && (
-          <div className="bg-[#fef2f2] border-l-4 border-[#ef4444] p-4 mb-6 rounded text-[#b91c1c]">
+          <div className="bg-[#FEF2F2] border-l-4 border-[#EF4444] p-4 mb-6 rounded text-[#DC2626]">
             <p>{mensaje}</p>
           </div>
         )}
 
         {!loading && reseñas.length === 0 && (
-          <div className="bg-white rounded shadow p-8 text-center max-w-[500px] mx-auto">
-            <p className="text-[#6b7280] mb-6">Aún no has dejado reseñas.</p>
-            <button 
-              className="bg-[#43A1F2] text-white font-medium px-4 py-2 rounded border-none cursor-pointer hover:bg-[#2E7BB8] transition-colors"
+          <div
+            className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-8 text-center max-w-[500px] mx-auto"
+          >
+            <p className="text-[#64748B] mb-6">
+              Aún no has dejado reseñas.
+            </p>
+            <button
+              className="bg-[#43A1F2] text-white font-medium px-4 py-2 rounded-lg border-none cursor-pointer hover:bg-[#2E7BB8] transition-colors"
               onClick={() => window.location.href = '/mapa'}
             >
               Ver lugares para reseñar
@@ -90,79 +197,186 @@ const MisResenas = () => {
           </div>
         )}
 
-        <div className="flex flex-col gap-4 mt-4 px-2">
+        <div className="flex flex-col gap-3 md:gap-4 mt-4">
           {reseñas.map((r) => (
-            <div key={r._id} className="bg-white rounded-xl shadow border border-[#e2e8f0] transition-all hover:shadow-lg hover:-translate-y-0.5 flex w-full p-5">
-              {r.fotoUrl && (
-                <div className="w-14 h-14 min-w-14 rounded overflow-hidden mr-3 border border-[#e2e8f0]">
-                  <img 
-                    src={r.fotoUrl} 
-                    alt="foto reseña" 
-                    className="w-full h-full object-cover transition-transform hover:scale-105"
+            <div key={r._id} className="bg-white rounded-xl md:rounded-2xl shadow-sm border border-[#E2E8F0] p-4 md:p-5 transition-all hover:shadow-md">
+              {editando === r._id ? (
+                // Formulario de edición
+                <div className="w-full">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-base font-semibold text-[#1E293B]">Editar reseña</h2>
+                    <button
+                      onClick={cancelarEdicion}
+                      aria-label="Cancelar edicion"
+                      className="p-1 rounded hover:bg-[#F1F5F9] text-[#64748B]"
+                    >
+                      <X size={18} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 mb-3">
+                    {renderStars(editForm.puntuacion, true, (rating) =>
+                      setEditForm({ ...editForm, puntuacion: rating })
+                    )}
+                    <span className="text-sm text-[#64748B]">{editForm.puntuacion}/5</span>
+                  </div>
+
+                  <textarea
+                    className="w-full border border-[#E2E8F0] rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent resize-none"
+                    placeholder="Escribe tu reseña..."
+                    aria-label="Escribe tu resena"
+                    value={editForm.comentario}
+                    onChange={(e) => setEditForm({ ...editForm, comentario: e.target.value })}
+                    rows={3}
                   />
+
+                  <div className="flex gap-2 mt-3">
+                    <button
+                      onClick={() => guardarEdicion(r._id)}
+                      className="flex-1 bg-[#43A1F2] text-white font-medium px-4 py-2 rounded-lg border-none cursor-pointer hover:bg-[#2E7BB8] transition-colors"
+                    >
+                      Guardar cambios
+                    </button>
+                    <button
+                      onClick={cancelarEdicion}
+                      className="px-4 py-2 rounded-lg border border-[#E2E8F0] bg-white text-[#64748B] font-medium cursor-pointer hover:bg-[#F8FAFC] transition-colors"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                // Vista normal
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <h2 className="text-base font-semibold text-[#1E293B] leading-[1.4] mb-0.5">
+                        {typeof r.lugar === 'object' ? (r.lugar?.nombre || 'Lugar no especificado') : 'Lugar no especificado'}
+                      </h2>
+                      <span className="text-xs text-[#94A3B8]">
+                        {r.creadoEn ? new Date(r.creadoEn).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Fecha no disponible'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <div className="flex">
+                        {renderStars(r.puntuacion || 0)}
+                      </div>
+                      <span className="text-sm font-medium text-[#64748B] ml-1">{r.puntuacion || 0}/5</span>
+                    </div>
+                  </div>
+
+                  {r.comentario && (
+                    <p className="text-[15px] text-[#475569] leading-[1.5]">
+                      {r.comentario}
+                    </p>
+                  )}
+
+                  {typeof r.lugar === 'object' && r.lugar?.direccion && (
+                    <div className="flex items-center text-[#64748B] text-sm px-3 py-2 bg-[#F8FAFC] rounded-lg w-fit leading-[1.4] border border-[#E2E8F0]">
+                      <MapPin size={14} className="mr-1.5 text-[#94A3B8] flex-shrink-0" />
+                      <span className="break-words">{r.lugar.direccion}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between pt-2 md:pt-3 border-t border-[#F1F5F9]">
+                    <div className="flex gap-2 md:gap-3 items-center">
+                      <button
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 md:h-9 md:px-4 rounded-lg border border-[#E2E8F0] bg-white cursor-pointer transition-all hover:bg-[#F1F5F9] text-[#43A1F2] text-xs md:text-sm font-medium"
+                        onClick={() => iniciarEdicion(r)}
+                      >
+                        <Edit size={16} aria-hidden="true" />
+                        Editar
+                      </button>
+                      <div className="relative">
+                        <button
+                          className="w-8 h-8 md:w-9 md:h-9 rounded-lg border border-[#E2E8F0] bg-white cursor-pointer flex items-center justify-center transition-all hover:bg-[#F1F5F9] text-[#64748B]"
+                          onClick={() => setMenuAbierto(menuAbierto === r._id ? null : r._id)}
+                          aria-label="Mas opciones de resena"
+                        >
+                          <MoreVertical size={16} aria-hidden="true" />
+                        </button>
+                        {menuAbierto === r._id && (
+                          <div className="absolute left-0 top-full mt-1 z-10 w-36 md:w-40 bg-white rounded-lg shadow-lg border border-[#E2E8F0] py-1">
+                            <button
+                              className="w-full flex items-center gap-2 px-3 py-2 text-xs md:text-sm text-[#DC2626] hover:bg-[#FEF2F2] transition-colors"
+                              onClick={() => {
+                                setMenuAbierto(null);
+                                setResenaAEliminar(r);
+                              }}
+                            >
+                              <Trash2 size={16} />
+                              Eliminar reseña
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      className="inline-flex items-center bg-transparent border-none text-[#43A1F2] text-xs md:text-sm font-medium cursor-pointer px-3 py-1.5 md:px-4 md:h-9 rounded-lg transition-all hover:bg-[#EFF6FF]"
+                      onClick={() => r.lugar?._id && navigate(`/mapa?lugar=${encodeURIComponent(r.lugar._id)}`)}
+                    >
+                      Ver lugar
+                      <span className="ml-1">→</span>
+                    </button>
+                  </div>
                 </div>
               )}
-              
-              <div className="flex flex-col flex-grow overflow-hidden">
-                <div className="flex items-center mb-1 w-full">
-                  <h3 className="text-base font-semibold text-[#1e293b] mr-2 leading-[1.4] whitespace-nowrap overflow-hidden text-ellipsis">
-                    {typeof r.lugar === 'object' ? (r.lugar?.nombre || 'Lugar no especificado') : 'Lugar no especificado'}
-                  </h3>
-                  <span className="text-xs text-[#64748b] font-normal whitespace-nowrap">
-                    {new Date(r.creadoEn || r.createdAt || Date.now()).toLocaleDateString('es-AR')}
-                  </span>
-                </div>
-                
-                <div className="flex items-center my-1">
-                  <div className="flex mr-1.5">
-                    {renderStars(r.puntuacion || 0)}
-                  </div>
-                  <span className="text-sm text-[#6b7280]">{r.puntuacion || 0}/5</span>
-                </div>
-                
-                {r.comentario && (
-                  <p className="text-[15px] text-[#475569] leading-[1.5] my-2 line-clamp-3 overflow-hidden text-ellipsis">
-                    {r.comentario}
-                  </p>
-                )}
-                
-                {typeof r.lugar === 'object' && r.lugar?.direccion && (
-                  <div className="inline-flex items-center text-[#475569] text-sm my-2 px-3 py-2 bg-[#f8fafc] rounded w-fit leading-[1.25] border border-[#e2e8f0]">
-                    <MapPin size={14} className="mr-1.5 text-[#94a3b8]" />
-                    <span className="whitespace-nowrap overflow-hidden text-ellipsis">{r.lugar.direccion}</span>
-                  </div>
-                )}
-                
-                <div className="flex justify-between items-center pt-3 mt-2 border-t border-[#f1f5f9]">
-                  <div className="flex gap-2 items-center">
-                    <button 
-                      className="p-2 rounded border border-[#e2e8f0] bg-[#f8fafc] cursor-pointer flex items-center justify-center transition-all w-9 h-9 hover:bg-[#f3f4f6] text-[#6b7280] hover:text-[#43a1f2] hover:bg-[#eff6ff]"
-                      title="Editar reseña"
-                      onClick={() => console.log('Editar reseña', r._id)}
-                    >
-                      <Edit size={16} />
-                    </button>
-                    <button 
-                      className="p-2 rounded border border-[#e2e8f0] bg-[#f8fafc] cursor-pointer flex items-center justify-center transition-all w-9 h-9 hover:bg-[#f3f4f6] text-[#6b7280] hover:text-[#dc2626] hover:bg-[#fef2f2]"
-                      title="Eliminar reseña"
-                      onClick={() => console.log('Eliminar reseña', r._id)}
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                  <button 
-                    className="inline-flex items-center bg-transparent border-none text-[#43a1f2] text-xs font-medium cursor-pointer px-2 py-1 rounded transition-all hover:bg-[#eff6ff]"
-                    onClick={() => r.lugar?._id && (window.location.href = `/lugar/${r.lugar._id}`)}
-                  >
-                    Ver lugar
-                    <span className="ml-1 font-bold">→</span>
-                  </button>
-                </div>
-              </div>
             </div>
           ))}
         </div>
       </div>
+      {resenaAEliminar && (
+        <div
+          className="fixed inset-0 z-[1200] flex items-center justify-center bg-slate-950/45 px-4 py-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !eliminandoResena) setResenaAEliminar(null);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-review-title"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+          >
+            <div className="mb-3 flex items-start justify-between gap-4">
+              <div>
+                <h2 id="delete-review-title" className="text-lg font-semibold text-slate-800">Eliminar reseña</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  ¿Querés eliminar tu reseña de <strong>{resenaAEliminar.lugar?.nombre || "este lugar"}</strong>?
+                  Esta acción no se puede deshacer.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar confirmación"
+                disabled={eliminandoResena}
+                onClick={() => setResenaAEliminar(null)}
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={eliminandoResena}
+                onClick={() => setResenaAEliminar(null)}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={eliminandoResena}
+                onClick={eliminarReseña}
+                className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-wait disabled:opacity-60"
+              >
+                {eliminandoResena ? "Eliminando…" : "Eliminar reseña"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };

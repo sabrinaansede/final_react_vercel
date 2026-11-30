@@ -1,15 +1,16 @@
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "../config/jwtSecret.js";
 
 export function authenticateToken(req, res, next) {
   const authHeader = req.headers.authorization || "";
-  const [, token] = authHeader.split(" ");
+  const [scheme, token] = authHeader.split(" ");
 
-  if (!token) {
+  if (scheme !== "Bearer" || !token) {
     return res.status(401).json({ message: "Token no provisto" });
   }
 
+  const secret = getJwtSecret();
   try {
-    const secret = process.env.JWT_SECRET || "dev_secret_autisi";
     const decoded = jwt.verify(token, secret);
     req.user = decoded;
     next();

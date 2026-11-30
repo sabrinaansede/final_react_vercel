@@ -1,27 +1,25 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import logo from '../assets/logo.png';
+import './OnboardingWelcome.css';
 
 const OnboardingWelcome = () => {
   const navigate = useNavigate();
 
   return (
-    <div 
-      className="min-h-screen flex flex-col items-center justify-center px-6"
-      style={{ backgroundColor: 'var(--color-bg)' }}
-    >
-      <div className="w-full max-w-md flex flex-col items-center text-center">
+    <main className="onboarding-welcome">
+      <div className="onboarding-welcome-content">
         {/* Logo */}
         <img 
           src={logo} 
           alt="AutiSi Logo" 
-          className="w-48 h-auto mb-8"
+          className="onboarding-welcome-logo"
           style={{ animation: 'fadeInDown 0.6s ease' }}
         />
         
         {/* Título principal */}
         <h1 
-          className="text-3xl font-bold mb-3"
+          className="onboarding-welcome-title"
           style={{ 
             color: 'var(--color-ink)',
             animation: 'fadeInUp 0.6s ease 0.2s both'
@@ -32,7 +30,7 @@ const OnboardingWelcome = () => {
         
         {/* Descripción */}
         <p 
-          className="text-base mb-12 leading-relaxed"
+          className="onboarding-welcome-description"
           style={{ 
             color: 'var(--color-text-secondary)',
             animation: 'fadeInUp 0.6s ease 0.4s both'
@@ -44,7 +42,7 @@ const OnboardingWelcome = () => {
         {/* Botón principal */}
         <button
           onClick={() => navigate('/onboarding/intro')}
-          className="w-full py-4 px-8 rounded-2xl text-white font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+          className="onboarding-welcome-button primary"
           style={{
             backgroundColor: 'var(--color-brand)',
             boxShadow: 'var(--shadow-lg)',
@@ -57,7 +55,7 @@ const OnboardingWelcome = () => {
         {/* Botón secundario */}
         <button
           onClick={() => navigate('/auth')}
-          className="w-full py-4 px-8 rounded-2xl font-semibold text-lg mt-4 transition-all duration-300"
+          className="onboarding-welcome-button secondary"
           style={{
             backgroundColor: 'var(--color-white)',
             color: 'var(--color-brand)',
@@ -69,31 +67,9 @@ const OnboardingWelcome = () => {
         </button>
       </div>
       
-      <style jsx>{`
-        @keyframes fadeInDown {
-          from {
-            opacity: 0;
-            transform: translateY(-20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 };
 
 export default OnboardingWelcome;
+

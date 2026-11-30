@@ -1,12 +1,9 @@
 import React, { useState } from "react";
+import { ArrowUpRight, CheckCircle2, HeartHandshake, Mail, MessageCircle, Send } from "lucide-react";
+import "../styles/contacto.css";
 
 const Contacto = () => {
-  const [form, setForm] = useState({
-    nombre: "",
-    email: "",
-    tipo: "consulta",
-    mensaje: "",
-  });
+  const [form, setForm] = useState({ nombre: "", email: "", tipo: "consulta", mensaje: "" });
   const [estado, setEstado] = useState({ ok: false, msg: "" });
 
   const handleChange = (e) => {
@@ -16,108 +13,81 @@ const Contacto = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Por ahora solo simulamos el envío y mostramos un mensaje
-    setEstado({ ok: true, msg: "Gracias por escribirnos, te responderemos a la brevedad." });
+    setEstado({ ok: true, msg: "Gracias por escribirnos. Recibimos tu mensaje y nos pondremos en contacto." });
     setForm({ nombre: "", email: "", tipo: "consulta", mensaje: "" });
   };
 
   return (
-    <div className="home-page">
-      <div className="home-container">
-        <div className="home-hero">
-          <h1 className="home-title">Contacto</h1>
-          <p className="home-subtitle">
-            ¿Tenés dudas, sugerencias de mejoras o querés colaborar con el proyecto? Escribinos.
-          </p>
-        </div>
+    <main className="contact-page">
+      <div className="contact-shell">
+        <header className="contact-header">
+          <span className="contact-eyebrow"><MessageCircle size={15} /> ESTAMOS PARA ESCUCHARTE</span>
+          <h1>Hablemos</h1>
+          <p>¿Tenés una consulta, una idea o querés sumarte a AutiSi? Nos encantaría leerte.</p>
+        </header>
 
-        <div className="home-grid">
-          <div className="card">
-            <h2 className="card-title">Escribinos un mensaje</h2>
-            <form className="form" onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label className="label">Nombre</label>
-                <input
-                  className="input"
-                  type="text"
-                  name="nombre"
-                  value={form.nombre}
-                  onChange={handleChange}
-                  required
-                />
+        <div className="contact-layout">
+          <section className="contact-form-card" aria-labelledby="contact-form-title">
+            <div className="contact-card-heading">
+              <span className="contact-heading-icon"><Mail size={19} /></span>
+              <div>
+                <h2 id="contact-form-title">Escribinos un mensaje</h2>
+                <p>Completá tus datos y contanos cómo podemos ayudarte.</p>
               </div>
-              <div className="form-group">
-                <label className="label">Email</label>
-                <input
-                  className="input"
-                  type="email"
-                  name="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                />
+            </div>
+
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <div className="contact-fields-pair">
+                <div className="contact-field">
+                  <label htmlFor="contact-nombre">Nombre</label>
+                  <input id="contact-nombre" type="text" name="nombre" autoComplete="name" placeholder="¿Cómo te llamás?" value={form.nombre} onChange={handleChange} required />
+                </div>
+                <div className="contact-field">
+                  <label htmlFor="contact-email">Email</label>
+                  <input id="contact-email" type="email" name="email" autoComplete="email" placeholder="nombre@correo.com" value={form.email} onChange={handleChange} required />
+                </div>
               </div>
-              <div className="form-group">
-                <label className="label">Motivo</label>
-                <select
-                  className="select"
-                  name="tipo"
-                  value={form.tipo}
-                  onChange={handleChange}
-                >
+              <div className="contact-field">
+                <label htmlFor="contact-tipo">¿Sobre qué querés escribirnos?</label>
+                <select id="contact-tipo" name="tipo" value={form.tipo} onChange={handleChange}>
                   <option value="consulta">Consulta general</option>
                   <option value="sugerencia">Sugerencia de mejora</option>
-                  <option value="nuevo-lugar">Sugerir un lugar / ciudad nueva</option>
+                  <option value="nuevo-lugar">Sugerir un lugar o una ciudad</option>
                   <option value="colaboracion">Quiero colaborar</option>
                 </select>
               </div>
-              <div className="form-group">
-                <label className="label">Mensaje</label>
-                <textarea
-                  className="input"
-                  name="mensaje"
-                  rows={4}
-                  value={form.mensaje}
-                  onChange={handleChange}
-                  required
-                />
+              <div className="contact-field">
+                <label htmlFor="contact-mensaje">Tu mensaje</label>
+                <textarea id="contact-mensaje" name="mensaje" rows={5} placeholder="Escribí acá tu consulta o propuesta…" value={form.mensaje} onChange={handleChange} required />
               </div>
-              <button type="submit" className="w-full bg-[#43A1F2] text-white px-4 py-2.5 rounded-lg font-medium text-sm hover:bg-[#2E7BB8] transition-colors">
-                Enviar mensaje
-              </button>
+              <button type="submit" className="contact-submit"><Send size={17} /> Enviar mensaje</button>
             </form>
             {estado.msg && (
-              <p className={`msg ${estado.ok ? "msg-success" : "msg-error"}`}>{estado.msg}</p>
+              <p className={`contact-feedback ${estado.ok ? "is-success" : "is-error"}`} role="status">
+                {estado.ok && <CheckCircle2 size={18} />} {estado.msg}
+              </p>
             )}
-          </div>
+          </section>
 
-          <div className="card">
-            <h2 className="card-title">Sobre el proyecto</h2>
-            <p className="text-secondary">
-              Lugares Seguros es una herramienta creada para que familias, personas autistas y
-              comercios puedan compartir información sobre espacios amigables con la neurodiversidad.
-            </p>
-            <p className="text-secondary mt-2">
-              Podés usar este formulario para:
-            </p>
-            <ul className="text-secondary" style={{ paddingLeft: 20, marginTop: 8 }}>
-              <li>Reportar problemas con el mapa o el registro.</li>
-              <li>Proponer nuevas funcionalidades.</li>
-              <li>Contarnos tu experiencia usando la plataforma.</li>
-              <li>Ofrecerte para colaborar (diseño, contenido, desarrollo, etc.).</li>
+          <aside className="contact-about-card" aria-labelledby="contact-about-title">
+            <span className="contact-about-icon"><HeartHandshake size={22} /></span>
+            <span className="contact-eyebrow">AUTISI, EN COMUNIDAD</span>
+            <h2 id="contact-about-title">Cada aporte ayuda a crecer</h2>
+            <p>AutiSi reúne herramientas, información y conexiones para acompañar a personas autistas, familias y quienes forman parte de su entorno.</p>
+            <h3>Podés escribirnos para:</h3>
+            <ul>
+              <li>Compartir una sugerencia o contarnos tu experiencia.</li>
+              <li>Proponer un lugar inclusivo o una nueva colaboración.</li>
+              <li>Ayudarnos a mejorar la plataforma.</li>
             </ul>
-            <p className="text-muted mt-2">
-              Si preferís, también podés escribirnos a{" "}
-              <a href="mailto:contacto@lugaresseseguros.app">contacto@lugaresseseguros.app</a>
-              {" "}indicando tu nombre y motivo de contacto.
-            </p>
-          </div>
+            <a className="contact-email-link" href="mailto:contacto@lugaresseseguros.app">
+              <Mail size={17} /> contacto@lugaresseseguros.app <ArrowUpRight size={15} />
+            </a>
+          </aside>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
 export default Contacto;
-
-

@@ -109,7 +109,7 @@ const NotificationPermission = () => {
           </div>
         </div>
         <div className="flex-1">
-          <h3 className="font-bold text-gray-800 mb-1">Activar notificaciones</h3>
+          <p className="font-bold text-gray-800 mb-1">Activar notificaciones</p>
           <p className="text-sm text-gray-600 mb-3">
             Recibí alertas importantes sobre lugares seguros, eventos y actualizaciones de la comunidad.
           </p>
@@ -131,9 +131,10 @@ const NotificationPermission = () => {
         </div>
         <button
           onClick={dismiss}
+          aria-label="Cerrar notificación"
           className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
         >
-          <X size={20} />
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
     </div>

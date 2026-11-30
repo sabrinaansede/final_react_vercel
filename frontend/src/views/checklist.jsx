@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { CheckSquare, Plus, Edit, Trash2, ChevronRight, Star, Headphones, Droplet, Shield, Sun, Coffee, Heart, BookOpen, ClipboardCheck, HeartHandshake } from "lucide-react";
-import "./checklist.css";
-import { useAuth } from '../context/AuthContext.jsx';
+import { CheckSquare, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
+import "../styles/checklist.css";
+import { useAuth } from "../context/AuthContext.jsx";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
-// Configurar axios para incluir el token
 const api = axios.create({
   baseURL: API_URL,
 });
@@ -15,12 +14,98 @@ api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    console.warn("No token found in localStorage");
   }
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      console.error("Authentication error: Token is invalid or expired");
+      localStorage.removeItem("token");
+      localStorage.removeItem("usuario");
+      window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  }
+);
+
+const CATEGORY_STYLES = {
+  casa: {
+    icon: HomeIcon,
+    colorFondo: "#EAF9F7",
+    colorBorde: "#BDEDE8",
+    colorIcono: "#59C2BA",
+    colorIconoFondo: "#D5F3EF",
+    label: "Casa"
+  },
+  escuela: {
+    icon: GraduationCap,
+    colorFondo: "#EDF7FF",
+    colorBorde: "#C6E4FF",
+    colorIcono: "#43A1F2",
+    colorIconoFondo: "#D9EEFC",
+    label: "Escuela"
+  },
+  comunidad: {
+    icon: Users,
+    colorFondo: "#FFF0ED",
+    colorBorde: "#FFD6CC",
+    colorIcono: "#EC7054",
+    colorIconoFondo: "#FFE8E2",
+    label: "Comunidad"
+  },
+  personal: {
+    icon: CheckSquare,
+    colorFondo: "#FFF6F1",
+    colorBorde: "#F8D7C8",
+    colorIcono: "#EC7054",
+    colorIconoFondo: "#FDE3DC",
+    label: "Personal"
+  },
+  trabajo: {
+    icon: CheckSquare,
+    colorFondo: "#E8F5E9",
+    colorBorde: "#C8E6C9",
+    colorIcono: "#4CAF50",
+    colorIconoFondo: "#E8F5E9",
+    label: "Trabajo"
+  },
+  salud: {
+    icon: CheckSquare,
+    colorFondo: "#F3E5F5",
+    colorBorde: "#E1BEE7",
+    colorIcono: "#9C27B0",
+    colorIconoFondo: "#F3E5F5",
+    label: "Salud"
+  },
+  hobbies: {
+    icon: CheckSquare,
+    colorFondo: "#FFF9C4",
+    colorBorde: "#FFF59D",
+    colorIcono: "#FBC02D",
+    colorIconoFondo: "#FFF9C4",
+    label: "Hobbies"
+  },
+  compras: {
+    icon: CheckSquare,
+    colorFondo: "#E0F2F1",
+    colorBorde: "#B2DFDB",
+    colorIcono: "#009688",
+    colorIconoFondo: "#E0F2F1",
+    label: "Compras"
+  },
+};
+
+const getUserId = (user) => user?._id || user?.id;
+const getChecklistId = (checklist) => checklist?._id || checklist?.id;
+const getItemId = (item) => item?.id || item?._id;
+
 const ChecklistPersonalizado = () => {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [checklists, setChecklists] = useState([]);
   const [selectedChecklist, setSelectedChecklist] = useState(null);
   const [showChecklistForm, setShowChecklistForm] = useState(false);
@@ -28,567 +113,535 @@ const ChecklistPersonalizado = () => {
   const [editingChecklist, setEditingChecklist] = useState(null);
   const [editingItem, setEditingItem] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [savingTask, setSavingTask] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const [checklistFormData, setChecklistFormData] = useState({
     nombre: "",
-    descripcion: ""
+    descripcion: "",
+    categoria: "personal",
   });
 
-  
   const [itemFormData, setItemFormData] = useState({
     nombre: "",
-    completado: false
+    descripcion: "",
+    completado: false,
   });
 
-  // Cargar checklists de la API
-  useEffect(() => {
-    const loadChecklists = async () => {
-      try {
-        if (user?._id) {
-          const response = await api.get(`/api/checklists/usuario/${user._id}`);
-          setChecklists(response.data);
-        }
-      } catch (error) {
-        console.error("Error al cargar checklists:", error);
-        // Fallback a localStorage si falla la API
-        try {
-          const savedChecklists = localStorage.getItem("checklistsPersonalizados");
-          if (savedChecklists) {
-            setChecklists(JSON.parse(savedChecklists));
-          }
-        } catch (localError) {
-          console.error("Error al cargar de localStorage:", localError);
-        }
-      } finally {
-        setLoading(false);
-      }
-    };
+  const [showTaskMenu, setShowTaskMenu] = useState(null);
+  const [showEditTaskModal, setShowEditTaskModal] = useState(false);
+  const [showDeleteTaskModal, setShowDeleteTaskModal] = useState(false);
+  const [taskToEdit, setTaskToEdit] = useState(null);
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [showChecklistMenu, setShowChecklistMenu] = useState(null);
+  const [showDeleteChecklistModal, setShowDeleteChecklistModal] = useState(false);
+  const [checklistToDelete, setChecklistToDelete] = useState(null);
 
-    loadChecklists();
-  }, [user?._id]);
-
-  // Guardar checklists en localStorage como backup cuando cambien
-  useEffect(() => {
+  const persistActiveChecklist = (checklist) => {
     try {
-      localStorage.setItem("checklistsPersonalizados", JSON.stringify(checklists));
-    } catch (error) {
-      console.error("Error al guardar checklists en localStorage:", error);
+      if (checklist) {
+        localStorage.setItem("activeChecklist", JSON.stringify(checklist));
+      }
+    } catch {}
+  };
+
+  const loadChecklists = async () => {
+    const userId = getUserId(user);
+    if (!userId) {
+      console.warn("No user ID found");
+      setLoading(false);
+      return;
     }
-  }, [checklists]);
+
+    console.log("Loading checklists for user:", userId);
+    console.log("Token exists:", !!token);
+    console.log("User data:", user);
+
+    if (!token) {
+      setErrorMsg("No estás autenticado. Por favor, inicia sesión.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setErrorMsg("");
+      const response = await api.get(`/api/checklists/usuario/${userId}`);
+      const data = Array.isArray(response.data) ? response.data : [];
+      setChecklists(data);
+
+      const localExtras = JSON.parse(localStorage.getItem("checklistsPersonalizados") || "[]");
+      const toMigrate = localExtras.filter((c) => c?.nombre && !c?._id);
+      if (toMigrate.length > 0) {
+        const created = [];
+        for (const local of toMigrate) {
+          const saved = await api.post("/api/checklists", {
+            usuarioId: userId,
+            nombre: local.nombre,
+            descripcion: local.descripcion || "",
+            items: (local.items || []).map((item, index) => ({
+              id: String(getItemId(item) || `migrated-${Date.now()}-${index}`),
+              nombre: item.nombre,
+              descripcion: item.descripcion || "",
+              completado: Boolean(item.completado),
+            })),
+          });
+          created.push(saved.data);
+        }
+        localStorage.removeItem("checklistsPersonalizados");
+        const merged = [...data, ...created];
+        setChecklists(merged);
+      }
+    } catch (error) {
+      console.error("Error al cargar checklists:", error);
+      setErrorMsg(error.response?.data?.message || "No se pudieron cargar los checklists.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadChecklists();
+  }, [user?._id, user?.id]);
 
   const handleCreateChecklist = async (e) => {
     e.preventDefault();
-    
-    if (!user || !user._id) {
-      console.error("Usuario no disponible:", user);
-      alert("No se puede crear el checklist. Usuario no identificado.");
+    const userId = getUserId(user);
+    if (!userId) {
+      setErrorMsg("No se puede crear el checklist. Usuario no identificado.");
       return;
     }
-    
-    console.log("Usuario:", user);
-    console.log("Usuario ID:", user._id);
-    console.log("Token:", localStorage.getItem("token"));
-    
+
     try {
-      const newChecklist = {
-        usuarioId: user._id,
+      const response = await api.post("/api/checklists", {
+        usuarioId: userId,
         nombre: checklistFormData.nombre,
         descripcion: checklistFormData.descripcion,
         items: [],
-      };
-      
-      console.log("Enviando checklist:", newChecklist);
-      const response = await api.post(`/api/checklists`, newChecklist);
-      console.log("Respuesta:", response.data);
-      setChecklists([...checklists, response.data]);
-      setChecklistFormData({ nombre: "", descripcion: "" });
+        categoria: checklistFormData.categoria,
+      });
+      setChecklists((prev) => [response.data, ...prev]);
+      setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
       setShowChecklistForm(false);
+      setErrorMsg("");
     } catch (error) {
       console.error("Error al crear checklist:", error);
-      console.error("Error response:", error.response);
-      console.error("Error message:", error.message);
-      alert("Error al crear checklist: " + (error.response?.data?.message || error.message));
-      // Fallback a localStorage si falla la API
-      const localChecklist = {
-        id: Date.now(),
-        nombre: checklistFormData.nombre,
-        descripcion: checklistFormData.descripcion,
-        items: [],
-        fechaCreacion: new Date().toISOString()
-      };
-      setChecklists([...checklists, localChecklist]);
-      setChecklistFormData({ nombre: "", descripcion: "" });
-      setShowChecklistForm(false);
+      setErrorMsg(error.response?.data?.message || "Error al crear el checklist.");
     }
   };
 
   const handleEditChecklist = async (e) => {
     e.preventDefault();
-    
     try {
-      const updatedChecklist = {
+      const checklistId = getChecklistId(editingChecklist);
+      const response = await api.put(`/api/checklists/${checklistId}`, {
         nombre: checklistFormData.nombre,
         descripcion: checklistFormData.descripcion,
-      };
-      
-      const checklistId = editingChecklist._id || editingChecklist.id;
-      
-      if (!checklistId) {
-        throw new Error("No se puede identificar la checklist");
-      }
-      
-      const response = await api.put(`/api/checklists/${checklistId}`, updatedChecklist);
-      
-      const updatedChecklists = checklists.map(checklist => 
-        (checklist._id === checklistId || checklist.id === checklistId) 
-          ? response.data
-          : checklist
+        categoria: checklistFormData.categoria,
+      });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
       );
-      
-      setChecklists(updatedChecklists);
-      
-      // Actualizar selectedChecklist si está seleccionado
-      const selectedId = selectedChecklist?._id || selectedChecklist?.id;
-      if (selectedChecklist && selectedId === checklistId) {
+      if (getChecklistId(selectedChecklist) === checklistId) {
         setSelectedChecklist(response.data);
       }
-      
       setEditingChecklist(null);
-      setChecklistFormData({ nombre: "", descripcion: "" });
+      setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
       setShowChecklistForm(false);
     } catch (error) {
       console.error("Error al editar checklist:", error);
-      // Fallback a localStorage si falla la API
-      const updatedChecklists = checklists.map(checklist => 
-        checklist.id === editingChecklist.id 
-          ? { 
-              ...checklist, 
-              nombre: checklistFormData.nombre,
-              descripcion: checklistFormData.descripcion
-            }
-          : checklist
-      );
-      
-      setChecklists(updatedChecklists);
-      
-      if (selectedChecklist && selectedChecklist.id === editingChecklist.id) {
-        setSelectedChecklist({
-          ...selectedChecklist,
-          nombre: checklistFormData.nombre,
-          descripcion: checklistFormData.descripcion
-        });
-      }
-      
-      setEditingChecklist(null);
-      setChecklistFormData({ nombre: "", descripcion: "" });
-      setShowChecklistForm(false);
-    }
-  };
-
-  const handleDeleteChecklist = async (checklistId) => {
-    if (window.confirm("¿Estás seguro de eliminar este checklist?")) {
-      try {
-        const id = checklistId._id || checklistId.id || checklistId;
-        
-        if (!id) {
-          throw new Error("No se puede identificar la checklist");
-        }
-        
-        await api.delete(`/api/checklists/${id}`);
-        setChecklists(checklists.filter(checklist => 
-          (checklist._id !== id && checklist.id !== id)
-        ));
-        
-        const selectedId = selectedChecklist?._id || selectedChecklist?.id;
-        if (selectedChecklist && selectedId === id) {
-          setSelectedChecklist(null);
-        }
-      } catch (error) {
-        console.error("Error al eliminar checklist:", error);
-        // Fallback a localStorage si falla la API
-        const id = checklistId._id || checklistId.id || checklistId;
-        setChecklists(checklists.filter(checklist => checklist.id !== id));
-        
-        const selectedId = selectedChecklist?._id || selectedChecklist?.id;
-        if (selectedChecklist && selectedId === id) {
-          setSelectedChecklist(null);
-        }
-      }
+      setErrorMsg(error.response?.data?.message || "Error al editar el checklist.");
     }
   };
 
   const handleCreateItem = async (e) => {
     e.preventDefault();
-    
+    const nombreTrimmed = itemFormData.nombre.trim();
+
+    if (!nombreTrimmed) {
+      setErrorMsg("El título de la tarea es obligatorio.");
+      return;
+    }
+
+    if (savingTask) return;
+    setSavingTask(true);
+
     try {
       const newItem = {
         id: Date.now().toString(),
-        nombre: itemFormData.nombre,
-        completado: false
+        nombre: nombreTrimmed,
+        descripcion: itemFormData.descripcion?.trim() || "",
+        completado: false,
       };
-      
-      const updatedItems = [...selectedChecklist.items, newItem];
-      const checklistId = selectedChecklist._id || selectedChecklist.id;
-      
-      if (!checklistId) {
-        throw new Error("No se puede identificar la checklist");
-      }
-      
-      const response = await api.put(`/api/checklists/${checklistId}`, {
-        items: updatedItems
-      });
-      
-      const updatedChecklists = checklists.map(checklist => 
-        (checklist._id === checklistId || checklist.id === checklistId) 
-          ? response.data
-          : checklist
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = [...(selectedChecklist.items || []), newItem];
+      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
       );
-      
-      setChecklists(updatedChecklists);
       setSelectedChecklist(response.data);
-      setItemFormData({ nombre: "", completado: false });
+      persistActiveChecklist(response.data);
+      setItemFormData({ nombre: "", descripcion: "", completado: false });
       setShowItemForm(false);
+      setErrorMsg("");
     } catch (error) {
       console.error("Error al crear item:", error);
-      // Fallback a localStorage si falla la API
-      const newItem = {
-        id: Date.now(),
-        nombre: itemFormData.nombre,
-        completado: false
-      };
-      
-      const updatedChecklists = checklists.map(checklist => 
-        checklist.id === selectedChecklist.id 
-          ? { ...checklist, items: [...checklist.items, newItem] }
-          : checklist
-      );
-      
-      setChecklists(updatedChecklists);
-      setSelectedChecklist({ ...selectedChecklist, items: [...selectedChecklist.items, newItem] });
-      setItemFormData({ nombre: "", completado: false });
-      setShowItemForm(false);
+      setErrorMsg(error.response?.data?.message || "Error al agregar la tarea.");
+    } finally {
+      setSavingTask(false);
     }
   };
 
   const handleEditItem = async (e) => {
     e.preventDefault();
-    
+    const nombreTrimmed = itemFormData.nombre.trim();
+
+    if (!nombreTrimmed) {
+      setErrorMsg("El título de la tarea es obligatorio.");
+      return;
+    }
+
+    if (savingTask) return;
+    setSavingTask(true);
+
     try {
-      const updatedItems = selectedChecklist.items.map(item =>
-        item.id === editingItem.id
-          ? { ...item, nombre: itemFormData.nombre }
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = (selectedChecklist.items || []).map((item) =>
+        getItemId(item) === getItemId(editingItem)
+          ? { ...item, nombre: nombreTrimmed, descripcion: itemFormData.descripcion?.trim() || "" }
           : item
       );
-      
-      const checklistId = selectedChecklist._id || selectedChecklist.id;
-      
-      if (!checklistId) {
-        throw new Error("No se puede identificar la checklist");
-      }
-      
-      const response = await api.put(`/api/checklists/${checklistId}`, {
-        items: updatedItems
-      });
-      
-      const updatedChecklists = checklists.map(checklist => 
-        (checklist._id === checklistId || checklist.id === checklistId) 
-          ? response.data
-          : checklist
+      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
       );
-      
-      setChecklists(updatedChecklists);
       setSelectedChecklist(response.data);
-      
+      persistActiveChecklist(response.data);
       setEditingItem(null);
-      setItemFormData({ nombre: "", completado: false });
+      setItemFormData({ nombre: "", descripcion: "", completado: false });
       setShowItemForm(false);
+      setErrorMsg("");
     } catch (error) {
       console.error("Error al editar item:", error);
-      // Fallback a localStorage si falla la API
-      const updatedChecklists = checklists.map(checklist => 
-        checklist.id === selectedChecklist.id 
-          ? {
-              ...checklist,
-              items: checklist.items.map(item =>
-                item.id === editingItem.id
-                  ? { ...item, nombre: itemFormData.nombre }
-                  : item
-              )
-            }
-          : checklist
-      );
-      
-      setChecklists(updatedChecklists);
-      setSelectedChecklist({
-        ...selectedChecklist,
-        items: selectedChecklist.items.map(item =>
-          item.id === editingItem.id
-            ? { ...item, nombre: itemFormData.nombre }
-            : item
-        )
-      });
-      
-      setEditingItem(null);
-      setItemFormData({ nombre: "", completado: false });
-      setShowItemForm(false);
+      setErrorMsg(error.response?.data?.message || "Error al editar la tarea.");
+    } finally {
+      setSavingTask(false);
     }
   };
 
   const handleToggleItem = async (itemId) => {
     try {
-      const updatedItems = selectedChecklist.items.map(item =>
-        item.id === itemId
-          ? { ...item, completado: !item.completado }
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = (selectedChecklist.items || []).map((item) =>
+        getItemId(item) === itemId ? { ...item, completado: !item.completado } : item
+      );
+      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
+      );
+      setSelectedChecklist(response.data);
+      persistActiveChecklist(response.data);
+    } catch (error) {
+      console.error("Error al actualizar tarea:", error);
+      setErrorMsg(error.response?.data?.message || "Error al actualizar la tarea.");
+    }
+  };
+
+  const handleEditTask = (item) => {
+    setTaskToEdit(item);
+    setItemFormData({
+      nombre: item.nombre,
+      descripcion: item.descripcion || "",
+    });
+    setShowEditTaskModal(true);
+    setShowTaskMenu(null);
+  };
+
+  const handleSaveEditTask = async (e) => {
+    e.preventDefault();
+    const nombreTrimmed = itemFormData.nombre.trim();
+
+    if (!nombreTrimmed) {
+      setErrorMsg("El título de la tarea es obligatorio.");
+      return;
+    }
+
+    if (savingTask) return;
+    setSavingTask(true);
+
+    try {
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = (selectedChecklist.items || []).map((item) =>
+        getItemId(item) === getItemId(taskToEdit)
+          ? {
+              ...item,
+              nombre: nombreTrimmed,
+              descripcion: itemFormData.descripcion?.trim() || "",
+            }
           : item
       );
-      
-      const checklistId = selectedChecklist._id || selectedChecklist.id;
-      
-      if (!checklistId) {
-        throw new Error("No se puede identificar la checklist");
-      }
-      
-      const response = await api.put(`/api/checklists/${checklistId}`, {
-        items: updatedItems
-      });
-      
-      const updatedChecklists = checklists.map(checklist =>
-        (checklist._id === checklistId || checklist.id === checklistId)
-          ? response.data
-          : checklist
+      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
       );
-
-      setChecklists(updatedChecklists);
       setSelectedChecklist(response.data);
-
-      // Actualizar la checklist activa en localStorage
-      localStorage.setItem("activeChecklist", JSON.stringify(response.data));
+      persistActiveChecklist(response.data);
+      setShowEditTaskModal(false);
+      setTaskToEdit(null);
+      setItemFormData({ nombre: "", descripcion: "", completado: false });
+      setErrorMsg("");
     } catch (error) {
-      console.error("Error al toggle item:", error);
-      // Fallback a localStorage si falla la API
-      const updatedChecklists = checklists.map(checklist =>
-        checklist.id === selectedChecklist.id
-          ? {
-              ...checklist,
-              items: checklist.items.map(item =>
-                item.id === itemId
-                  ? { ...item, completado: !item.completado }
-                  : item
-              )
-            }
-          : checklist
-      );
-
-      setChecklists(updatedChecklists);
-      setSelectedChecklist({
-        ...selectedChecklist,
-        items: selectedChecklist.items.map(item =>
-          item.id === itemId
-            ? { ...item, completado: !item.completado }
-            : item
-        )
-      });
-
-      const activeChecklist = {
-        ...selectedChecklist,
-        items: selectedChecklist.items.map(item =>
-          item.id === itemId
-            ? { ...item, completado: !item.completado }
-            : item
-        )
-      };
-      localStorage.setItem("activeChecklist", JSON.stringify(activeChecklist));
+      console.error("Error al editar tarea:", error);
+      setErrorMsg(error.response?.data?.message || "Error al editar la tarea.");
+    } finally {
+      setSavingTask(false);
     }
   };
 
-  const handleDeleteItem = async (itemId) => {
-    if (window.confirm("¿Estás seguro de eliminar este elemento?")) {
-      try {
-        const updatedItems = selectedChecklist.items.filter(item => item.id !== itemId);
-        
-        const checklistId = selectedChecklist._id || selectedChecklist.id;
-        
-        if (!checklistId) {
-          throw new Error("No se puede identificar la checklist");
-        }
-        
-        const response = await api.put(`/api/checklists/${checklistId}`, {
-          items: updatedItems
-        });
-        
-        const updatedChecklists = checklists.map(checklist => 
-          (checklist._id === checklistId || checklist.id === checklistId) 
-            ? response.data
-            : checklist
-        );
-        
-        setChecklists(updatedChecklists);
-        setSelectedChecklist(response.data);
-      } catch (error) {
-        console.error("Error al eliminar item:", error);
-        // Fallback a localStorage si falla la API
-        const updatedChecklists = checklists.map(checklist => 
-          checklist.id === selectedChecklist.id 
-            ? {
-                ...checklist,
-                items: checklist.items.filter(item => item.id !== itemId)
-              }
-            : checklist
-        );
-        
-        setChecklists(updatedChecklists);
-        setSelectedChecklist({
-          ...selectedChecklist,
-          items: selectedChecklist.items.filter(item => item.id !== itemId)
-        });
+  const handleDeleteTask = (item) => {
+    setTaskToDelete(item);
+    setShowDeleteTaskModal(true);
+    setShowTaskMenu(null);
+  };
+
+  const handleDeleteChecklist = (checklist) => {
+    setChecklistToDelete(checklist);
+    setShowDeleteChecklistModal(true);
+    setShowChecklistMenu(null);
+  };
+
+  const handleConfirmDeleteChecklist = async () => {
+    try {
+      const checklistId = getChecklistId(checklistToDelete);
+      await api.delete(`/api/checklists/${checklistId}`);
+      setChecklists((prev) => prev.filter((c) => getChecklistId(c) !== checklistId));
+
+      if (getChecklistId(selectedChecklist) === checklistId) {
+        setSelectedChecklist(null);
+        localStorage.removeItem("activeChecklist");
       }
+
+      setShowDeleteChecklistModal(false);
+      setChecklistToDelete(null);
+      setErrorMsg("");
+    } catch (error) {
+      console.error("Error al eliminar checklist:", error);
+      setErrorMsg(error.response?.data?.message || "Error al eliminar el checklist.");
     }
   };
 
-  const openEditChecklist = (checklist) => {
-    setEditingChecklist(checklist);
-    setChecklistFormData({ nombre: checklist.nombre, descripcion: checklist.descripcion });
-    setShowChecklistForm(true);
-  };
-
-  const openEditItem = (item) => {
-    setEditingItem(item);
-    setItemFormData({ nombre: item.nombre, completado: item.completado });
-    setShowItemForm(true);
+  const handleConfirmDeleteTask = async () => {
+    try {
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = (selectedChecklist.items || []).filter(
+        (item) => getItemId(item) !== getItemId(taskToDelete)
+      );
+      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
+      );
+      setSelectedChecklist(response.data);
+      persistActiveChecklist(response.data);
+      setShowDeleteTaskModal(false);
+      setTaskToDelete(null);
+    } catch (error) {
+      console.error("Error al eliminar tarea:", error);
+      setErrorMsg(error.response?.data?.message || "Error al eliminar la tarea.");
+    }
   };
 
   const getCompletionPercentage = (checklist) => {
-    if (checklist.items.length === 0) return 0;
-    const completed = checklist.items.filter(item => item.completado).length;
-    return Math.round((completed / checklist.items.length) * 100);
+    const items = checklist?.items || [];
+    if (items.length === 0) return 0;
+    const completed = items.filter((item) => item.completado).length;
+    return Math.round((completed / items.length) * 100);
   };
 
-  const getProgressMessage = (percentage) => {
-    if (percentage === 0) return 'Empecemos';
-    if (percentage === 100) return '¡Checklist completo!';
-    return 'Vas avanzando';
+  const getStatusLabel = (checklist) => {
+    const items = checklist?.items || [];
+    if (items.length === 0) return "Sin empezar";
+    const completed = items.filter((item) => item.completado).length;
+    if (completed === 0) return "Sin empezar";
+    if (completed === items.length) return "Completado";
+    return "En progreso";
   };
 
-  const getIconForChecklist = (checklist) => {
-    const name = checklist.nombre.toLowerCase();
-    if (name.includes('primer') || name.includes('paso') || name.includes('inicio')) return BookOpen;
-    if (name.includes('evalu') || name.includes('registro') || name.includes('importante')) return ClipboardCheck;
-    if (name.includes('acompañ') || name.includes('apoyo') || name.includes('recurso')) return HeartHandshake;
-    return CheckSquare;
-  };
+  const getStyleForChecklist = (checklist) =>
+    CATEGORY_STYLES[checklist.categoria] || CATEGORY_STYLES.personal;
 
-  const getColorForChecklist = (checklist) => {
-    const name = checklist.nombre.toLowerCase();
-    if (name.includes('primer') || name.includes('paso') || name.includes('inicio')) return '#43A1F2';
-    if (name.includes('senal') || name.includes('caracter') || name.includes('rasgo')) return '#50C1B9';
-    if (name.includes('apoyar') || name.includes('acompañ') || name.includes('guia')) return '#EC7054';
-    if (name.includes('tecnic') || name.includes('estrateg') || name.includes('herramient')) return '#F59E0B';
-    if (name.includes('comunidad') || name.includes('conectar') || name.includes('compartir')) return '#961E67';
-    return '#43A1F2';
+  const getColorForChecklist = (checklist) => getStyleForChecklist(checklist).colorIcono;
+
+  const openChecklist = (checklist) => {
+    setSelectedChecklist(checklist);
+    persistActiveChecklist(checklist);
   };
 
   return (
     <div className="checklist-page">
       <div className="checklist-container">
-        <div className="checklist-header">
-          <div>
-            <h1 className="checklist-title">Mis Checklists</h1>
-            <p className="checklist-subtitle">Completá cada paso a tu ritmo.</p>
-          </div>
-          <button 
-            className="new-checklist-btn"
-            onClick={() => setShowChecklistForm(true)}
-          >
-            <Plus size={20} />
-            Nueva checklist
-          </button>
-        </div>
-
         {!selectedChecklist ? (
-          <div className="checklists-list-mobile">
-            {checklists.map(checklist => {
-              const Icon = getIconForChecklist(checklist);
-              const color = getColorForChecklist(checklist);
-              const percentage = getCompletionPercentage(checklist);
-              const completed = checklist.items.filter(i => i.completado).length;
-              const total = checklist.items.length;
-              
-              return (
-                <div 
-                  key={checklist.id} 
-                  className="checklist-card-mobile"
-                  onClick={() => {
-                    setSelectedChecklist(checklist);
-                    localStorage.setItem("activeChecklist", JSON.stringify(checklist));
-                  }}
-                  style={{ backgroundColor: `${color}22` }}
-                >
-                  <div className="checklist-card-header">
-                    <div className="checklist-icon-wrapper" style={{ backgroundColor: `${color}30` }}>
-                      <Icon size={28} style={{ color }} />
-                    </div>
-                    <div className="checklist-card-info">
-                      <h3 className="checklist-card-title">{checklist.nombre}</h3>
-                      <p className="checklist-card-description">{checklist.descripcion || 'Sin descripción'}</p>
-                    </div>
-                  </div>
+          <>
+            <div className="checklist-header-new">
+              <div>
+                <h1 className="checklist-title-new">Checklist</h1>
+                <p className="checklist-subtitle-new">Pequeños pasos que hacen una gran diferencia.</p>
+              </div>
+            </div>
 
-                  <div className="checklist-progress-section">
-                    <div className="checklist-progress-info">
-                      <span className="checklist-progress-text">
-                        {completed} / {total} completados
-                      </span>
-                      <span className="checklist-progress-percentage">{percentage}%</span>
-                    </div>
-                    <div className="checklist-progress-bar">
-                      <div
-                        className="checklist-progress-fill"
-                        style={{ width: `${percentage}%`, backgroundColor: color }}
-                      />
-                    </div>
-                  </div>
+            {errorMsg && <p className="checklist-error-msg">{errorMsg}</p>}
 
-                  <div className="checklist-card-arrow">
-                    <ChevronRight size={24} />
-                  </div>
-                </div>
-              );
-            })}
-            
-            {checklists.length === 0 && (
-              <div className="empty-state">
-                <CheckSquare size={48} />
-                <p>No hay checklists creados</p>
-                <button 
-                  className="add-item-btn"
-                  onClick={() => setShowChecklistForm(true)}
-                >
-                  <Plus size={16} />
-                  Crear primer checklist
-                </button>
+            {loading ? (
+              <p className="checklist-subtitle-new">Cargando checklists...</p>
+            ) : (
+              <div className="categorias-checklist-section">
+                {checklists.map((checklist) => {
+                  const style = getStyleForChecklist(checklist);
+                  const Icon = style.icon;
+                  const items = checklist.items || [];
+                  const completed = items.filter((item) => item.completado).length;
+                  const progresso = getCompletionPercentage(checklist);
+
+                  return (
+                    <div
+                      key={getChecklistId(checklist)}
+                      className="categoria-checklist-card-wrapper"
+                    >
+                      <button
+                        className="categoria-checklist-card"
+                        onClick={() => openChecklist(checklist)}
+                        style={{
+                          backgroundColor: style.colorFondo,
+                          borderColor: style.colorBorde,
+                        }}
+                      >
+                        <div className="categoria-icon-container">
+                          <div className="categoria-icon-square">
+                            <Icon size={24} style={{ color: style.colorIcono }} aria-hidden="true" />
+                          </div>
+                        </div>
+
+                        <div className="categoria-content-checklist">
+                          <h2 className="categoria-title-checklist" style={{ color: style.colorIcono }}>{checklist.nombre}</h2>
+                          <p className="categoria-description-checklist">
+                            {checklist.descripcion || "Completá los pasos a tu ritmo."}
+                          </p>
+
+                          <div className="categoria-progress-checklist">
+                            <div className="progress-bar-container">
+                              <div
+                                className="progress-bar-fill"
+                                style={{
+                                  width: `${progresso}%`,
+                                  backgroundColor: style.colorIcono,
+                                }}
+                              />
+                            </div>
+                            <span className="progress-text">
+                              {completed}/{items.length}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="categoria-status-checklist">
+                          <div
+                            className="status-pill"
+                            style={{
+                              backgroundColor: style.colorIconoFondo,
+                              color: style.colorIcono,
+                            }}
+                          >
+                            <span className="status-dot"></span>
+                            {getStatusLabel(checklist)}
+                          </div>
+                          <ChevronRight size={18} className="categoria-arrow-checklist" aria-hidden="true" />
+                        </div>
+                      </button>
+
+                      <button
+                        className="checklist-menu-btn"
+                        aria-label="Menu de opciones"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowChecklistMenu(showChecklistMenu === getChecklistId(checklist) ? null : getChecklistId(checklist));
+                        }}
+                      >
+                        <MoreVertical size={20} aria-hidden="true" />
+                      </button>
+
+                      {showChecklistMenu === getChecklistId(checklist) && (
+                        <div className="checklist-menu-dropdown">
+                          <button
+                            className="checklist-menu-item"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingChecklist(checklist);
+                              setChecklistFormData({
+                                nombre: checklist.nombre,
+                                descripcion: checklist.descripcion || "",
+                                categoria: checklist.categoria || "personal",
+                              });
+                              setShowChecklistForm(true);
+                              setShowChecklistMenu(null);
+                            }}
+                          >
+                            Editar checklist
+                          </button>
+                          <button
+                            className="checklist-menu-item checklist-menu-item-danger"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteChecklist(checklist);
+                            }}
+                          >
+                            Eliminar checklist
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
-          </div>
+
+            <button
+              className="checklist-create-btn-solid"
+              onClick={() => {
+                setEditingChecklist(null);
+                setChecklistFormData({ nombre: "", descripcion: "" });
+                setShowChecklistForm(true);
+              }}
+            >
+              <Plus size={18} aria-hidden="true" />
+              Crear checklist
+            </button>
+
+            <div className="checklist-info-banner">
+              <div className="info-banner-icon">
+                <Heart size={24} aria-hidden="true" />
+              </div>
+              <p className="info-banner-text">
+                <strong>Recordá:</strong> Completá cada paso a tu ritmo. No hay prisa, cada pequeña acción es un gran avance.
+              </p>
+            </div>
+          </>
         ) : (
           <div className="checklist-detail-mobile">
-            {/* Header */}
             <div className="checklist-detail-header-mobile">
-              <button className="back-btn-mobile" onClick={() => setSelectedChecklist(null)}>
-                <ChevronRight size={24} style={{ transform: 'rotate(180deg)' }} />
+              <button className="back-btn-mobile" aria-label="Volver al listado de checklists" onClick={() => setSelectedChecklist(null)}>
+                <ChevronRight size={24} style={{ transform: "rotate(180deg)" }} aria-hidden="true" />
               </button>
               <div className="checklist-detail-title-section">
-                <h2 className="checklist-detail-title-mobile">{selectedChecklist.nombre}</h2>
+                <h1 className="checklist-detail-title-mobile">{selectedChecklist.nombre}</h1>
                 <p className="checklist-detail-description-mobile">
-                  {selectedChecklist.descripcion || 'Completá los pasos a tu ritmo.'}
+                  {selectedChecklist.descripcion || "Completá los pasos a tu ritmo."}
                 </p>
               </div>
             </div>
 
-            {/* Progress Section */}
             <div className="checklist-progress-section-mobile">
               <div className="checklist-progress-info-mobile">
                 <span className="checklist-progress-text-mobile">
-                  {selectedChecklist.items.filter(i => i.completado).length} de {selectedChecklist.items.length} completados
+                  {(selectedChecklist.items || []).filter((i) => i.completado).length} de{" "}
+                  {(selectedChecklist.items || []).length} completados
                 </span>
                 <span className="checklist-progress-percentage-mobile">
                   {getCompletionPercentage(selectedChecklist)}%
@@ -602,44 +655,82 @@ const ChecklistPersonalizado = () => {
               </div>
             </div>
 
-            {/* Tasks List */}
             <div className="checklist-tasks-list-mobile">
-              {selectedChecklist.items.length === 0 ? (
+              {(selectedChecklist.items || []).length === 0 ? (
                 <div className="empty-state-mobile">
-                  <CheckSquare size={48} />
+                  <CheckSquare size={48} aria-hidden="true" />
                   <p>No hay tareas en este checklist</p>
-                  <button 
-                    className="add-item-btn-mobile"
-                    onClick={() => setShowItemForm(true)}
-                  >
-                    <Plus size={16} />
+                  <button className="add-item-btn-mobile" onClick={() => setShowItemForm(true)}>
+                    <Plus size={16} aria-hidden="true" />
                     Agregar primera tarea
                   </button>
                 </div>
               ) : (
-                selectedChecklist.items.map(item => {
+                (selectedChecklist.items || []).map((item) => {
                   const checklistColor = getColorForChecklist(selectedChecklist);
+                  const itemId = getItemId(item);
                   return (
-                    <div 
-                      key={item.id} 
-                      className={`checklist-task-card-mobile ${item.completado ? 'completed' : ''}`}
-                      onClick={() => handleToggleItem(item.id)}
+                    <div
+                      key={itemId}
+                      className={`checklist-task-card-mobile ${item.completado ? "completed" : ""}`}
                     >
-                      <div className="checklist-task-checkbox-mobile">
-                        <div className={`checkbox-circle ${item.completado ? 'checked' : ''}`} style={{ 
-                          borderColor: item.completado ? checklistColor : '#D1D5DB',
-                          backgroundColor: item.completado ? checklistColor : 'transparent'
-                        }}>
-                          {item.completado && <CheckSquare size={16} style={{ color: 'white' }} />}
+                      <div
+                        className="checklist-task-main"
+                        onClick={() => handleToggleItem(itemId)}
+                      >
+                        <div className="checklist-task-checkbox-mobile">
+                          <div
+                            className={`checkbox-circle ${item.completado ? "checked" : ""}`}
+                            style={{
+                              borderColor: item.completado ? checklistColor : "#D1D5DB",
+                              backgroundColor: item.completado ? checklistColor : "transparent",
+                            }}
+                          >
+                            {item.completado && <CheckSquare size={16} style={{ color: "white" }} aria-hidden="true" />}
+                          </div>
+                        </div>
+                        <div className="checklist-task-content-mobile">
+                          <h3 className={`checklist-task-title-mobile ${item.completado ? "completed" : ""}`}>
+                            {item.nombre}
+                          </h3>
+                          <p className={`checklist-task-description-mobile ${item.completado ? "completed" : ""}`}>
+                            {item.descripcion || "Tarea del checklist"}
+                          </p>
                         </div>
                       </div>
-                      <div className="checklist-task-content-mobile">
-                        <h3 className={`checklist-task-title-mobile ${item.completado ? 'completed' : ''}`}>
-                          {item.nombre}
-                        </h3>
-                        <p className={`checklist-task-description-mobile ${item.completado ? 'completed' : ''}`}>
-                          {item.descripcion || 'Tarea importante para tu checklist'}
-                        </p>
+                      <div className="checklist-task-actions">
+                        <button
+                          className="task-menu-btn"
+                          aria-label="Menu de opciones"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setShowTaskMenu(showTaskMenu === itemId ? null : itemId);
+                          }}
+                        >
+                          <MoreVertical size={20} aria-hidden="true" />
+                        </button>
+                        {showTaskMenu === itemId && (
+                          <div className="task-menu-dropdown">
+                            <button
+                              className="task-menu-item"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditTask(item);
+                              }}
+                            >
+                              Editar tarea
+                            </button>
+                            <button
+                              className="task-menu-item task-menu-item-danger"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteTask(item);
+                              }}
+                            >
+                              Eliminar tarea
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -647,55 +738,52 @@ const ChecklistPersonalizado = () => {
               )}
             </div>
 
-            {/* Completion State */}
-            {getCompletionPercentage(selectedChecklist) === 100 && selectedChecklist.items.length > 0 && (
+            {getCompletionPercentage(selectedChecklist) === 100 && (selectedChecklist.items || []).length > 0 && (
               <div className="checklist-completion-state-mobile">
                 <div className="completion-icon-mobile">
-                  <CheckSquare size={48} />
+                  <CheckSquare size={48} aria-hidden="true" />
                 </div>
                 <h3 className="completion-title-mobile">¡Checklist completada!</h3>
                 <p className="completion-message-mobile">Completaste todos los pasos.</p>
-                <button 
-                  className="back-to-checklists-btn-mobile"
-                  onClick={() => setSelectedChecklist(null)}
-                >
+                <button className="back-to-checklists-btn-mobile" onClick={() => setSelectedChecklist(null)}>
                   Volver a Mis Checklists
                 </button>
               </div>
             )}
 
-            <button 
-              className="add-task-btn-mobile"
-              onClick={() => setShowItemForm(true)}
-            >
-              <Plus size={18} />
+            <button className="add-task-btn-mobile" onClick={() => setShowItemForm(true)}>
+              <Plus size={18} aria-hidden="true" />
               Agregar tarea
             </button>
           </div>
         )}
       </div>
 
-      {/* Modal para crear/editar checklist */}
       {showChecklistForm && (
         <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-header">
               <h2 className="modal-title">
-                {editingChecklist ? 'Editar checklist' : 'Crear nuevo checklist'}
+                {editingChecklist ? "Editar checklist" : "Crear nuevo checklist"}
               </h2>
-              <button onClick={() => {
-                setShowChecklistForm(false);
-                setEditingChecklist(null);
-                setChecklistFormData({ nombre: "", descripcion: "" });
-              }} className="modal-close">
+              <button
+                onClick={() => {
+                  setShowChecklistForm(false);
+                  setEditingChecklist(null);
+                  setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
+                }}
+                className="modal-close"
+                aria-label="Cerrar modal"
+              >
                 ✕
               </button>
             </div>
 
             <form onSubmit={editingChecklist ? handleEditChecklist : handleCreateChecklist} className="checklist-form">
               <div className="form-group">
-                <label>Nombre del checklist *</label>
+                <label htmlFor="checklist-nombre">Nombre del checklist *</label>
                 <input
+                  id="checklist-nombre"
                   type="text"
                   value={checklistFormData.nombre}
                   onChange={(e) => setChecklistFormData({ ...checklistFormData, nombre: e.target.value })}
@@ -705,8 +793,9 @@ const ChecklistPersonalizado = () => {
               </div>
 
               <div className="form-group">
-                <label>Descripción (opcional)</label>
+                <label htmlFor="checklist-desc">Descripción (opcional)</label>
                 <textarea
+                  id="checklist-desc"
                   value={checklistFormData.descripcion}
                   onChange={(e) => setChecklistFormData({ ...checklistFormData, descripcion: e.target.value })}
                   placeholder="Descripción breve del checklist"
@@ -714,16 +803,50 @@ const ChecklistPersonalizado = () => {
                 />
               </div>
 
+              <div className="form-group">
+                <label>Color del checklist *</label>
+                <div className="color-selector-grid">
+                  {Object.entries(CATEGORY_STYLES).map(([key, style]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`color-option ${checklistFormData.categoria === key ? 'selected' : ''}`}
+                      onClick={() => setChecklistFormData({ ...checklistFormData, categoria: key })}
+                      style={{
+                        backgroundColor: style.colorFondo,
+                        borderColor: checklistFormData.categoria === key ? style.colorIcono : style.colorBorde,
+                      }}
+                      title={style.label}
+                    >
+                      <div
+                        className="color-option-inner"
+                        style={{ backgroundColor: style.colorIconoFondo }}
+                      >
+                        <div
+                          className="color-option-dot"
+                          style={{ backgroundColor: style.colorIcono }}
+                        />
+                      </div>
+                      <span className="color-option-label">{style.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="form-actions">
-                <button type="button" className="btn-secondary" onClick={() => {
-                  setShowChecklistForm(false);
-                  setEditingChecklist(null);
-                  setChecklistFormData({ nombre: "", descripcion: "" });
-                }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setShowChecklistForm(false);
+                    setEditingChecklist(null);
+                    setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
+                  }}
+                >
                   Cancelar
                 </button>
                 <button type="submit" className="btn-primary">
-                  {editingChecklist ? 'Guardar cambios' : 'Crear checklist'}
+                  {editingChecklist ? "Guardar cambios" : "Crear checklist"}
                 </button>
               </div>
             </form>
@@ -731,27 +854,30 @@ const ChecklistPersonalizado = () => {
         </div>
       )}
 
-      {/* Modal para crear/editar item */}
       {showItemForm && (
         <div className="modal-overlay">
           <div className="modal-content">
             <div className="modal-header">
-              <h2 className="modal-title">
-                {editingItem ? 'Editar elemento' : 'Agregar elemento'}
-              </h2>
-              <button onClick={() => {
-                setShowItemForm(false);
-                setEditingItem(null);
-                setItemFormData({ nombre: "", completado: false });
-              }} className="modal-close">
+              <h2 className="modal-title">{editingItem ? "Editar elemento" : "Agregar elemento"}</h2>
+              <button
+                onClick={() => {
+                  setShowItemForm(false);
+                  setEditingItem(null);
+                  setItemFormData({ nombre: "", descripcion: "", completado: false });
+                }}
+                className="modal-close"
+                aria-label="Cerrar modal"
+              >
                 ✕
               </button>
             </div>
 
             <form onSubmit={editingItem ? handleEditItem : handleCreateItem} className="item-form">
+              {errorMsg && <p className="form-error">{errorMsg}</p>}
               <div className="form-group">
-                <label>Nombre del elemento *</label>
+                <label htmlFor="item-nombre">Nombre del elemento *</label>
                 <input
+                  id="item-nombre"
                   type="text"
                   value={itemFormData.nombre}
                   onChange={(e) => setItemFormData({ ...itemFormData, nombre: e.target.value })}
@@ -760,19 +886,193 @@ const ChecklistPersonalizado = () => {
                 />
               </div>
 
+              <div className="form-group">
+                <label htmlFor="item-desc">Descripción (opcional)</label>
+                <textarea
+                  id="item-desc"
+                  value={itemFormData.descripcion}
+                  onChange={(e) => setItemFormData({ ...itemFormData, descripcion: e.target.value })}
+                  placeholder="Descripción breve de la tarea"
+                  rows={3}
+                />
+              </div>
+
               <div className="form-actions">
-                <button type="button" className="btn-secondary" onClick={() => {
-                  setShowItemForm(false);
-                  setEditingItem(null);
-                  setItemFormData({ nombre: "", completado: false });
-                }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setShowItemForm(false);
+                    setEditingItem(null);
+                    setItemFormData({ nombre: "", descripcion: "", completado: false });
+                    setErrorMsg("");
+                  }}
+                >
                   Cancelar
                 </button>
-                <button type="submit" className="btn-primary">
-                  {editingItem ? 'Guardar cambios' : 'Agregar elemento'}
+                <button type="submit" className="btn-primary" disabled={savingTask}>
+                  {savingTask ? "Guardando..." : (editingItem ? "Guardar cambios" : "Agregar elemento")}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {showEditTaskModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h2 className="modal-title">Editar tarea</h2>
+              <button
+                onClick={() => {
+                  setShowEditTaskModal(false);
+                  setTaskToEdit(null);
+                  setItemFormData({ nombre: "", completado: false });
+                }}
+                className="modal-close"
+                aria-label="Cerrar modal"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEditTask} className="item-form">
+              {errorMsg && <p className="form-error">{errorMsg}</p>}
+              <div className="form-group">
+                <label htmlFor="item-nombre-edit">Título de la tarea *</label>
+                <input
+                  id="item-nombre-edit"
+                  type="text"
+                  value={itemFormData.nombre}
+                  onChange={(e) => setItemFormData({ ...itemFormData, nombre: e.target.value })}
+                  required
+                  placeholder="Ej: Preparar mochila"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="item-desc-edit">Descripción (opcional)</label>
+                <textarea
+                  id="item-desc-edit"
+                  value={itemFormData.descripcion}
+                  onChange={(e) => setItemFormData({ ...itemFormData, descripcion: e.target.value })}
+                  placeholder="Descripción breve de la tarea"
+                  rows={3}
+                />
+              </div>
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setShowEditTaskModal(false);
+                    setTaskToEdit(null);
+                    setItemFormData({ nombre: "", descripcion: "", completado: false });
+                    setErrorMsg("");
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button type="submit" className="btn-primary" disabled={savingTask}>
+                  {savingTask ? "Guardando..." : "Guardar"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showDeleteTaskModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h2 className="modal-title">Eliminar tarea</h2>
+              <button
+                onClick={() => {
+                  setShowDeleteTaskModal(false);
+                  setTaskToDelete(null);
+                }}
+                className="modal-close"
+                aria-label="Cerrar modal"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="modal-body">
+              <p>¿Estás seguro de que querés eliminar esta tarea?</p>
+              <p className="modal-warning">Esta acción no se puede deshacer.</p>
+            </div>
+
+            <div className="form-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setShowDeleteTaskModal(false);
+                  setTaskToDelete(null);
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={handleConfirmDeleteTask}
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteChecklistModal && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h2 className="modal-title">Eliminar checklist</h2>
+              <button
+                onClick={() => {
+                  setShowDeleteChecklistModal(false);
+                  setChecklistToDelete(null);
+                }}
+                className="modal-close"
+                aria-label="Cerrar modal"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="modal-body">
+              <p>
+                ¿Querés eliminar la checklist{" "}
+                <strong>«{checklistToDelete?.nombre || "Sin título"}»</strong>?
+              </p>
+              <p className="modal-warning">Esta acción no se puede deshacer y se eliminarán todas las tareas del checklist.</p>
+            </div>
+
+            <div className="form-actions">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setShowDeleteChecklistModal(false);
+                  setChecklistToDelete(null);
+                }}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={handleConfirmDeleteChecklist}
+              >
+                Eliminar
+              </button>
+            </div>
           </div>
         </div>
       )}

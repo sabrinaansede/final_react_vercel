@@ -15,7 +15,17 @@ const checklistSchema = new Schema({
   descripcion: {
     type: String,
   },
+  categoria: {
+    type: String,
+    enum: ["casa", "escuela", "comunidad", "personal", "trabajo", "salud", "hobbies", "compras"],
+    default: "personal",
+  },
+  esPlantilla: {
+    type: Boolean,
+    default: false,
+  },
   items: [{
+    _id: false,
     id: {
       type: String,
       required: true,

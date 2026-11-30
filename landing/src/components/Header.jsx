@@ -1,64 +1,60 @@
-import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { APP_URL } from '../config/appUrl.js'
+
+const links = [
+  { href: '#inicio', label: 'Inicio' },
+  { href: '#que-es', label: 'Conocé AutiSi' },
+  { href: '#funciones', label: 'Funcionalidades' },
+  { href: '#comunidad', label: 'Sobre nosotros' },
+  { href: '#contacto', label: 'Contacto' },
+]
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false)
 
-  const links = [
-    { href: '#que-es', label: '¿Qué es?' },
-    { href: '#blog', label: 'Blog' },
-    { href: '#faq', label: 'FAQ' },
-    { href: '#contacto', label: 'Contacto' },
-  ]
+  useEffect(() => {
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [])
+
+  const closeMenu = () => setIsOpen(false)
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md shadow-sm">
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-20">
-          <a href="#" className="flex-shrink-0 flex items-center gap-3">
-            <img src="/assets/logo.png" alt="AutiSi" className="h-14 w-auto" />
-            <span className="hidden sm:block text-xs text-gray-500 leading-tight">
-              Tu calma,<br />a tu manera
-            </span>
+    <>
+      <a className="skip-link" href="#contenido">Saltar al contenido</a>
+      <header className="site-header">
+        <nav className="site-nav" aria-label="Navegación principal">
+          <a className="brand" href="#inicio" onClick={closeMenu} aria-label="AutiSi, ir al inicio">
+            <img src="/assets/logo.png" alt="AutiSi" width="160" height="56" />
+            <span>Tu calma,<br />a tu manera</span>
           </a>
 
-          <div className="hidden lg:flex items-center gap-7">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-gray-600 hover:text-teal transition-colors font-semibold"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-
           <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden text-gray-600 hover:text-teal p-2"
-            aria-label="Menú"
+            className="menu-toggle"
+            type="button"
+            onClick={() => setIsOpen((open) => !open)}
+            aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={isOpen}
+            aria-controls="primary-navigation"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            {isOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
           </button>
-        </div>
 
-        {isOpen && (
-          <div className="lg:hidden py-4 space-y-3 border-t border-gray-100">
+          <div id="primary-navigation" className={`nav-links${isOpen ? ' is-open' : ''}`}>
             {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="block text-gray-600 hover:text-teal font-semibold py-1"
-              >
-                {link.label}
-              </a>
+              <a key={link.href} href={link.href} onClick={closeMenu}>{link.label}</a>
             ))}
+            <a className="nav-cta" href={APP_URL} onClick={closeMenu}>
+              Ingresar <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
           </div>
-        )}
-      </nav>
-    </header>
+        </nav>
+      </header>
+    </>
   )
 }
 

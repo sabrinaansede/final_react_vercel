@@ -9,7 +9,15 @@ const registroEmocionalSchema = new mongoose.Schema({
   lugar: { 
     type: mongoose.Schema.Types.ObjectId, 
     ref: "Lugar", 
-    required: true 
+    required: false 
+  },
+  personaACargo: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: false
+  },
+  personaNombre: {
+    type: String,
+    default: ""
   },
   emocion: { 
     type: String, 

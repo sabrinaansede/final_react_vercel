@@ -2,26 +2,55 @@ import React, { useState, useEffect } from 'react';
 import {
   MessageSquare,
   Star,
-  Heart,
   MapPin,
   Calendar,
   ThumbsUp,
-  User,
   Mail,
   Clock,
   Activity,
   Settings,
-  LogOut,
-  Plus,
-  RefreshCw,
+  Heart,
+  ListTodo,
   ChevronRight,
-  LayoutDashboard
+  Pencil,
+  Bookmark,
+  UserRound,
+  Link2,
+  LogOut,
 } from 'lucide-react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import {
+  ETIQUETAS_TIPO,
+  getTipoUsuario,
+  puedeUsarBienestarPersonal,
+  puedeGestionarPersonasACargo,
+  esLocal,
+} from '../../utils/userRoles.js';
+import MisLugaresPropuestos from './MisLugaresPropuestos.jsx';
+import VinculacionesPersona from '../../views/VinculacionesPersona.jsx';
+import { leerLugaresGuardados } from '../../utils/lugaresGuardados.js';
 import './Dashboard.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com';
+const EMPTY_STATS = {
+  totalResenas: 0,
+  publicacionesComunidad: null,
+  lugaresGuardados: 0,
+  checklists: null,
+  checklistsCompletadas: null,
+  checklistsEnProgreso: null,
+  promedioRating: null,
+  actividadesRecientes: [],
+  resenasRecientes: [],
+};
+
+const getReviewDate = (review) => {
+  const value = review?.creadoEn || review?.fechaCreacion;
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
 
 // Loading Skeleton Component
 const LoadingSkeleton = () => (
@@ -41,23 +70,19 @@ const LoadingSkeleton = () => (
 );
 
 const Dashboard = () => {
-  const { isAdmin } = useAuth();
+  const { user, token, logout } = useAuth();
   const [userData, setUserData] = useState(null);
-  const [stats, setStats] = useState({
-    totalResenas: 0,
-    likesDados: 0,
-    lugaresVisitados: 0,
-    promedioRating: 0,
-    actividadesRecientes: [],
-    resenasRecientes: []
-  });
+  const [stats, setStats] = useState(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [familyLinksOpen, setFamilyLinksOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
 
   const formatTimeAgo = (dateString) => {
+    if (!dateString) return 'Fecha no disponible';
     const date = new Date(dateString);
+    if (Number.isNaN(date.getTime())) return 'Fecha no disponible';
     const now = new Date();
     const diffInSeconds = Math.floor((now - date) / 1000);
 
@@ -89,45 +114,20 @@ const Dashboard = () => {
     }
   };
 
-  const getDatosEjemplo = () => ({
-    totalResenas: 5,
-    likesDados: 12,
-    lugaresVisitados: 3,
-    promedioRating: 4.2,
-    actividadesRecientes: [
-      {
-        tipo: 'resena',
-        mensaje: 'Publicaste una reseña en Café Central',
-        fecha: new Date(Date.now() - 1000 * 60 * 30).toISOString()
-      },
-      {
-        tipo: 'like',
-        mensaje: 'Diste me gusta a una reseña',
-        fecha: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString()
-      },
-      {
-        tipo: 'visita',
-        mensaje: 'Visitaste el Parque Central',
-        fecha: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString()
-      }
-    ],
-    reseñasRecientes: [
-      {
-        _id: '1',
-        lugar: { nombre: 'Café Central' },
-        puntuacion: 5,
-        comentario: 'Excelente café y atención',
-        fechaCreacion: new Date().toISOString()
-      },
-      {
-        _id: '2',
-        lugar: { nombre: 'Parque Central' },
-        puntuacion: 4,
-        comentario: 'Muy buen lugar para pasear',
-        fechaCreacion: new Date(Date.now() - 86400000).toISOString()
-      }
-    ]
-  });
+  const abrirActividad = (actividad) => {
+    const lugarId = actividad?.lugar?._id || actividad?.lugar;
+    if (actividad?.tipo === 'resena' && lugarId) {
+      navigate(`/mapa?lugar=${encodeURIComponent(lugarId)}`);
+      return;
+    }
+    const rutas = {
+      resena: '/mis-resenas',
+      comunidad: '/comunidad',
+      checklist: '/checklist',
+      lugar_guardado: '/lugares-guardados',
+    };
+    if (rutas[actividad?.tipo]) navigate(rutas[actividad.tipo]);
+  };
 
   const recargarDatos = async () => {
     try {
@@ -137,57 +137,58 @@ const Dashboard = () => {
 
       if (!usuario?._id || !token) return navigate('/login');
 
-      // Cargar estadísticas primero
-      let estadisticas = { data: {} };
-      try {
-        const resEstadisticas = await fetch(`${API_URL}/api/usuarios/${usuario._id}/estadisticas`, {
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          credentials: 'include'
-        });
-        estadisticas = await resEstadisticas.json();
-      } catch (e) {
-        console.error('Error al cargar estadísticas:', e);
-      }
+      const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+      const [statsResult, reviewsResult, postsResult, checklistsResult] = await Promise.allSettled([
+        fetch(`${API_URL}/api/usuarios/${usuario._id}/estadisticas`, { headers, credentials: 'include' }),
+        fetch(`${API_URL}/api/resenas?usuario=${usuario._id}`, { headers, credentials: 'include' }),
+        fetch(`${API_URL}/api/comunidad/usuarios/${usuario._id}/resumen`, { headers, credentials: 'include' }),
+        fetch(`${API_URL}/api/checklists/usuario/${usuario._id}`, { headers, credentials: 'include' }),
+      ]);
 
-      // Cargar reseñas después
-      let resenasData = [];
-      try {
-        const resResenas = await fetch(`${API_URL}/api/resenas?usuario=${usuario._id}`, {
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          credentials: 'include'
-        });
-        const data = await resResenas.json();
-        resenasData = data?.data || data || [];
-      } catch (e) {
-        console.error('Error al cargar reseñas:', e);
-      }
-
-      const reseñas = Array.isArray(resenasData) ? resenasData : [];
+      const readResponse = async (result) => {
+        if (result.status !== 'fulfilled' || !result.value.ok) return null;
+        try { return await result.value.json(); } catch { return null; }
+      };
+      const [statsData, reviewsData, postsData, checklistsData] = await Promise.all([
+        readResponse(statsResult), readResponse(reviewsResult), readResponse(postsResult), readResponse(checklistsResult),
+      ]);
+      const reseñas = Array.isArray(reviewsData?.data) ? reviewsData.data : Array.isArray(reviewsData) ? reviewsData : null;
+      const communityPostsCount = Number.isInteger(postsData?.data?.totalPublicaciones) ? postsData.data.totalPublicaciones : null;
+      const checklists = Array.isArray(checklistsData?.data) ? checklistsData.data : Array.isArray(checklistsData) ? checklistsData : null;
 
       // Filtrar solo las reseñas del usuario actual
-      const misResenas = reseñas.filter(resena => 
-        resena.usuario?._id === usuario._id || resena.usuario === usuario._id
+      const misResenas = (reseñas || []).filter(resena =>
+        String(resena.usuario?._id || resena.usuario) === String(usuario._id)
       );
-      
+
+      const checklistsActivas = (checklists || []).filter((checklist) => {
+        const items = Array.isArray(checklist.items) ? checklist.items : [];
+        return !checklist.esPlantilla || items.some((item) => item.completado);
+      });
+      const checklistsCompletadas = checklistsActivas.filter((checklist) => {
+        const items = Array.isArray(checklist.items) ? checklist.items : [];
+        return items.length > 0 && items.every((item) => item.completado);
+      }).length;
       setStats({
-        totalResenas: misResenas.length,
-        likesDados: estadisticas.data?.totalLikes || 0,
-        lugaresVisitados:
-          estadisticas.data?.lugaresVisitados ||
-          new Set(misResenas.map((r) => r.lugar?._id || r.lugar)).size,
-        promedioRating:
-          estadisticas.data?.promedioRating ||
-          (misResenas.length
+        totalResenas: reseñas ? misResenas.length : null,
+        publicacionesComunidad: communityPostsCount,
+        lugaresGuardados: leerLugaresGuardados(usuario._id).length,
+        checklists: checklists ? checklistsActivas.length : null,
+        checklistsCompletadas: checklists ? checklistsCompletadas : null,
+        checklistsEnProgreso: checklists ? checklistsActivas.length - checklistsCompletadas : null,
+        promedioRating: statsData?.data?.promedioRating != null && Number.isFinite(Number(statsData.data.promedioRating))
+          ? Number(statsData.data.promedioRating)
+          : (misResenas.length
             ? (misResenas.reduce((sum, r) => sum + (r.puntuacion || 0), 0) / misResenas.length).toFixed(1)
-            : 0),
-        actividadesRecientes: estadisticas.data?.actividadesRecientes || [],
+            : null),
+        actividadesRecientes: statsData?.data?.actividadesRecientes || [],
         resenasRecientes: misResenas
-          .sort((a, b) => new Date(b.fechaCreacion) - new Date(a.fechaCreacion))
+          .sort((a, b) => (getReviewDate(b)?.getTime() || 0) - (getReviewDate(a)?.getTime() || 0))
           .slice(0, 5)
       });
     } catch (error) {
       console.error('Error en recargarDatos:', error);
-      setStats(getDatosEjemplo());
+      setStats(EMPTY_STATS);
     } finally {
       setLoading(false);
     }
@@ -195,211 +196,273 @@ const Dashboard = () => {
 
   useEffect(() => {
     recargarDatos();
-    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+    const usuario = user || JSON.parse(localStorage.getItem('usuario') || '{}');
     setUserData(usuario);
   }, []);
 
   if (loading) return <LoadingSkeleton />;
-  if (error) return <div className="error-message">{error}</div>;
-
   return (
     <div className="dashboard-container">
-      <aside className="sidebar">
-
-        <div className="user-profile">
-          <div className="user-avatar">
-            {userData?.nombre ? userData.nombre.charAt(0).toUpperCase() : 'U'}
+      <main className={`main-content profile-dashboard${getTipoUsuario(userData) === 'padre' ? ' profile-family-dashboard' : ''}`}>
+        {/* Perfil del usuario en el área de contenido */}
+        <section className="user-profile-header profile-account-header" aria-label="Mi cuenta">
+          <div className="user-avatar-large">
+            {[userData?.nombre, userData?.apellido].filter(Boolean).map((part) => part.charAt(0)).join('').slice(0, 2).toUpperCase() || 'U'}
           </div>
-          <h3>{userData?.nombre || 'Usuario'}</h3>
-          <p className="user-email">
-            <Mail size={14} />
-            {userData?.email || 'usuario@ejemplo.com'}
-          </p>
-          <p className="member-since">
-            <Calendar size={14} />
-            Miembro desde {new Date(userData?.fechaCreacion || new Date()).toLocaleDateString('es-AR')}
-          </p>
-        </div>
-
-        <nav className="sidebar-nav">
-          <button className="nav-item active">
-            <Activity />
-            <span>Resumen</span>
-          </button>
-        </nav>
-
-        <div className="quick-actions">
-          <h4>Acciones Rápidas</h4>
-          {isAdmin && (
-            <button
-              className="action-btn"
-              style={{ backgroundColor: '#43A1F2', color: 'white' }}
-              onClick={() => navigate('/admin')}
-            >
-              <LayoutDashboard size={18} />
-              <span>Panel Admin</span>
-            </button>
-          )}
-          <button className="action-btn">
-            <Settings size={18} />
-            <span>Configuración</span>
-          </button>
-          <button
-            className="action-btn text-danger"
-            onClick={() => {
-              localStorage.removeItem('token');
-              navigate('/login');
-            }}
-          >
-            <LogOut size={18} />
-            <span>Cerrar Sesión</span>
-          </button>
-        </div>
-      </aside>
-
-      <main className="main-content">
-        <header className="main-header">
-          <div>
-            <h1>Mi Perfil</h1>
-            <p>Bienvenido a tu perfil, {userData?.nombre?.split(' ')[0] || 'Usuario'}. Aquí está un resumen de tu actividad en Autisi.</p>
+          <div className="user-info">
+            <span className="profile-block-label">Mi perfil</span>
+            <h1>{[userData?.nombre, userData?.apellido].filter(Boolean).join(' ') || userData?.nombreUsuario || 'Usuario'}</h1>
+            <p className="user-role">{ETIQUETAS_TIPO[getTipoUsuario(userData)]}</p>
+            {userData?.email && <p className="user-email"><Mail size={14} />{userData.email}</p>}
+            {(userData?.fechaCreacion || userData?.createdAt) && <p className="member-since"><Calendar size={14} />Miembro desde {new Date(userData.fechaCreacion || userData.createdAt).toLocaleDateString('es-AR')}</p>}
           </div>
-          <button 
-            className="btn btn-primary"
-            onClick={() => window.location.reload()}
-          >
-            <RefreshCw size={16} className="mr-2" />
-            Actualizar
-          </button>
-        </header>
-
-        <div className="metrics-grid">
-          <div className="metric-card">
-            <div className="metric-icon-container primary">
-              <MessageSquare size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.totalResenas}</div>
-              <div className="metric-label">Reseñas Totales</div>
-            </div>
-          </div>
-
-          <div className="metric-card">
-            <div className="metric-icon-container success">
-              <ThumbsUp size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.likesDados}</div>
-              <div className="metric-label">Me Gusta Dados</div>
-            </div>
-          </div>
-
-          <div className="metric-card">
-            <div className="metric-icon-container warning">
-              <MapPin size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.lugaresVisitados}</div>
-              <div className="metric-label">Lugares Visitados</div>
-            </div>
-          </div>
-
-          <div className="metric-card">
-            <div className="metric-icon-container danger">
-              <Star size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">
-                {typeof stats.promedioRating === 'number' ? stats.promedioRating.toFixed(1) : '0.0'}
-              </div>
-              <div className="metric-label">Puntuación Promedio</div>
-            </div>
-          </div>
-        </div>
-
-        <section className="activity-feed">
-          <h2 className="section-title">Actividad Reciente</h2>
-          {stats.actividadesRecientes && stats.actividadesRecientes.length > 0 ? (
-            <div className="activity-list">
-              {stats.actividadesRecientes.map((actividad, index) => (
-                <div key={index} className="activity-item">
-                  <div className="activity-icon">
-                    {getActivityIcon(actividad.tipo)}
-                  </div>
-                  <div className="activity-details">
-                    <p className="activity-message">{actividad.mensaje}</p>
-                    <p className="activity-time">
-                      <Clock size={14} />
-                      {formatTimeAgo(actividad.fecha || new Date())}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="no-activities">No hay actividad reciente para mostrar.</p>
-          )}
-        </section>
-
-        {stats.resenasRecientes && stats.resenasRecientes.length > 0 && (
-          <section className="recent-reviews mt-5">
-            <div className="section-header">
-              <h2 className="section-title">Tus Reseñas Recientes</h2>
-              <button className="view-all-btn" onClick={() => navigate('/mis-resenas')}>
-                Ver todas
+          <div className="user-actions">
+            <div className="profile-header-primary-actions">
+              <button
+                className="btn btn-secondary"
+                onClick={() => navigate('/perfil/comunidad')}
+              >
+                <Pencil size={16} />
+                Editar perfil
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={() => navigate('/configuracion')}
+              >
+                <Settings size={16} />
+                Configuración
               </button>
             </div>
+            <div className="profile-header-logout-divider" />
+            <button
+              type="button"
+              className="profile-header-logout"
+              onClick={() => setShowLogoutConfirm(true)}
+            >
+              <LogOut size={16} />
+              Cerrar sesión
+            </button>
+          </div>
+        </section>
 
-            <div className="reviews-grid">
-              {stats.resenasRecientes.map((resena, index) => (
-                <div key={index} className="review-card">
-                  <div className="review-header">
-                    <div className="place-info">
-                      <MapPin size={16} />
-                      <h3>{resena.lugar?.nombre || 'Lugar no especificado'}</h3>
-                    </div>
+        {getTipoUsuario(userData) === 'persona' && (
+          <details
+            className="profile-links-disclosure"
+            onToggle={(event) => setFamilyLinksOpen(event.currentTarget.open)}
+          >
+            <summary className="profile-disclosure-summary">
+              <span className="profile-disclosure-icon"><Link2 size={19} aria-hidden="true" /></span>
+              <span className="profile-disclosure-copy">
+                <strong>Vínculos familiares</strong>
+                <small>Revisá solicitudes y administrá el acompañamiento autorizado.</small>
+              </span>
+              <ChevronRight size={18} className="profile-disclosure-chevron" aria-hidden="true" />
+            </summary>
+            {familyLinksOpen && <VinculacionesPersona token={token} />}
+          </details>
+        )}
 
-                    <div className="rating">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          size={16}
-                          fill={i < resena.puntuacion ? '#F59E0B' : 'none'}
-                          color="#F59E0B"
-                        />
-                      ))}
-                    </div>
-                  </div>
+        {puedeUsarBienestarPersonal(userData) && (
+          <section className="wellness-section profile-wellness-section" aria-label="Bienestar emocional">
+            <button type="button" className="wellness-card profile-wellness-link" onClick={() => navigate('/historial-emociones')}>
+              <div className="wellness-icon">
+                <Heart size={32} />
+              </div>
+              <div className="wellness-content">
+                <span className="profile-wellness-label">Bienestar emocional</span>
+                <h3>Historial de emociones</h3>
+                <p>Accedé al registro completo de tu estado de ánimo</p>
+              </div>
+              <ChevronRight size={20} className="chevron-right" />
+            </button>
+          </section>
+        )}
 
-                  <p className="review-comment">{resena.comentario}</p>
+        {puedeGestionarPersonasACargo(userData) && (
+          <section className="wellness-section profile-family-shortcuts" aria-label="Personas a cargo y bienestar">
+            <button type="button" className="wellness-card profile-wellness-link" onClick={() => navigate('/mi-familia')}>
+              <div className="wellness-icon"><UserRound size={22} /></div>
+              <div className="wellness-content">
+                <span className="profile-wellness-label">Acompañamiento familiar</span>
+                <h3>Personas que acompaño</h3>
+                <p>Administrá perfiles y vínculos desde Mi familia</p>
+              </div>
+              <ChevronRight size={20} className="chevron-right" />
+            </button>
+            <button type="button" className="wellness-card profile-wellness-link" onClick={() => navigate('/historial-emociones')}>
+              <div className="wellness-icon"><Heart size={22} /></div>
+              <div className="wellness-content">
+                <span className="profile-wellness-label">Bienestar emocional</span>
+                <h3>Historial de emociones</h3>
+                <p>Consultá los registros asociados a cada persona a cargo</p>
+              </div>
+              <ChevronRight size={20} className="chevron-right" />
+            </button>
+          </section>
+        )}
 
-                  <div className="review-footer">
-                    <span className="review-date">
-                      {new Date(resena.fechaCreacion).toLocaleDateString('es-AR')}
-                    </span>
-
-                    <div className="review-actions">
-                      <button
-                        className="action-btn"
-                        onClick={() => navigate(`/editar-resena/${resena._id}`)}
-                      >
-                        <MessageSquare size={14} /> Editar
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
+        {esLocal(userData) && (
+          <section className="wellness-section">
+            <div className="section-header">
+              <h2 className="section-title">Tu espacio</h2>
+              <p className="section-subtitle">Esta cuenta es de un local o establecimiento. El bienestar emocional personal no forma parte de este perfil.</p>
             </div>
           </section>
         )}
 
-        <section className="quick-actions-grid">
-          <div className="quick-action-card" onClick={() => navigate('/mapa')}>
-            <MapPin size={24} />
-            <h3>Explorar Mapa</h3>
-            <p>Descubre nuevos lugares cerca de ti</p>
+        <section className="profile-activity-overview">
+        <header className="main-header">
+          <div>
+            <h2>Mi actividad</h2>
+            <p>Un resumen de tu actividad en AutiSi.</p>
+          </div>
+        </header>
+
+        <div className="metrics-grid">
+          <button type="button" className="metric-card metric-card-link primary" onClick={() => navigate('/mis-resenas')} aria-label="Ver mis reseñas">
+              <div className="metric-icon-container primary">
+              <MessageSquare size={20} />
+            </div>
+            <div className="metric-info">
+              <div className="metric-value">{stats.totalResenas ?? '—'}</div>
+              <div className="metric-label">Reseñas publicadas</div>
+            </div>
+          </button>
+
+          <button type="button" className="metric-card metric-card-link success" onClick={() => navigate('/comunidad')} aria-label="Ver publicaciones en Comunidad">
+            <div className="metric-icon-container success">
+              <MessageSquare size={20} />
+            </div>
+            <div className="metric-info">
+              <div className="metric-value">{stats.publicacionesComunidad ?? '—'}</div>
+              <div className="metric-label">Publicaciones en Comunidad</div>
+            </div>
+          </button>
+
+          <button type="button" className="metric-card metric-card-link warning" onClick={() => navigate('/lugares-guardados')} aria-label="Ver lugares guardados">
+            <div className="metric-icon-container warning">
+              <Bookmark size={20} />
+            </div>
+            <div className="metric-info">
+              <div className="metric-value">{stats.lugaresGuardados ?? '—'}</div>
+              <div className="metric-label">Lugares guardados</div>
+            </div>
+          </button>
+
+          <button type="button" className="metric-card metric-card-link danger" onClick={() => navigate('/checklist')} aria-label="Ver mis checklists">
+            <div className="metric-icon-container danger">
+              <ListTodo size={20} />
+            </div>
+            <div className="metric-info">
+              <div className="metric-value">{stats.checklists ?? '—'}</div>
+              <div className="metric-label">{stats.checklists == null ? 'Checklists no disponibles' : `${stats.checklistsCompletadas} realizadas · ${stats.checklistsEnProgreso} en curso`}</div>
+            </div>
+          </button>
+        </div>
+
+        {stats.actividadesRecientes?.length > 0 && (
+        <section className="activity-feed">
+          <div className="section-header"><div><h2 className="section-title">Actividad reciente</h2><p className="section-subtitle">Tus últimos movimientos en AutiSi</p></div></div>
+          <div className="activity-list">
+            {stats.actividadesRecientes.map((actividad, index) => (
+              <button
+                key={index}
+                type="button"
+                className="activity-item activity-item-link"
+                onClick={() => abrirActividad(actividad)}
+                aria-label={`Abrir actividad: ${actividad.mensaje}`}
+              >
+                <div className="activity-icon">
+                  {getActivityIcon(actividad.tipo)}
+                </div>
+                <div className="activity-details">
+                  <p className="activity-message">{actividad.mensaje}</p>
+                  <p className="activity-time">
+                    <Clock size={14} />
+                    {formatTimeAgo(actividad.fecha)}
+                  </p>
+                </div>
+              </button>
+            ))}
           </div>
         </section>
+        )}
+        </section>
+
+        <section className="activity-section profile-spaces-section">
+          <div className="section-header">
+            <h2 className="section-title">Mis espacios</h2>
+            <p className="section-subtitle">Todo lo que guardaste y compartiste en AutiSi.</p>
+          </div>
+          <div className="activity-cards-grid">
+            <button type="button" className="activity-card" style={{ '--card-accent': '#EC7054' }} onClick={() => navigate('/checklist')}>
+              <div className="activity-card-icon"><ListTodo size={21} /></div>
+              <div className="activity-card-content"><h3>Mis checklists</h3><p>Tus listas de preparación</p></div><ChevronRight size={18} className="chevron-right" />
+            </button>
+            <button type="button" className="activity-card" style={{ '--card-accent': '#C78319' }} onClick={() => navigate('/lugares-guardados')}>
+              <div className="activity-card-icon"><Heart size={21} /></div>
+              <div className="activity-card-content"><h3>Lugares guardados</h3><p>Tus lugares favoritos del mapa</p></div><ChevronRight size={18} className="chevron-right" />
+            </button>
+            <button type="button" className="activity-card" style={{ '--card-accent': '#43A1F2' }} onClick={() => navigate('/mis-resenas')}>
+              <div className="activity-card-icon"><Star size={21} /></div>
+              <div className="activity-card-content"><h3>Mis reseñas</h3><p>Tus reseñas publicadas</p></div><ChevronRight size={18} className="chevron-right" />
+            </button>
+            <button type="button" className="activity-card" style={{ '--card-accent': '#8E7CC0' }} onClick={() => setActiveTab('mis-lugares')}>
+              <div className="activity-card-icon"><MapPin size={21} /></div>
+              <div className="activity-card-content"><h3>Mis lugares propuestos</h3><p>Seguí el estado de tus propuestas</p></div><ChevronRight size={18} className="chevron-right" />
+            </button>
+            <button type="button" className="activity-card" style={{ '--card-accent': '#368F88' }} onClick={() => navigate('/comunidad')}>
+              <div className="activity-card-icon"><MessageSquare size={21} /></div>
+              <div className="activity-card-content"><h3>Mi Comunidad</h3><p>Tus publicaciones y actividad social</p></div><ChevronRight size={18} className="chevron-right" />
+            </button>
+          </div>
+
+          {activeTab === 'mis-lugares' && (
+            <div className="mis-lugares-section">
+              <div className="section-header-with-action">
+                <div><h2 className="section-title">Mis lugares propuestos</h2><p className="section-subtitle">Seguí tus propuestas y descubrí cuáles ya forman parte del mapa inclusivo.</p></div>
+                <button className="btn btn-secondary" onClick={() => setActiveTab('dashboard')}>Volver al perfil</button>
+              </div>
+              <MisLugaresPropuestos />
+            </div>
+          )}
+        </section>
+
       </main>
+      {showLogoutConfirm && (
+        <div
+          className="profile-logout-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowLogoutConfirm(false);
+          }}
+        >
+          <section
+            className="profile-logout-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-logout-title"
+          >
+            <h2 id="profile-logout-title">Cerrar sesión</h2>
+            <p>¿Querés cerrar tu sesión?</p>
+            <p className="profile-logout-detail">Vas a tener que volver a iniciar sesión para acceder a tu cuenta.</p>
+            <div className="profile-logout-actions">
+              <button type="button" className="profile-logout-cancel" onClick={() => setShowLogoutConfirm(false)}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="profile-logout-confirm"
+                onClick={() => {
+                  logout();
+                  navigate('/login', { replace: true });
+                }}
+              >
+                Cerrar sesión
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };

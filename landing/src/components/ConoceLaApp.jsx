@@ -31,7 +31,7 @@ const screens = [
     title: 'Mapa',
     content: (
       <div className="h-full relative">
-        <img src="/assets/mapa.png" alt="Mapa" className="w-full h-full object-cover" />
+        <img src="/assets/mapa.png" alt="Captura del mapa interactivo con espacios inclusivos" className="w-full h-full object-cover" />
         <div className="absolute top-2 left-2 right-2 bg-white/90 rounded-lg px-2 py-1 flex items-center gap-1">
           <div className="w-2 h-2 rounded-full bg-gray-300" />
           <span className="text-[7px] text-gray-400">Buscar lugares...</span>

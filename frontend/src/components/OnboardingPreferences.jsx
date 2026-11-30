@@ -84,7 +84,10 @@ const OnboardingPreferences = () => {
             const isSelected = selectedItems.includes(pref.id);
             
             return (
-              <div
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={isSelected}
                 key={pref.id}
                 onClick={() => toggleSelection(pref.id)}
                 className={`preference-card ${isSelected ? 'selected' : ''}`}
@@ -95,9 +98,9 @@ const OnboardingPreferences = () => {
                 <div className="preference-icon">
                   <Icon size={64} />
                 </div>
-                <h3 className="preference-name">{pref.title}</h3>
+                <h2 className="preference-name">{pref.title}</h2>
                 <p className="preference-description">{pref.description}</p>
-              </div>
+              </button>
             );
           })}
         </div>

@@ -8,6 +8,8 @@ import registroEmocionalRouter from './registroEmocional.router.js';
 import notificacionesRouter from './notificaciones.router.js';
 import comunidadRouter from './comunidad.router.js';
 import checklistRouter from './checklist.router.js';
+import articuloRouter from './articulo.router.js';
+import vinculacionesRouter from './vinculaciones.router.js';
 
 const router = Router();
 
@@ -21,5 +23,7 @@ router.use('/registros-emocionales', registroEmocionalRouter);
 router.use('/notifications', notificacionesRouter);
 router.use('/comunidad', comunidadRouter);
 router.use('/checklists', checklistRouter);
+router.use('/articulos', articuloRouter);
+router.use('/vinculaciones', vinculacionesRouter);
 
 export default router;

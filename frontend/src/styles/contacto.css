@@ -1,0 +1,266 @@
+.contact-page {
+  min-height: 100%;
+  background: #F5F8FB;
+  color: #19365B;
+}
+
+.contact-shell {
+  width: min(100%, 1160px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 58px) clamp(18px, 4vw, 38px) 80px;
+}
+
+.contact-header {
+  max-width: 760px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+
+.contact-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #328D8A;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .09em;
+}
+
+.contact-header h1 {
+  margin: 10px 0 8px;
+  color: #19365B;
+  font-size: clamp(30px, 4vw, 42px);
+  line-height: 1.15;
+}
+
+.contact-header p {
+  margin: 0;
+  color: #647C99;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+  align-items: stretch;
+  gap: 22px;
+}
+
+.contact-form-card,
+.contact-about-card {
+  min-width: 0;
+  border: 1px solid #E1EAF0;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(25, 54, 91, .07);
+}
+
+.contact-form-card {
+  padding: clamp(22px, 3vw, 32px);
+  background: #FFFFFF;
+}
+
+.contact-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 24px;
+}
+
+.contact-heading-icon,
+.contact-about-icon {
+  display: grid;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  background: #EAF5FC;
+  color: #328ED1;
+}
+
+.contact-card-heading h2,
+.contact-about-card h2 {
+  margin: 0;
+  color: #19365B;
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.contact-card-heading p {
+  margin: 4px 0 0;
+  color: #718198;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.contact-form {
+  display: grid;
+  gap: 18px;
+}
+
+.contact-fields-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.contact-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.contact-field label {
+  color: #2B435C;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #D7E2EA;
+  border-radius: 11px;
+  background: #FBFCFD;
+  color: #253D58;
+  font: inherit;
+  font-size: 15px;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.contact-field input,
+.contact-field select {
+  height: 48px;
+  padding: 0 13px;
+}
+
+.contact-field textarea {
+  min-height: 134px;
+  padding: 12px 13px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.contact-field input::placeholder,
+.contact-field textarea::placeholder {
+  color: #9AA9B7;
+}
+
+.contact-field input:focus,
+.contact-field select:focus,
+.contact-field textarea:focus {
+  border-color: #43A1F2;
+  outline: 0;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(67, 161, 242, .15);
+}
+
+.contact-submit {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 11px;
+  background: #43A1F2;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.contact-submit:hover {
+  transform: translateY(-1px);
+  background: #318FD8;
+  box-shadow: 0 5px 13px rgba(67, 161, 242, .24);
+}
+
+.contact-submit:focus-visible {
+  outline: 3px solid rgba(67, 161, 242, .3);
+  outline-offset: 3px;
+}
+
+.contact-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.contact-feedback.is-success { background: #EAF7F5; color: #267E78; }
+.contact-feedback.is-error { background: #FDF0EC; color: #B9533D; }
+.contact-feedback svg { flex: 0 0 18px; margin-top: 1px; }
+
+.contact-about-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(23px, 3vw, 34px);
+  background: #EAF5FC;
+}
+
+.contact-about-icon {
+  margin-bottom: 23px;
+  background: #FFFFFF;
+  color: #43A1F2;
+  box-shadow: 0 3px 10px rgba(25, 54, 91, .06);
+}
+
+.contact-about-card .contact-eyebrow { margin-bottom: 8px; }
+.contact-about-card h2 { max-width: 360px; font-size: clamp(22px, 2.3vw, 27px); }
+.contact-about-card > p { margin: 12px 0 22px; color: #526B84; font-size: 15px; line-height: 1.7; }
+.contact-about-card h3 { margin: 0 0 10px; color: #2B435C; font-size: 15px; }
+.contact-about-card ul { display: grid; gap: 11px; margin: 0 0 24px; padding: 0; list-style: none; }
+.contact-about-card li { position: relative; padding-left: 22px; color: #526B84; font-size: 14px; line-height: 1.5; }
+.contact-about-card li::before { position: absolute; top: .15em; left: 0; color: #59AFA7; content: "✓"; font-weight: 800; }
+
+.contact-email-link {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 11px 13px;
+  border: 1px solid rgba(67, 161, 242, .2);
+  border-radius: 11px;
+  background: #FFFFFF;
+  color: #287DB6;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact-email-link svg { flex: 0 0 16px; }
+.contact-email-link:hover { border-color: #43A1F2; background: #F8FCFF; }
+
+@media (max-width: 820px) {
+  .contact-layout { grid-template-columns: minmax(0, 1fr); }
+  .contact-about-card { min-height: auto; }
+}
+
+@media (max-width: 540px) {
+  .contact-shell { padding: 26px 16px 48px; }
+  .contact-header { margin-bottom: 23px; text-align: left; }
+  .contact-header p { font-size: 15px; }
+  .contact-fields-pair { grid-template-columns: minmax(0, 1fr); }
+  .contact-form-card,
+  .contact-about-card { border-radius: 16px; }
+  .contact-form-card { padding: 21px 17px; }
+  .contact-card-heading { align-items: flex-start; gap: 11px; margin-bottom: 20px; }
+  .contact-card-heading h2 { font-size: 19px; }
+  .contact-card-heading p { font-size: 13px; }
+  .contact-about-card { padding: 22px 18px; }
+  .contact-email-link { font-size: 12px; }
+}

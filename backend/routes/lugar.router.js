@@ -6,10 +6,19 @@ import { fileURLToPath } from "url";
 import {
   obtenerLugares,
   crearLugar,
+  obtenerLugaresPendientes,
+  obtenerTodosLugares,
+  obtenerLugarPorId,
+  obtenerEstadisticasLugares,
+  obtenerLugaresPorUsuario,
+  obtenerEstadisticasLugaresUsuario,
+  aprobarLugar,
+  rechazarLugar,
   votarLugar,
   subirFotoLugar
 } from "../controllers/lugar.controller.js";
 import authMiddleware from "../middlewares/auth.middleware.js";
+import { isAdmin } from "../middlewares/admin.middleware.js";
 
 const router = express.Router();
 
@@ -27,7 +36,16 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.get("/", obtenerLugares);
-router.post("/", crearLugar);
+router.post("/", authMiddleware, crearLugar);
+router.get("/pendientes", authMiddleware, isAdmin, obtenerLugaresPendientes);
+router.get("/todos", authMiddleware, isAdmin, obtenerTodosLugares);
+router.get("/estadisticas", authMiddleware, isAdmin, obtenerEstadisticasLugares);
+router.get("/mis-propuestas", authMiddleware, obtenerLugaresPorUsuario);
+router.get("/mis-propuestas/estadisticas", authMiddleware, obtenerEstadisticasLugaresUsuario);
+// Las rutas específicas deben preceder a /:id para que no se interpreten como IDs.
+router.get("/:id", authMiddleware, isAdmin, obtenerLugarPorId);
+router.put("/:id/aprobar", authMiddleware, isAdmin, aprobarLugar);
+router.put("/:id/rechazar", authMiddleware, isAdmin, rechazarLugar);
 router.put("/:id/votar", authMiddleware, votarLugar);
 router.post("/:id/foto", upload.single('foto'), subirFotoLugar);
 

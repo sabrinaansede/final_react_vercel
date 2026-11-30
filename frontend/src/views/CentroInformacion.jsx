@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Search, Brain, Heart, GraduationCap, Stethoscope, Scale, BookOpen, Lightbulb, Users } from 'lucide-react';
-import './CentroInformacion.css';
+import '../styles/CentroInformacion.css';
 
 const CATEGORIES = [
   {
@@ -113,6 +113,7 @@ const CentroInformacion = () => {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Buscar información..."
                   className="search-input"
+                  aria-label="Buscar informacion"
                 />
               </div>
             </section>
@@ -129,7 +130,7 @@ const CentroInformacion = () => {
                       onClick={() => handleOpenCategory(category)}
                     >
                       <div className="category-content">
-                        <h3 className="category-title">{category.title}</h3>
+                        <h2 className="category-title">{category.title}</h2>
                         <p className="category-description">{category.description}</p>
                       </div>
                       <div className="category-icon-wrapper" style={{ backgroundColor: category.color }}>
@@ -151,7 +152,7 @@ const CentroInformacion = () => {
                     {React.createElement(selected.icon, { size: 16 })}
                     {selected.title}
                   </div>
-                  <h2 className="article-title">{selected.title}</h2>
+                  <h1 className="article-title">{selected.title}</h1>
                 </div>
                 <div className="article-header-icon">
                   {React.createElement(selected.icon, { size: 48 })}

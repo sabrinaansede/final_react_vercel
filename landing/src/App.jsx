@@ -1,24 +1,28 @@
 import Header from './components/Header'
 import Hero from './components/Hero'
+import Pilares from './components/Pilares'
 import QueEs from './components/QueEs'
-import DiseñadoPara from './components/DiseñadoPara'
-import Blog from './components/Blog'
-import DescargarApp from './components/DescargarApp'
+import ComoFunciona from './components/ComoFunciona'
+import Funciones from './components/Funciones'
+import Comunidad from './components/Comunidad'
 import FAQ from './components/FAQ'
-import Contacto from './components/Contacto'
+import DescargarApp from './components/DescargarApp'
 import Footer from './components/Footer'
 
 function App() {
   return (
     <>
       <Header />
-      <Hero />
-      <QueEs />
-      <DiseñadoPara />
-      <Blog />
-      <DescargarApp />
-      <FAQ />
-      <Contacto />
+      <main id="contenido">
+        <Hero />
+        <Pilares />
+        <QueEs />
+        <ComoFunciona />
+        <Funciones />
+        <Comunidad />
+        <FAQ />
+        <DescargarApp />
+      </main>
       <Footer />
     </>
   )

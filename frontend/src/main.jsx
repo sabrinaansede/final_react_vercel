@@ -7,7 +7,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { registerSW } from 'virtual:pwa-register'
 import { SocketProvider } from './context/SocketContext.jsx'
 
-registerSW({ immediate: true })
+registerSW({ immediate: false })
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

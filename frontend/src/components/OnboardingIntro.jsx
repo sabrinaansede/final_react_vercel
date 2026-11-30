@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Map, Calendar, MessageSquare, Heart } from 'lucide-react';
+import './OnboardingIntro.css';
 
 const OnboardingIntro = () => {
   const navigate = useNavigate();
@@ -49,12 +50,9 @@ const OnboardingIntro = () => {
   const Icon = currentStepData.icon;
 
   return (
-    <div 
-      className="min-h-screen flex flex-col px-6 py-12"
-      style={{ backgroundColor: 'var(--color-bg)' }}
-    >
+    <main className="onboarding-intro">
       {/* Progress indicator */}
-      <div className="flex justify-center gap-2 mb-12">
+      <div className="onboarding-intro-progress" aria-label={`Paso ${currentStep + 1} de ${steps.length}`}>
         {steps.map((_, index) => (
           <div
             key={index}
@@ -68,10 +66,10 @@ const OnboardingIntro = () => {
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center">
+      <div className="onboarding-intro-content" key={currentStep}>
         {/* Icon container */}
         <div 
-          className="w-32 h-32 rounded-3xl flex items-center justify-center mb-8"
+          className="onboarding-intro-illustration"
           style={{
             backgroundColor: `${currentStepData.color}20`,
             animation: 'scaleIn 0.5s ease',
@@ -81,19 +79,19 @@ const OnboardingIntro = () => {
         </div>
 
         {/* Title */}
-        <h2 
-          className="text-2xl font-bold mb-4 px-4"
+        <h1 
+          className="onboarding-intro-title"
           style={{ 
             color: 'var(--color-ink)',
             animation: 'fadeInUp 0.5s ease 0.1s both'
           }}
         >
           {currentStepData.title}
-        </h2>
+        </h1>
 
         {/* Description */}
         <p 
-          className="text-base leading-relaxed px-4"
+          className="onboarding-intro-description"
           style={{ 
             color: 'var(--color-text-secondary)',
             animation: 'fadeInUp 0.5s ease 0.2s both'
@@ -104,10 +102,10 @@ const OnboardingIntro = () => {
       </div>
 
       {/* Bottom actions */}
-      <div className="w-full max-w-md mx-auto space-y-4">
+      <div className="onboarding-intro-actions">
         <button
           onClick={handleNext}
-          className="w-full py-4 px-8 rounded-2xl text-white font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-2"
+          className="onboarding-intro-next"
           style={{
             backgroundColor: 'var(--color-brand)',
             boxShadow: 'var(--shadow-lg)',
@@ -117,9 +115,10 @@ const OnboardingIntro = () => {
           <ChevronRight size={20} />
         </button>
 
+        <div className="onboarding-intro-footer">
         <button
           onClick={handleSkip}
-          className="w-full py-3 px-8 rounded-2xl font-semibold text-base transition-all duration-300"
+          className="onboarding-intro-skip"
           style={{
             backgroundColor: 'transparent',
             color: 'var(--color-text-secondary)',
@@ -127,32 +126,12 @@ const OnboardingIntro = () => {
         >
           Saltar
         </button>
+        <div className="onboarding-intro-dots" aria-hidden="true">
+          {steps.map((_, index) => <span key={index} className={index === currentStep ? 'active' : ''} />)}
+        </div>
+        </div>
       </div>
-
-      <style jsx>{`
-        @keyframes scaleIn {
-          from {
-            opacity: 0;
-            transform: scale(0.8);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-        
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 };
 

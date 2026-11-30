@@ -1,0 +1,19 @@
+.mis-resenas-header {
+  margin-bottom: 24px;
+}
+
+.mis-resenas-header h1 {
+  margin: 0 0 6px;
+  color: #444443;
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.02em;
+  line-height: var(--line-height-title);
+}
+
+.mis-resenas-header p {
+  margin: 0;
+  color: #647C99;
+  font-size: 15px;
+  line-height: 1.6;
+}

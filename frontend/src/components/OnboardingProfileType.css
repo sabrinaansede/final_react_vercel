@@ -133,6 +133,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
+.profile-type-error {
+  margin-top: 16px;
+  color: #EF4444;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
 .profile-type-actions {
   max-width: 600px;
   width: 100%;
@@ -274,4 +282,37 @@
     padding: 16px 24px;
     font-size: 16px;
   }
+}
+
+.profile-type-container { box-sizing: border-box; min-height: 100vh; min-height: 100svh; justify-content: flex-start; padding: max(20px, env(safe-area-inset-top)) clamp(16px, 5vw, 48px) max(14px, env(safe-area-inset-bottom)); }
+.profile-type-wrapper { justify-content: center; }
+.profile-type-header { margin-bottom: clamp(16px, 3vh, 26px); }
+.profile-type-title { font-size: clamp(22px, 5.5vw, 30px); }
+.profile-type-grid { gap: 14px; }
+.profile-type-card { min-height: 150px; }
+.profile-type-actions { flex-shrink: 0; gap: 4px; }
+.profile-type-continue-button { min-height: 52px; padding: 14px 24px; }
+.profile-type-skip-button { min-height: 42px; padding: 10px 20px; }
+@media (max-width: 768px) {
+  .profile-type-container { padding: max(18px, env(safe-area-inset-top)) 18px max(10px, env(safe-area-inset-bottom)); }
+  .profile-type-wrapper { flex: 1; justify-content: center; }
+  .profile-type-header { margin-bottom: 20px; }
+  .profile-type-title { font-size: clamp(22px, 6vw, 27px); }
+  .profile-type-subtitle { font-size: 14px; }
+  .profile-type-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .profile-type-card { min-height: clamp(110px, 17vh, 138px); padding: 14px 6px; flex-direction: column; align-items: center; text-align: center; border-radius: 16px; border-width: 1.5px; }
+  .profile-type-icon { width: 42px; height: 42px; margin: 0 0 8px; }
+  .profile-type-icon svg { width: 40px; height: 40px; }
+  .profile-type-name { font-size: 12px; line-height: 1.25; }
+  .profile-type-checkmark { top: 6px; right: 6px; width: 20px; height: 20px; }
+  .profile-type-description { margin-top: 0; padding: 12px 14px; font-size: 12px; line-height: 1.4; }
+  .profile-type-actions { gap: 0; }
+  .profile-type-continue-button { min-height: 50px; padding: 13px 20px; font-size: 16px; border-radius: 15px; }
+  .profile-type-skip-button { min-height: 40px; font-size: 14px; }
+}
+@media (max-height: 600px) and (max-width: 768px) {
+  .profile-type-header { margin-bottom: 12px; }
+  .profile-type-grid { margin-bottom: 10px; }
+  .profile-type-card { min-height: 92px; }
+  .profile-type-description { padding: 8px 10px; }
 }

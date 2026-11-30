@@ -1,65 +1,35 @@
-import { useEffect, useState } from 'react'
-import { Download } from 'lucide-react'
+import { ArrowRight, MapPin, ShieldCheck, SlidersHorizontal } from 'lucide-react'
+import { APP_URL } from '../config/appUrl.js'
 
-const Hero = () => {
-  const [deferredPrompt, setDeferredPrompt] = useState(null)
-  const [installMessage, setInstallMessage] = useState('')
-
-  useEffect(() => {
-    const handler = (event) => {
-      event.preventDefault()
-      setDeferredPrompt(event)
-      setInstallMessage('')
-    }
-
-    window.addEventListener('beforeinstallprompt', handler)
-
-    return () => window.removeEventListener('beforeinstallprompt', handler)
-  }, [])
-
-  const handleInstall = async () => {
-    if (!deferredPrompt) {
-      setInstallMessage('Abrí esta página en Chrome o Safari y elegí “Agregar a pantalla de inicio”.')
-      return
-    }
-
-    deferredPrompt.prompt()
-    await deferredPrompt.userChoice
-    setDeferredPrompt(null)
-  }
-
-  return (
-    <section className="relative pt-20 pb-32 overflow-hidden">
-      {/* Background image with overlay */}
-      <div className="absolute inset-0">
-        <img
-          src="/assets/autismo.jpg"
-          alt="Fondo AutiSi"
-          className="w-full h-full object-cover object-center"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/70 to-navy/50" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="max-w-2xl">
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6 text-white">
-            <span className="text-teal">Tu calma,</span>
-            <br />
-            <span className="text-primary">a tu manera.</span>
-          </h1>
-
-          <p className="text-lg text-white/90 mb-8 max-w-lg leading-relaxed">
-            AutiSi te ayuda a encontrar espacios sensor-friendly para personas
-            con autismo y sus familias. Explorá, preparate y disfrutá con tranquilidad.
-          </p>
-
-          {installMessage && (
-            <p className="text-sm text-white/80 max-w-md">{installMessage}</p>
-          )}
+const Hero = () => (
+  <section id="inicio" className="hero-section">
+    <div className="hero-layout">
+      <div className="hero-copy">
+        <p className="eyebrow"><span className="eyebrow-mark" /> Una forma distinta de percibir el mundo</p>
+        <h1>Tu calma,<br /><span>a tu manera.</span></h1>
+        <p className="hero-description">
+          Explorá espacios inclusivos aprobados y conocé antes de visitarlos cómo son el ruido,
+          la iluminación y la intensidad de las multitudes. También podés consultar opiniones
+          y experiencias de usuarios.
+        </p>
+        <div className="hero-actions">
+          <a className="button button-primary" href={`${APP_URL}/mapa`}>Explorar el mapa <ArrowRight size={18} aria-hidden="true" /></a>
+          <a className="button button-secondary" href="#que-es">Conocé AutiSi</a>
         </div>
+        <p className="hero-note"><ShieldCheck size={16} aria-hidden="true" /> Un espacio pensado para distintas necesidades y experiencias.</p>
       </div>
-    </section>
-  )
-}
+
+      <div className="hero-visual" aria-label="Vista del mapa inclusivo de AutiSi">
+        <div className="hero-map-frame">
+          <div className="hero-map-topline"><span className="map-status-dot" /> Mapa inclusivo de AutiSi</div>
+          <img src="/assets/mapa.png" alt="Captura del mapa de AutiSi con espacios inclusivos en Buenos Aires" width="924" height="693" fetchPriority="high" decoding="async" />
+          <div className="hero-map-caption"><span><MapPin size={17} aria-hidden="true" /> Lugares aprobados</span><span>Ruido · iluminación · multitudes · opiniones</span></div>
+        </div>
+        <div className="hero-filter-note"><span className="filter-note-icon"><SlidersHorizontal size={18} aria-hidden="true" /></span><span><strong>Explorá con tus criterios</strong><small>Filtros por características sensoriales</small></span></div>
+      </div>
+    </div>
+    <div className="hero-bottom-rule" aria-hidden="true" />
+  </section>
+)
 
 export default Hero

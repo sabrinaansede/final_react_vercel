@@ -1,84 +1,35 @@
-import React, { useState, useMemo } from "react";
-import { ArrowLeft, Search, Brain, Heart, GraduationCap, Stethoscope, Scale, BookOpen, Lightbulb, Users, Volume2, MessageCircle, Sparkles, XCircle } from "lucide-react";
-import "./informacion-autismo.css";
-import queEsAutismo from "../assets/autismo/que_es_el_autismo.png - Editado.png";
-import senalesCaracteristicas from "../assets/autismo/senales_y_caracteristicas.png - Editado.png";
-import comoApoyar from "../assets/autismo/como_apoyar.png - Editado.png";
-import familias from "../assets/autismo/familias.png - Editado.png";
-import tecnicasEstrategias from "../assets/autismo/tecnicas_y_estrategias.png - Editado.png";
-import comunidad from "../assets/autismo/comunidad.png - Editado.png";
-
-const CATEGORIES = [
-  {
-    id: 'que-es',
-    title: '¿Qué es el autismo?',
-    description: 'Información fundamental sobre el espectro autista',
-    image: queEsAutismo,
-    color: 'rgba(67, 161, 242, 0.22)',
-    iconColor: '#43A1F2',
-  },
-  {
-    id: 'senales',
-    title: 'Comprender el espectro autista',
-    description: 'Identificar los rasgos del espectro autista',
-    image: senalesCaracteristicas,
-    icon: Brain,
-    color: 'rgba(80, 193, 185, 0.22)',
-    iconColor: '#50C1B9',
-  },
-  {
-    id: 'apoyar',
-    title: 'Cómo acompañar',
-    description: 'Guía práctica de acompañamiento',
-    image: comoApoyar,
-    color: 'rgba(236, 112, 84, 0.22)',
-    iconColor: '#EC7054',
-  },
-  {
-    id: 'familias',
-    title: 'Para familias',
-    description: 'Recursos para el entorno familiar',
-    image: familias,
-    color: 'rgba(67, 161, 242, 0.22)',
-    iconColor: '#43A1F2',
-  },
-  {
-    id: 'tecnicas',
-    title: 'Herramientas y estrategias',
-    description: 'Herramientas prácticas para el día a día',
-    image: tecnicasEstrategias,
-    icon: BookOpen,
-    color: 'rgba(245, 158, 11, 0.22)',
-    iconColor: '#F59E0B',
-  },
-  {
-    id: 'comunidad',
-    title: 'Comunidad y experiencias',
-    description: 'Conectar con otros y compartir experiencias',
-    image: comunidad,
-    icon: Users,
-    color: 'rgba(150, 30, 103, 0.22)',
-    iconColor: '#961E67',
-  },
-];
+import React, { useState, useMemo, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Search, Brain, Heart, BookOpen, Lightbulb, Users, Volume2, MessageCircle, Sparkles, XCircle, Eye, ChevronRight } from "lucide-react";
+import { INFORMATION_CATEGORIES } from '../data/informationCategories.js';
+import "../styles/informacion-autismo.css";
 
 const InformacionAutismo = () => {
-  const [selected, setSelected] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = INFORMATION_CATEGORIES.find((item) => item.id === searchParams.get('tema')) || null;
+  const [selected, setSelected] = useState(initialCategory);
   const [query, setQuery] = useState('');
-  const [selectedCardId, setSelectedCardId] = useState(null);
+  const [selectedCardId, setSelectedCardId] = useState(initialCategory?.id || null);
+
+  useEffect(() => {
+    const category = INFORMATION_CATEGORIES.find((item) => item.id === searchParams.get('tema')) || null;
+    setSelected(category);
+    setSelectedCardId(category?.id || null);
+  }, [searchParams]);
 
   const handleOpenCategory = (category) => {
     setSelected(category);
     setSelectedCardId(category.id);
+    setSearchParams({ tema: category.id });
     if (typeof window !== 'undefined' && window.scrollTo) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const filtered = useMemo(() => {
-    if (!query) return CATEGORIES;
+    if (!query) return INFORMATION_CATEGORIES;
     const q = query.toLowerCase();
-    return CATEGORIES.filter(
+    return INFORMATION_CATEGORIES.filter(
       (item) =>
         item.title?.toLowerCase().includes(q) ||
         item.description?.toLowerCase().includes(q)
@@ -90,7 +41,7 @@ const InformacionAutismo = () => {
       case 'que-es':
         return (
           <div className="detail-content">
-            <h2 className="section-title">¿Qué es el autismo?</h2>
+            <h1 className="section-title">¿Qué es el autismo?</h1>
             <div className="info-card">
               <p className="info-text">El autismo, o trastorno del espectro autista (TEA), es una condición del neurodesarrollo. Puede influir en la comunicación, la interacción social, los intereses, las rutinas y la forma en que una persona procesa diferentes estímulos.</p>
             </div>
@@ -108,7 +59,7 @@ const InformacionAutismo = () => {
       case 'apoyar':
         return (
           <div className="detail-content">
-            <h2 className="section-title">Cómo acompañar</h2>
+            <h1 className="section-title">Cómo acompañar</h1>
             <p className="section-subtitle">Ideas prácticas para acompañar respetando las necesidades de cada persona.</p>
             <div className="accompaniment-grid">
               <div className="accompaniment-card">
@@ -159,7 +110,7 @@ const InformacionAutismo = () => {
       case 'mitos':
         return (
           <div className="detail-content">
-            <h2 className="section-title">Mitos y realidades</h2>
+            <h1 className="section-title">Mitos y realidades</h1>
             <p className="section-subtitle">Información para diferenciar ideas comunes de información basada en evidencia.</p>
             <div className="myths-container">
               <div className="myth-card">
@@ -207,7 +158,7 @@ const InformacionAutismo = () => {
       default:
         return (
           <div className="detail-content">
-            <h2 className="section-title">{selected.title}</h2>
+            <h1 className="section-title">{selected.title}</h1>
             <div className="info-card">
               <p className="info-text">
                 El contenido detallado sobre "{selected.title}" estará disponible próximamente.
@@ -225,66 +176,91 @@ const InformacionAutismo = () => {
         
         {!selected ? (
           <>
-            {/* Header Section */}
-            <section className="info-header-section">
-              <div className="info-badge">Centro de Información</div>
-              <h1 className="info-title">
-                Aprendé y comprendé
-              </h1>
-              <p className="info-description">
-                Información clara y accesible para comprender el autismo, acompañar y construir entornos más inclusivos.
-              </p>
-              <div className="search-bar-container">
-                <Search size={20} className="search-icon" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar información..."
-                  className="search-input"
-                />
+            {/* Header */}
+            <header className="info-header-new">
+              <div className="header-content-new">
+                <h1>Información</h1>
+                <p className="header-subtitle-new">Aprendé y comprendé</p>
+                <p className="header-description-new">
+                  Todo lo que necesitás saber sobre autismo y acompañamiento
+                </p>
               </div>
+            </header>
+
+            <section className="info-feature" aria-labelledby="info-feature-title">
+              <div className="info-feature-copy">
+                <span className="info-eyebrow"><Brain size={16} /> Una mirada respetuosa</span>
+                <h2 id="info-feature-title">¿Qué es el autismo?</h2>
+                <p>Es una forma diferente de percibir, sentir y experimentar el mundo. Conocerlo nos ayuda a comprender y acompañar con respeto.</p>
+                <button className="info-feature-link" onClick={() => handleOpenCategory(INFORMATION_CATEGORIES[0])}>
+                  Conocer más <ChevronRight size={17} />
+                </button>
+              </div>
+              <div className="info-feature-symbol" aria-hidden="true"><Brain size={46} strokeWidth={1.5} /></div>
             </section>
 
-            {/* Categories Grid */}
-            <section className="categories-section">
-              <div className="categories-grid">
-                {filtered.map((category) => {
-                  const Icon = category.icon;
-                  return (
-                    <button
-                      key={category.id}
-                      className={`category-card ${selectedCardId === category.id ? 'selected' : ''}`}
-                      onClick={() => handleOpenCategory(category)}
-                      style={{ 
-                        backgroundColor: category.color,
-                        borderColor: selectedCardId === category.id ? '#43A1F2' : 'rgba(0, 0, 0, 0.06)'
-                      }}
-                    >
-                      <div className="category-content">
-                        <h3 className="category-title">{category.title}</h3>
-                        <p className="category-description">{category.description}</p>
-                      </div>
-                      <div className="category-illustration">
-                        {category.image ? (
-                          <img 
-                            src={category.image} 
-                            alt={category.title}
-                            className="category-image"
-                          />
-                        ) : (
-                          <Icon size={64} className="category-icon" style={{ color: category.iconColor }} />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
+            {/* Search stays above the topic navigation, after the introductory feature. */}
+            <div className="search-bar-new">
+              <Search size={20} />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar información..."
+                aria-label="Buscar informacion sobre autismo"
+              />
+            </div>
+
+            <section className="categories-section-new">
+              <div className="section-header-new">
+                <h2>Explorá temas sobre autismo</h2>
               </div>
+              {filtered.filter((category) => category.id !== 'que-es').length ? (
+                <div className="categories-grid-new">
+                  {filtered.filter((category) => category.id !== 'que-es').map((category) => {
+                    const Icon = category.icon;
+                    return (
+                      <button
+                        key={category.id}
+                        className={`category-card ${selectedCardId === category.id ? 'selected' : ''}`}
+                        onClick={() => handleOpenCategory(category)}
+                        style={{ backgroundColor: category.cardColor, borderColor: category.borderColor }}
+                      >
+                        <span className="category-icon-wrapper" style={{ color: category.iconColor, backgroundColor: category.iconBackground }}>
+                          <Icon size={21} strokeWidth={1.8} />
+                        </span>
+                        <span className="category-text-wrapper">
+                          <span className="category-title">{category.title}</span>
+                          <span className="category-description">{category.description}</span>
+                        </span>
+                        <ChevronRight size={19} className="category-arrow" />
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : <p className="info-empty-search">No encontramos temas que coincidan con “{query}”. Probá con otra búsqueda.</p>}
+            </section>
+
+            <section className="info-learning-cta">
+              <div className="info-cta-icon"><BookOpen size={23} /></div>
+              <div className="info-cta-copy">
+                <h2>¿Querés seguir aprendiendo?</h2>
+                <p>Descubrí más recursos, artículos y guías en nuestra sección de información.</p>
+              </div>
+              <Link className="info-cta-button" to="/centro-informacion">Explorar recursos <ChevronRight size={17} /></Link>
             </section>
           </>
         ) : (
           <>
             {/* Back Button */}
-            <button className="back-button" onClick={() => setSelected(null)}>
+            <button
+              className="back-button"
+              onClick={() => {
+                setSelected(null);
+                setSelectedCardId(null);
+                setSearchParams({}, { replace: true });
+              }}
+            >
               <ArrowLeft size={18} />
               ← Volver a categorías
             </button>

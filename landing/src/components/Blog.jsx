@@ -45,12 +45,13 @@ const Blog = () => {
                   src={feature.image}
                   alt={feature.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  loading="lazy"
                 />
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/40 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6">
-                <h3 className="text-2xl font-bold text-white mb-2">{feature.title}</h3>
-                <p className="text-white/90">{feature.description}</p>
+              <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/45 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
+                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 leading-snug">{feature.title}</h3>
+                <p className="text-white text-sm sm:text-base leading-relaxed">{feature.description}</p>
               </div>
             </div>
           ))}
@@ -65,10 +66,10 @@ const Blog = () => {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/40 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-8">
-              <h3 className="text-3xl font-bold text-white mb-3">{features[2].title}</h3>
-              <p className="text-white/90 text-lg">{features[2].description}</p>
+            <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/45 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+              <h3 className="text-2xl sm:text-3xl font-bold text-white mb-3 leading-snug">{features[2].title}</h3>
+              <p className="text-white text-base sm:text-lg leading-relaxed">{features[2].description}</p>
             </div>
           </div>
 
@@ -80,10 +81,10 @@ const Blog = () => {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/40 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6">
-              <h3 className="text-xl font-bold text-white mb-2">{features[3].title}</h3>
-              <p className="text-white/90 text-sm">{features[3].description}</p>
+            <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/45 to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
+              <h3 className="text-lg sm:text-xl font-bold text-white mb-2 leading-snug">{features[3].title}</h3>
+              <p className="text-white text-sm leading-relaxed">{features[3].description}</p>
             </div>
           </div>
         </div>

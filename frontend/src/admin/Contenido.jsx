@@ -129,9 +129,19 @@ const AdminContenido = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-3 border-gray-200 border-t-[#43A1F2] rounded-full animate-spin"></div>
-      </div>
+      <AdminPageLayout
+        title="Gestión de Contenido"
+        description="Administra los artículos del centro de información"
+        actionButton={(
+          <button onClick={() => setShowForm(true)} className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-lg hover:bg-[#2E7BB8] transition-colors">
+            Crear Artículo
+          </button>
+        )}
+      >
+        <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-gray-200 bg-white">
+          <div className="w-8 h-8 rounded-full border-3 border-gray-200 border-t-[#43A1F2] animate-spin" />
+        </div>
+      </AdminPageLayout>
     );
   }
 
@@ -150,15 +160,15 @@ const AdminContenido = () => {
     >
       <div className="space-y-8">
         <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="flex gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <div className="admin-content__search-row flex gap-4">
+            <div className="admin-content__search-field flex-1 relative">
+              <Search className="admin-content__search-icon absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} aria-hidden="true" />
               <input
                 type="text"
                 placeholder="Buscar artículos..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                className="admin-content__search-input w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
               />
             </div>
           </div>

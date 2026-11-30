@@ -6,27 +6,27 @@ const FAQ = () => {
   const faqs = [
     {
       question: '¿AutiSi es gratuita?',
-      answer: 'AutiSi ofrece una versión gratuita con funciones básicas. También tenemos una versión premium con características adicionales y soporte personalizado.'
+      answer: 'Sí. Las funciones disponibles actualmente son gratuitas. AutiSi Plus está en preparación y todavía no habilita suscripciones ni cobros.'
     },
     {
-      question: '¿En qué dispositivos está disponible?',
-      answer: 'Actualmente AutiSi está disponible para iOS y Android. Planeamos expandir a otras plataformas en el futuro.'
+      question: '¿Cómo instalo AutiSi en mi dispositivo?',
+      answer: 'Desde el botón “Descargar AutiSi” vas a la aplicación web. Abrila en un navegador compatible y elegí “Instalar aplicación” o “Agregar a pantalla de inicio”. En iPhone o iPad, usá Safari y la opción Compartir.'
     },
     {
       question: '¿Necesito diagnóstico para usar la app?',
-      answer: 'No, AutiSi está diseñada para cualquier persona que busque herramientas para gestionar su bienestar emocional y sensorial.'
+      answer: 'No hace falta contar con un diagnóstico para crear una cuenta o consultar los recursos disponibles. Podés elegir el tipo de perfil que mejor te represente.'
     },
     {
-      question: '¿Mis datos están seguros?',
-      answer: 'Sí, tomamos la privacidad muy seriamente. Todos tus datos están encriptados y nunca compartimos información personal con terceros sin tu consentimiento.'
+      question: '¿Qué perfiles puedo elegir?',
+      answer: 'Al registrarte podés elegir persona autista, padre, madre o acompañante, profesional, o local o establecimiento.'
     },
     {
-      question: '¿Puedo usarla offline?',
-      answer: 'Muchas funciones de AutiSi funcionan sin conexión a internet. Solo necesitas conexión para sincronizar datos y acceder a la comunidad.'
+      question: '¿Necesito conexión a internet?',
+      answer: 'Sí. Para cargar la información, acceder a las funciones conectadas y guardar cambios en tu cuenta necesitás conexión a internet.'
     },
     {
-      question: '¿Hay soporte técnico?',
-      answer: 'Sí, ofrecemos soporte por email y chat. Los usuarios premium tienen acceso a soporte prioritario.'
+      question: '¿AutiSi está en Google Play o App Store?',
+      answer: 'La landing abre la aplicación web de AutiSi, que podés agregar a la pantalla de inicio desde un navegador compatible. No hay enlaces de descarga desde las tiendas integrados en este proyecto.'
     }
   ]
 
@@ -54,16 +54,19 @@ const FAQ = () => {
             >
               <button
                 onClick={() => toggleFAQ(index)}
+                aria-expanded={openIndex === index}
+                aria-controls={`faq-answer-${index}`}
                 className="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-gray-50 transition-colors"
               >
                 <span className="text-base font-bold text-navy pr-4">
                   {faq.question}
                 </span>
-                <span className="text-primary text-2xl font-light flex-shrink-0">
+                <span className="text-primary text-2xl font-light flex-shrink-0" aria-hidden="true">
                   {openIndex === index ? '−' : '+'}
                 </span>
               </button>
               <div
+                id={`faq-answer-${index}`}
                 className={`overflow-hidden transition-all duration-300 ease-in-out ${
                   openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
                 }`}

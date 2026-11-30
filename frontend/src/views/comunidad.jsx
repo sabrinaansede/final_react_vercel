@@ -1,7 +1,8 @@
-﻿import React, { useMemo, useRef, useState, useEffect } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useSocket } from '../context/SocketContext.jsx';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import {
   Heart,
   ImagePlus,
@@ -17,36 +18,115 @@ import {
   Lightbulb,
   User,
   Sparkles,
+  Bell,
+  BookOpen,
+  Settings,
+  TrendingUp,
+  Clock,
+  HelpCircle,
+  Hash,
+  Reply,
+  ThumbsUp,
+  ArrowLeft,
 } from 'lucide-react';
-import './comunidad.css';
+import '../styles/comunidad.css';
 
 
-const CATEGORIES = [
-  { id: 'todas', label: 'Todas', icon: Sparkles },
-  { id: 'Familias', label: 'Familias', icon: Users },
-  { id: 'Experiencias', label: 'Experiencias', icon: MessageCircle },
-  { id: 'Consejos', label: 'Consejos', icon: Lightbulb },
-  { id: 'Profesionales', label: 'Profesionales', icon: User },
-  { id: 'Terapias', label: 'Terapias', icon: Heart },
+const POST_TYPES = [
+  { id: '', label: 'Seleccionar tipo (opcional)' },
+  { id: 'experiencia', label: 'Compartir una experiencia' },
+  { id: 'pregunta', label: 'Hacer una pregunta' },
+  { id: 'recomendacion', label: 'Pedir recomendaciones' },
+  { id: 'recurso', label: 'Compartir un recurso útil' },
+];
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+
+const validateCommunityImage = (file) => {
+  const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+  if (!ALLOWED_IMAGE_EXTENSIONS.has(extension) || !ALLOWED_IMAGE_TYPES.has(file.type)) {
+    return 'Formato no permitido. Usá imágenes JPG, JPEG, PNG o WEBP.';
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    return 'La imagen no puede superar los 5 MB.';
+  }
+  return null;
+};
+
+const formatImageSize = (bytes) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+
+const TAGS = [
+  'Rutinas',
+  'Escuela',
+  'Comunicación',
+  'Experiencias sensoriales',
+  'Lugares inclusivos',
+  'Vida cotidiana',
+  'Recursos y herramientas',
+];
+
+const getCommentId = (comment) => {
+  const id = comment?._id || comment?.id;
+  return id == null ? "" : String(id);
+};
+
+const getParentCommentId = (comment) => {
+  const parent = comment?.parentComment;
+  const id = parent && typeof parent === "object" ? parent._id || parent.id : parent;
+  return id == null || id === "" ? "" : String(id);
+};
+
+const deduplicateComments = (comments = []) => {
+  const seen = new Set();
+  return comments.filter((comment) => {
+    const id = getCommentId(comment);
+    if (!id) return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+};
+
+const addCommentOnce = (comments = [], incomingComment, position = "end") => {
+  const incomingId = getCommentId(incomingComment);
+  const existing = deduplicateComments(comments);
+  if (incomingId && existing.some((comment) => getCommentId(comment) === incomingId)) return existing;
+  return position === "start" ? [incomingComment, ...existing] : [...existing, incomingComment];
+};
+
+const DISCOVER_OPTIONS = [
+  { id: 'paravos', label: 'Para vos', icon: Sparkles },
+  { id: 'recientes', label: 'Recientes', icon: Clock },
+  { id: 'populares', label: 'Más comentadas', icon: TrendingUp },
+  { id: 'preguntas', label: 'Preguntas', icon: HelpCircle },
+  { id: 'guardados', label: 'Guardados', icon: Bookmark },
 ];
 
 const Comunidad = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user: authenticatedUser, token } = useAuth();
   const guardadosOnly = location.pathname === '/comunidad/guardados';
+  const detailPostId = location.pathname.match(/^\/comunidad\/publicacion\/([^/]+)$/)?.[1] || null;
 
   const composerRef = useRef(null);
   const textareaRef = useRef(null);
 
   const [usuario, setUsuario] = useState(null);
   const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState('todas');
+  const [activeDiscover, setActiveDiscover] = useState('recientes');
+  const [activeTag, setActiveTag] = useState(null);
   const [draft, setDraft] = useState('');
   const [posts, setPosts] = useState([]);
+  const [postsLoaded, setPostsLoaded] = useState(false);
   const { socket } = useSocket() || {};
   const [openComments, setOpenComments] = useState({});
   const [commentsMap, setCommentsMap] = useState({});
   const [commentDrafts, setCommentDrafts] = useState({});
+  const [replyingTo, setReplyingTo] = useState({}); // { postId: commentId }
+  const [replyDrafts, setReplyDrafts] = useState({}); // { commentId: text }
   const [orderBy, setOrderBy] = useState('recientes');
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -57,18 +137,59 @@ const Comunidad = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
   const [notification, setNotification] = useState(null);
+  const [expandedImage, setExpandedImage] = useState(null);
+  const [isComposerExpanded, setIsComposerExpanded] = useState(false);
+  const [loadingComments, setLoadingComments] = useState({});
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [submittingComments, setSubmittingComments] = useState({});
+  const [submittingReplies, setSubmittingReplies] = useState({});
+  const commentSubmissionLocks = useRef(new Set());
+  const countedCommentIds = useRef(new Set());
+
+  const registrarConteoComentario = (comment) => {
+    const id = getCommentId(comment);
+    if (!id) return true;
+    if (countedCommentIds.current.has(id)) return false;
+    countedCommentIds.current.add(id);
+    return true;
+  };
+  const [selectedTags, setSelectedTags] = useState([]);
+  const [selectedPostType, setSelectedPostType] = useState('');
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem('usuario');
-      setUsuario(raw ? JSON.parse(raw) : null);
+      setUsuario(authenticatedUser || (raw ? JSON.parse(raw) : null));
     } catch {
-      setUsuario(null);
+      setUsuario(authenticatedUser || null);
     }
-  }, []);
+  }, [authenticatedUser]);
 
   const userName = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
   const userInitials = (userName || 'U').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+
+  const getTimeAgo = (date) => {
+    const now = new Date();
+    const postDate = new Date(date);
+    const diffInSeconds = Math.floor((now - postDate) / 1000);
+
+    if (diffInSeconds < 60) return 'ahora';
+    if (diffInSeconds < 3600) return `hace ${Math.floor(diffInSeconds / 60)} min`;
+    if (diffInSeconds < 86400) return `hace ${Math.floor(diffInSeconds / 3600)} h`;
+    if (diffInSeconds < 604800) return `hace ${Math.floor(diffInSeconds / 86400)} días`;
+    return postDate.toLocaleDateString();
+  };
+
+  const getPostTypeLabel = (type) => {
+    const typeMap = {
+      'experiencia': 'Experiencia',
+      'pregunta': 'Pregunta',
+      'recomendacion': 'Recomendación',
+      'recurso': 'Recurso',
+      'consulta': 'Consulta',
+    };
+    return typeMap[type] || type;
+  };
 
   useEffect(() => {
     const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
@@ -76,24 +197,54 @@ const Comunidad = () => {
       .get(`${BACKEND}/api/comunidad/posts`)
       .then((res) => {
         const data = res.data?.data || [];
-        setPosts(data);
+        // Agregar campos liked y saved basados en el usuario actual
+        const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
+        const postsWithUserState = data.map((post) => ({
+          ...post,
+          liked: post.likedBy && post.likedBy.includes(currentUser),
+          saved: post.savedBy && post.savedBy.includes(currentUser),
+        }));
+        setPosts(postsWithUserState);
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {})
+      .finally(() => setPostsLoaded(true));
+  }, [usuario]);
 
   useEffect(() => {
-    const onNuevoPost = (e) => setPosts((prev) => [e.detail, ...prev]);
+    const onNuevoPost = (e) => {
+      const newPost = e.detail;
+      setPosts((prev) => {
+        // Prevenir duplicados: verificar si el post ya existe por _id o id
+        const postExists = prev.some(p =>
+          (p._id && p._id === newPost._id) ||
+          (p.id && p.id === newPost.id) ||
+          (p._id && p._id === newPost.id) ||
+          (p.id && p.id === newPost._id)
+        );
+        if (postExists) {
+          console.log('Post duplicado detectado, ignorando:', newPost._id || newPost.id);
+          return prev;
+        }
+        return [newPost, ...prev];
+      });
+    };
     const onNuevoLike = (e) => {
       const { postId, liked, likes } = e.detail || {};
       setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, liked, likes } : p)));
     };
     const onNuevoComentario = (e) => {
       const { postId, comment } = e.detail || {};
+      if (!postId || !comment) return;
+      const postKey = String(postId);
       setCommentsMap((prev) => ({
         ...prev,
-        [postId]: prev[postId] ? [comment, ...prev[postId]] : [comment],
+        [postKey]: addCommentOnce(prev[postKey] || [], comment, "start"),
       }));
-      setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments: (p.comments || 0) + 1 } : p)));
+      if (registrarConteoComentario(comment)) {
+        setPosts((prev) => prev.map((p) => (
+          String(p._id || p.id) === postKey ? { ...p, commentsCount: (p.commentsCount || 0) + 1 } : p
+        )));
+      }
     };
 
     window.addEventListener('socket:nuevo-post', onNuevoPost);
@@ -113,6 +264,21 @@ const Comunidad = () => {
     };
   }, [imagePreview]);
 
+  useEffect(() => {
+    return () => {
+      if (editImagePreview?.startsWith('blob:')) URL.revokeObjectURL(editImagePreview);
+    };
+  }, [editImagePreview]);
+
+  useEffect(() => {
+    if (!expandedImage) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setExpandedImage(null);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [expandedImage]);
+
   const scrollToComposer = () => {
     if (guardadosOnly) {
       navigate('/comunidad');
@@ -127,94 +293,214 @@ const Comunidad = () => {
     textareaRef.current?.focus();
   };
 
-  const handlePublish = () => {
+  const handlePublish = async () => {
     const text = (draft || '').trim();
-    if (!text && !imageFile) return;
+    if (!text && !imageFile) {
+      setNotification({ type: 'error', message: 'Agregá contenido o una imagen' });
+      setTimeout(() => setNotification(null), 3000);
+      return;
+    }
 
-    const category = activeCategory !== 'todas' ? activeCategory : 'Experiencias';
+    if (isPublishing) return; // Prevenir envíos duplicados
+    setIsPublishing(true);
+
     const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     const form = new FormData();
 
-    form.append('author', userName);
-    form.append('category', category);
+    form.append('category', 'Experiencias'); // Categoría por defecto
     form.append('text', text);
     if (imageFile) form.append('image', imageFile);
+    if (selectedPostType) form.append('postType', selectedPostType);
+    if (selectedTags.length > 0) form.append('tags', JSON.stringify(selectedTags));
 
-    axios
-      .post(`${BACKEND}/api/comunidad/posts`, form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
-      .then((res) => {
-        const created = res.data?.data || null;
-        if (created) setPosts((prev) => [created, ...prev]);
+    try {
+      const res = await axios.post(`${BACKEND}/api/comunidad/posts`, form, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const created = res.data?.data || null;
+      if (created) {
+        // NO agregar manualmente al estado: el socket ya lo hará
+        // Esto evita la duplicación
         setDraft('');
         setImageFile(null);
         setImagePreview(null);
-      })
-      .catch((err) => {
-        console.error('Error enviando post:', err.message || err);
-      });
-  };
-
-  const toggleLike = (id) => {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === id
-          ? {
-              ...p,
-              liked: !p.liked,
-              likes: p.liked ? p.likes - 1 : p.likes + 1,
-            }
-          : p,
-      ),
-    );
-
-    try {
-      const post = posts.find((x) => x.id === id);
-      const payload = {
-        postId: id,
-        liked: !post?.liked,
-        likes: post?.liked ? post.likes - 1 : post.likes + 1,
-      };
-      socket?.emit('nuevo-like', payload);
-    } catch (error) {
-      console.warn('Socket emit nuevo-like falló', error.message || error);
+        setSelectedTags([]);
+        setSelectedPostType('');
+        setIsComposerExpanded(false);
+        setNotification({ type: 'success', message: 'Publicación creada correctamente' });
+        setTimeout(() => setNotification(null), 3000);
+      }
+    } catch (err) {
+      console.error('Error enviando post:', err.message || err);
+      const errorMessage = err.response?.data?.message || err.message || 'Error al crear la publicación';
+      setNotification({ type: 'error', message: errorMessage });
+      setTimeout(() => setNotification(null), 3000);
+    } finally {
+      setIsPublishing(false);
     }
   };
 
-  const toggleComments = (id) => {
-    setOpenComments((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleLike = async (id) => {
+    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
+
+    try {
+      const res = await axios.post(`${BACKEND}/api/comunidad/posts/${id}/like`, {
+        author: currentUser,
+      });
+
+      const { liked, likes } = res.data.data;
+      setPosts((prev) =>
+        prev.map((p) =>
+          p._id === id || p.id === id
+            ? { ...p, liked, likes }
+            : p,
+        ),
+      );
+    } catch (error) {
+      console.error('Error al dar like:', error);
+    }
   };
 
-  const submitComment = (postId) => {
+  const toggleComments = async (id) => {
+    const isOpen = !openComments[id];
+    setOpenComments((prev) => ({ ...prev, [id]: isOpen }));
+
+    if (isOpen && !commentsMap[id]) {
+      setLoadingComments((prev) => ({ ...prev, [id]: true }));
+      const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      try {
+        const res = await axios.get(`${BACKEND}/api/comunidad/posts/${id}/comments`);
+        const comments = deduplicateComments(res.data?.data || []);
+        setCommentsMap((prev) => ({
+          ...prev,
+          [String(id)]: deduplicateComments([...comments, ...(prev[String(id)] || [])]),
+        }));
+      } catch (error) {
+        console.error('Error al cargar comentarios:', error);
+      } finally {
+        setLoadingComments((prev) => ({ ...prev, [id]: false }));
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!detailPostId) return;
+    const post = posts.find((item) => String(item._id || item.id) === String(detailPostId));
+    if (post && !openComments[detailPostId]) toggleComments(detailPostId);
+  }, [detailPostId, posts, openComments]);
+
+  const submitComment = async (postId) => {
     const text = (commentDrafts[postId] || '').trim();
     if (!text) return;
 
-    const comment = {
-      id: String(Date.now()),
-      author: userName,
-      text,
-      date: 'Ahora',
-    };
+    const lockKey = `comment:${postId}`;
+    if (commentSubmissionLocks.current.has(lockKey)) return;
+    commentSubmissionLocks.current.add(lockKey);
+    setSubmittingComments((prev) => ({ ...prev, [postId]: true }));
 
-    setCommentsMap((prev) => ({
-      ...prev,
-      [postId]: prev[postId] ? [comment, ...prev[postId]] : [comment],
-    }));
+    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    try {
+      const res = await axios.post(`${BACKEND}/api/comunidad/posts/${postId}/comments`, {
+        text,
+      }, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId ? { ...p, comments: (p.comments || 0) + 1 } : p,
-      ),
-    );
+      const newComment = res.data.data;
+      setCommentsMap((prev) => ({
+        ...prev,
+        [String(postId)]: addCommentOnce(prev[String(postId)] || [], newComment, "start"),
+      }));
+
+      if (registrarConteoComentario(newComment)) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            String(p._id || p.id) === String(postId)
+              ? { ...p, commentsCount: (p.commentsCount || 0) + 1 }
+              : p,
+          ),
+        );
+      }
+
+      setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
+    } catch (error) {
+      console.error('Error al enviar comentario:', error);
+    } finally {
+      commentSubmissionLocks.current.delete(lockKey);
+      setSubmittingComments((prev) => ({ ...prev, [postId]: false }));
+    }
+  };
+
+  const submitReply = async (postId, parentCommentId) => {
+    const text = (replyDrafts[parentCommentId] || '').trim();
+    if (!text) return;
+
+    const lockKey = `reply:${parentCommentId}`;
+    if (commentSubmissionLocks.current.has(lockKey)) return;
+    commentSubmissionLocks.current.add(lockKey);
+    setSubmittingReplies((prev) => ({ ...prev, [parentCommentId]: true }));
+
+    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    try {
+      const res = await axios.post(`${BACKEND}/api/comunidad/posts/${postId}/comments`, {
+        text,
+        parentComment: parentCommentId,
+      }, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      const newReply = res.data.data;
+      setCommentsMap((prev) => ({
+        ...prev,
+        [String(postId)]: addCommentOnce(prev[String(postId)] || [], newReply),
+      }));
+
+      if (registrarConteoComentario(newReply)) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            String(p._id || p.id) === String(postId)
+              ? { ...p, commentsCount: (p.commentsCount || 0) + 1 }
+              : p,
+          ),
+        );
+      }
+
+      setReplyDrafts((prev) => ({ ...prev, [parentCommentId]: '' }));
+      setReplyingTo((prev) => ({ ...prev, [postId]: null }));
+    } catch (error) {
+      console.error('Error al enviar respuesta:', error);
+    } finally {
+      commentSubmissionLocks.current.delete(lockKey);
+      setSubmittingReplies((prev) => ({ ...prev, [parentCommentId]: false }));
+    }
+  };
+
+  const toggleUseful = async (postId, commentId) => {
+    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
 
     try {
-      socket?.emit('nuevo-comentario', { postId, comment });
-    } catch (error) {
-      console.warn('Socket emit nuevo-comentario falló', error.message || error);
-    }
+      const res = await axios.post(`${BACKEND}/api/comunidad/posts/${postId}/comments/${commentId}/useful`, {
+        author: currentUser,
+      });
 
-    setCommentDrafts((prev) => ({ ...prev, [postId]: '' }));
+      const { isUseful } = res.data.data;
+      setCommentsMap((prev) => ({
+        ...prev,
+        [postId]: prev[postId]?.map(c =>
+          c._id === commentId || c.id === commentId
+            ? { ...c, isUseful, usefulMarkedBy: c.usefulMarkedBy || [] }
+            : c
+        ),
+      }));
+    } catch (error) {
+      console.error('Error al marcar como útil:', error);
+    }
   };
 
   const handleEditPost = (post) => {
@@ -225,7 +511,7 @@ const Comunidad = () => {
     setShowEditModal(true);
   };
 
-  const handleUpdatePost = () => {
+  const handleUpdatePost = async () => {
     if (!editingPost) return;
 
     const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
@@ -234,48 +520,60 @@ const Comunidad = () => {
     form.append('text', editDraft);
     if (editImageFile) form.append('image', editImageFile);
 
-    axios
-      .put(`${BACKEND}/api/comunidad/posts/${editingPost.id}`, form, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
-      .then((res) => {
-        const updated = res.data?.data || null;
-        if (updated) {
-          setPosts((prev) => prev.map((p) => (p.id === editingPost.id ? updated : p)));
+    try {
+      const res = await axios.put(
+        `${BACKEND}/api/comunidad/posts/${editingPost._id || editingPost.id}`,
+        form,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' },
         }
-        setShowEditModal(false);
-        setEditingPost(null);
-        setEditDraft('');
-        setEditImageFile(null);
-        setEditImagePreview(null);
-      })
-      .catch((err) => {
-        console.error('Error actualizando post:', err.message || err);
-      });
+      );
+      const updated = res.data?.data || null;
+      if (updated) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p._id === editingPost._id || p.id === editingPost.id ? updated : p
+          )
+        );
+      }
+      setShowEditModal(false);
+      setEditingPost(null);
+      setEditDraft('');
+      setEditImageFile(null);
+      setEditImagePreview(null);
+      setNotification({ type: 'success', message: 'Publicación actualizada correctamente' });
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      console.error('Error actualizando post:', err.message || err);
+      setNotification({ type: 'error', message: 'Error al actualizar la publicación' });
+      setTimeout(() => setNotification(null), 3000);
+    }
   };
 
   const handleDeletePost = (postId) => {
+    setShowDeleteConfirm(postId);
+  };
+
+  const confirmDeletePost = () => {
+    if (!showDeleteConfirm) return;
+
     const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
-    console.log('Intentando eliminar post:', postId);
-    console.log('URL:', `${BACKEND}/api/comunidad/posts/${postId}`);
-
     axios
-      .delete(`${BACKEND}/api/comunidad/posts/${postId}`)
+      .delete(`${BACKEND}/api/comunidad/posts/${showDeleteConfirm}`)
       .then((response) => {
-        console.log('Respuesta del servidor:', response);
-        setPosts((prev) => prev.filter((p) => p.id !== postId));
+        setPosts((prev) => prev.filter((p) => (p._id || p.id) !== showDeleteConfirm));
         setNotification({ type: 'success', message: 'Publicación eliminada correctamente' });
         setTimeout(() => setNotification(null), 3000);
       })
       .catch((err) => {
         console.error('Error eliminando post:', err);
-        console.error('Error response:', err.response);
-        console.error('Error status:', err.response?.status);
-        console.error('Error data:', err.response?.data);
         const errorMessage = err.response?.data?.message || err.message || 'Error al eliminar la publicación';
         setNotification({ type: 'error', message: errorMessage });
         setTimeout(() => setNotification(null), 3000);
+      })
+      .finally(() => {
+        setShowDeleteConfirm(null);
       });
   };
 
@@ -283,332 +581,642 @@ const Comunidad = () => {
     return post.author === userName;
   };
 
-  const toggleSave = (id) => {
-    setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, saved: !p.saved } : p)));
+  const toggleSave = async (id) => {
+    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
+
+    try {
+      const res = await axios.post(`${BACKEND}/api/comunidad/posts/${id}/save`, {
+        author: currentUser,
+      });
+
+      const { saved } = res.data.data;
+      setPosts((prev) =>
+        prev.map((p) =>
+          p._id === id || p.id === id
+            ? { ...p, saved }
+            : p,
+        ),
+      );
+    } catch (error) {
+      console.error('Error al guardar:', error);
+    }
   };
 
   const filteredPosts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return posts
       .filter((post) => {
-        if (guardadosOnly && !post.saved) return false;
-        if (activeCategory !== 'todas' && post.category !== activeCategory) return false;
+        // Filtro por vista de descubrimiento
+        if (activeDiscover === 'guardados' && !post.saved) return false;
+        if (activeDiscover === 'preguntas' && post.postType !== 'pregunta' && post.postType !== 'recomendacion' && post.postType !== 'consulta') return false;
+
+        // Filtro por etiqueta
+        if (activeTag && (!post.tags || !post.tags.includes(activeTag))) return false;
+
+        // Filtro por búsqueda
         if (!normalizedSearch) return true;
         return [post.author, post.category, post.text]
           .filter(Boolean)
           .some((value) => value.toLowerCase().includes(normalizedSearch));
       })
       .sort((a, b) => {
-        if (orderBy === 'populares') return (b.likes || 0) - (a.likes || 0);
-        if (orderBy === 'comentadas') return (b.comments || 0) - (a.comments || 0);
+        if (activeDiscover === 'paravos') {
+          // Para vos: priorizar posts con más interacciones
+          const scoreA = (a.likes || 0) + (a.commentsCount || 0) * 2;
+          const scoreB = (b.likes || 0) + (b.commentsCount || 0) * 2;
+          return scoreB - scoreA;
+        }
+        if (activeDiscover === 'populares' || orderBy === 'populares') return (b.commentsCount || 0) - (a.commentsCount || 0);
+        if (orderBy === 'comentadas') return (b.commentsCount || 0) - (a.commentsCount || 0);
+        if (orderBy === 'likes') return (b.likes || 0) - (a.likes || 0);
         return new Date(b.createdAt || b.date || Date.now()) - new Date(a.createdAt || a.date || Date.now());
       });
-  }, [posts, activeCategory, search, orderBy, guardadosOnly]);
+  }, [posts, activeDiscover, activeTag, search, orderBy]);
 
   return (
-    <div className="comunidad-container">
+    <div className={`comunidad-container${detailPostId ? ' is-detail' : ''}`}>
       <main className="comunidad-main">
-        {/* Hero Header */}
-        <div className="comunidad-hero">
-          <div className="comunidad-hero-content">
-            <div className="comunidad-hero-text">
-              <div className="comunidad-hero-badge">
-                <Star size={16} className="text-[#43A1F2]" />
-                <span className="comunidad-hero-badge-text">Comunidad AutiSi</span>
-              </div>
-              <h1 className="comunidad-hero-title">
-                Conectá, compartí y aprendé
-              </h1>
-              <p className="comunidad-hero-description">
-                Un espacio seguro para publicar preguntas, historias y recursos; pensado para familias, personas con TEA y profesionales.
-              </p>
+        {/* Redesigned Header */}
+        {detailPostId && <h1 className="sr-only">Detalle de publicacion</h1>}
+        {!detailPostId && <header className="comunidad-header-redesigned">
+          <div className="comunidad-header-top">
+            <div className="comunidad-header-left">
+              <h1>Comunidad</h1>
             </div>
-            <div className="comunidad-hero-buttons">
+            <div className="comunidad-header-quick-actions">
               <button
                 type="button"
                 onClick={scrollToComposer}
-                className="comunidad-btn-primary"
+                className="comunidad-quick-action-btn comunidad-publish-btn"
+                title="Nueva publicación"
+                aria-label="Nueva publicacion"
               >
-                Nueva publicación
+                <Sparkles size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/comunidad/guardados')}
-                className="comunidad-btn-secondary"
+                onClick={() => setActiveDiscover('guardados')}
+                className={`comunidad-quick-action-btn ${activeDiscover === 'guardados' ? 'active' : ''}`}
+                title="Guardados"
+                aria-label="Publicaciones guardadas"
               >
-                Guardados
+                <Bookmark size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="comunidad-quick-action-btn"
+                title="Notificaciones"
+              >
+                <Bell size={20} />
+              </button>
+              <button
+                type="button"
+                className="comunidad-quick-action-btn"
+                title="Perfil"
+                aria-label="Abrir mi perfil de Comunidad"
+                onClick={() => navigate(usuario?._id ? `/comunidad/usuarios/${usuario._id}` : '/perfil')}
+              >
+                <div className="comunidad-header-avatar">
+                  {userInitials}
+                </div>
               </button>
             </div>
           </div>
-        </div>
+          <p className="comunidad-header-description">
+            Un espacio seguro para publicar preguntas, historias y recursos;
+            pensado para familias, personas con TEA y profesionales.
+          </p>
+        </header>}
 
-        {/* Main Layout: Feed 75% + Sidebar 340px */}
-        <div className="comunidad-layout">
-          {/* Feed Section */}
-          <section className="comunidad-feed feed-section">
-            {/* Search & Filters */}
-            <div className="comunidad-search-card">
-              <div className="comunidad-search-header">
-                <div className="comunidad-search-info">
-                  <h2 className="comunidad-search-title">Explorá la comunidad</h2>
-                  <p className="comunidad-search-description">Filtrá por categoría, buscá por palabra clave o elegí lo más reciente.</p>
-                </div>
-                <div className="comunidad-search-controls">
-                  <label className="comunidad-search-wrapper">
-                    <input
-                      className="comunidad-search-input"
-                      type="search"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Buscar publicaciones..."
-                      aria-label="Buscar publicaciones"
-                    />
-                    <Search size={20} className="comunidad-search-icon text-gray-400" />
-                  </label>
-                  <select
-                    value={orderBy}
-                    onChange={(e) => setOrderBy(e.target.value)}
-                    className="comunidad-select"
-                  >
-                    <option value="recientes">Más recientes</option>
-                    <option value="populares">Más populares</option>
-                    <option value="comentadas">Más comentadas</option>
-                  </select>
-                </div>
-              </div>
+        {/* Discover Navigation */}
+        {!detailPostId && <section className="comunidad-discover-section">
+          <div className="comunidad-discover-tabs">
+            {DISCOVER_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveDiscover(option.id);
+                    setActiveCategory('todas');
+                    setActiveTag(null);
+                  }}
+                  className={`comunidad-discover-tab ${activeDiscover === option.id ? 'active' : ''}`}
+                >
+                  <Icon size={18} />
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="comunidad-discover-search">
+            <Search size={18} className="comunidad-search-icon" />
+            <input
+              className="comunidad-search-input"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar en la comunidad..."
+              aria-label="Buscar publicaciones"
+            />
+          </div>
+        </section>}
 
-              <div className="comunidad-categories">
-                {CATEGORIES.map((cat) => {
-                  const Icon = cat.icon;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={`comunidad-category-btn ${activeCategory === cat.id ? 'active' : ''}`}
-                    >
-                      <Icon size={18} />
-                      <span>{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+        {/* Topics Section */}
+        {!detailPostId && activeDiscover !== 'guardados' && (
+          <section className="comunidad-topics-section">
+            <div className="comunidad-topics-header">
+              <Hash size={16} />
+              <span>Explorar temas</span>
             </div>
+            <div className="comunidad-topics-list">
+              <button
+                type="button"
+                onClick={() => setActiveTag(null)}
+                className={`comunidad-topic-chip ${!activeTag ? 'active' : ''}`}
+              >
+                Todos
+              </button>
+              {TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveTag(tag)}
+                  className={`comunidad-topic-chip ${activeTag === tag ? 'active' : ''}`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
-            {/* Create Post Card */}
-            <article className="comunidad-create-post" ref={composerRef}>
-              <div className="comunidad-create-post-header">
-                <div className="comunidad-avatar">
+        {/* Main Feed Section */}
+        <section className="comunidad-feed-redesigned">
+          {/* Compact Composer Card */}
+          {!detailPostId && <article className="comunidad-composer-compact" ref={composerRef}>
+            {!isComposerExpanded ? (
+              <div
+                className="comunidad-composer-trigger"
+                onClick={() => {
+                  setIsComposerExpanded(true);
+                  setTimeout(() => textareaRef.current?.focus(), 100);
+                }}
+              >
+                <div className="comunidad-avatar-small">
                   {userInitials}
                 </div>
-                <div className="comunidad-create-post-content">
-                  <div className="comunidad-create-post-title-row">
-                    <div>
-                      <h2 className="comunidad-create-post-title">Creá un post</h2>
-                      <p className="comunidad-create-post-subtitle">Compartí una idea, una pregunta o un recurso útil.</p>
-                    </div>
-                    <span className="comunidad-create-post-badge">
-                      {activeCategory === 'todas' ? 'Experiencias' : activeCategory}
-                    </span>
-                  </div>
-                  <textarea
-                    ref={textareaRef}
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Escribí tu publicación aquí..."
-                    aria-label="Escribir publicación"
-                    className="comunidad-textarea"
-                  />
+                <div className="comunidad-composer-placeholder">
+                  ¿Qué querés compartir hoy?
                 </div>
+                <label className="comunidad-composer-attach-icon" aria-label="Adjuntar imagen">
+                  <ImagePlus size={20} aria-hidden="true" />
+                  <input
+                    type="file"
+                    aria-label="Adjuntar imagen"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      if (file) {
+                        const validationError = validateCommunityImage(file);
+                        if (validationError) {
+                          setNotification({ type: 'error', message: validationError });
+                          setTimeout(() => setNotification(null), 3000);
+                          e.target.value = '';
+                          return;
+                        }
+                        setImageFile(file);
+                        setImagePreview(URL.createObjectURL(file));
+                        setIsComposerExpanded(true);
+                        e.target.value = '';
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
               </div>
-
-              <div className="comunidad-create-post-actions">
-                <div className="flex flex-wrap gap-3">
-                  <label className="comunidad-attach-btn">
+            ) : (
+              <div className="comunidad-composer-expanded">
+                <div className="comunidad-composer-header">
+                  <div className="comunidad-avatar-small">
+                    {userInitials}
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsComposerExpanded(false);
+                      setDraft('');
+                      setImageFile(null);
+                      setImagePreview(null);
+                    }}
+                    className="comunidad-composer-close"
+                    aria-label="Cerrar creador de publicacion"
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                </div>
+                <textarea
+                  ref={textareaRef}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Escribí tu publicación aquí..."
+                  aria-label="Escribir publicación"
+                  className="comunidad-textarea-compact"
+                />
+                <div className="comunidad-composer-options">
+                  <select
+                    value={selectedPostType}
+                    onChange={(e) => setSelectedPostType(e.target.value)}
+                    className="comunidad-post-type-select"
+                    aria-label="Tipo de publicacion"
+                  >
+                    {POST_TYPES.map((type) => (
+                      <option key={type.id} value={type.id}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="comunidad-composer-tags">
+                  {TAGS.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => {
+                        setSelectedTags((prev) =>
+                          prev.includes(tag)
+                            ? prev.filter((t) => t !== tag)
+                            : [...prev, tag]
+                        );
+                      }}
+                      className={`comunidad-tag-chip ${selectedTags.includes(tag) ? 'selected' : ''}`}
+                    >
+                      {tag}
+                    </button>
+                  ))}
+                </div>
+                <div className="comunidad-composer-actions">
+                  <label className="comunidad-attach-btn-compact">
                     <ImagePlus size={18} />
                     <span>Adjuntar imagen</span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                       onChange={(e) => {
                         const file = e.target.files?.[0] || null;
-                        setImageFile(file);
-                        setImagePreview(file ? URL.createObjectURL(file) : null);
+                        if (file) {
+                          const validationError = validateCommunityImage(file);
+                          if (validationError) {
+                            setNotification({ type: 'error', message: validationError });
+                            setTimeout(() => setNotification(null), 3000);
+                            e.target.value = '';
+                            return;
+                          }
+                          setImageFile(file);
+                          setImagePreview(URL.createObjectURL(file));
+                          e.target.value = '';
+                        } else {
+                          setImageFile(null);
+                          setImagePreview(null);
+                        }
                       }}
                       className="hidden"
                     />
                   </label>
+                  <button
+                    type="button"
+                    onClick={handlePublish}
+                    disabled={(!draft.trim() && !imageFile) || isPublishing}
+                    className="comunidad-btn-primary"
+                    style={{ opacity: (!draft.trim() && !imageFile) || isPublishing ? 0.6 : 1, cursor: (!draft.trim() && !imageFile) || isPublishing ? 'not-allowed' : 'pointer' }}
+                  >
+                    {isPublishing ? 'Publicando...' : 'Publicar'}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handlePublish}
-                  disabled={!draft.trim() && !imageFile}
-                  className="comunidad-btn-primary"
-                  style={{ opacity: (!draft.trim() && !imageFile) ? 0.6 : 1, cursor: (!draft.trim() && !imageFile) ? 'not-allowed' : 'pointer' }}
-                >
-                  Publicar ahora
-                </button>
+                {imagePreview && (
+                  <div className="comunidad-image-preview-compact">
+                    <img src={imagePreview} alt="Vista previa" />
+                    <span className="comunidad-image-size">{formatImageSize(imageFile?.size || 0)}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImageFile(null);
+                        setImagePreview(null);
+                      }}
+                      className="comunidad-image-preview-remove"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
               </div>
+            )}
+          </article>}
 
-              {imagePreview && (
-                <div className="comunidad-image-preview">
-                  <img src={imagePreview} alt="Vista previa" />
-                </div>
-              )}
-            </article>
+          {detailPostId && (
+            <button type="button" className="comunidad-detail-back" onClick={() => navigate(location.state?.from === '/comunidad/guardados' ? '/comunidad/guardados' : '/comunidad')}>
+              <ArrowLeft size={18} /> Volver a la comunidad
+            </button>
+          )}
 
-            {/* Posts Feed */}
-            {filteredPosts.length === 0 ? (
+          {/* Posts Feed */}
+          {(detailPostId ? posts.filter((item) => String(item._id || item.id) === String(detailPostId)) : filteredPosts).length === 0 ? (
               <div className="comunidad-empty-state">
-                <h2 className="comunidad-empty-title">{guardadosOnly ? 'No hay publicaciones guardadas aún' : 'No encontramos resultados'}</h2>
-                <p className="comunidad-empty-text">{guardadosOnly ? 'Guardá los posts que te gusten para volver a verlos después.' : 'Probá otra palabra clave o categoría.'}</p>
+                <MessageCircle size={48} className="comunidad-empty-icon" />
+                <h2 className="comunidad-empty-title">
+                  {detailPostId && !postsLoaded ? 'Cargando publicación…' : detailPostId ? 'No encontramos esta publicación' : activeDiscover === 'guardados' ? 'No hay publicaciones guardadas' :
+                   activeDiscover === 'paravos' ? 'Todavía no hay contenido recomendado' :
+                   activeTag ? `No hay publicaciones sobre "${activeTag}"` :
+                   activeDiscover === 'preguntas' ? 'No hay preguntas aún' :
+                   'No encontramos resultados'}
+                </h2>
+                <p className="comunidad-empty-text">
+                  {detailPostId ? (postsLoaded ? 'Puede que haya sido eliminada o que el enlace ya no esté disponible.' : 'Estamos buscando el contenido.') : activeDiscover === 'guardados' ? 'Guardá los posts que te gusten para volver a verlos después.' :
+                   activeDiscover === 'paravos' ? 'Mientras generamos recomendaciones personalizadas, explorá las publicaciones recientes.' :
+                   activeTag ? 'Probá explorar otros temas o publicá algo sobre este tema.' :
+                   activeDiscover === 'preguntas' ? 'Sé el primero en hacer una pregunta a la comunidad.' :
+                   'Probá cambiar los filtros o buscar con otras palabras.'}
+                </p>
               </div>
             ) : (
-              filteredPosts.map((post) => (
-                <article key={post.id} className="comunidad-post">
+              (detailPostId ? posts.filter((item) => String(item._id || item.id) === String(detailPostId)) : filteredPosts).map((post) => (
+                <article key={post._id || post.id} className={`comunidad-post${detailPostId ? ' comunidad-post-detail' : ''}${detailPostId && post.imageUrl ? ' has-image' : ''}`}>
                   <div className="comunidad-post-header">
                     <div className="comunidad-post-author">
-                      <div className="comunidad-post-avatar">
-                        {(post.author || 'Usuario').split(' ').map((segment) => segment[0]).join('').slice(0, 2).toUpperCase()}
-                      </div>
-                      <div className="comunidad-post-author-info">
-                        <p className="comunidad-post-author-name">{post.author}</p>
+                      <Link
+                        to={post.user?._id || post.user ? `/comunidad/usuarios/${post.user?._id || post.user}` : '#'}
+                        className="comunidad-author-profile-link"
+                        onClick={(event) => {
+                          if (!post.user?._id && !post.user) event.preventDefault();
+                        }}
+                        aria-disabled={!post.user?._id && !post.user}
+                        aria-label={post.user?._id || post.user ? `Ver perfil de ${post.author || 'usuario'}` : undefined}
+                      >
+                        <div className="comunidad-post-avatar">
+                          {(post.author || 'Usuario').split(' ').map((segment) => segment[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="comunidad-post-author-info">
+                          <p className="comunidad-post-author-name">{post.author}</p>
                         <div className="comunidad-post-meta">
-                          <span>{new Date(post.createdAt || post.date || Date.now()).toLocaleString()}</span>
-                          <span className="comunidad-post-category">
-                            {post.category}
+                          <span className="comunidad-post-time">
+                            {getTimeAgo(post.createdAt || post.date || Date.now())}
                           </span>
+                          {post.postType && (
+                            <span className="comunidad-post-type-badge">
+                              {getPostTypeLabel(post.postType)}
+                            </span>
+                          )}
                         </div>
                       </div>
-                      {isPostOwner(post) && (
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleEditPost(post)}
-                            className="rounded-full p-2 text-gray-400 transition hover:bg-gray-100 hover:text-[#43A1F2]"
-                            title="Editar"
-                          >
-                            <Edit size={18} />
-                          </button>
-                          <button
-                            onClick={() => handleDeletePost(post._id || post.id)}
-                            className="rounded-full p-2 text-gray-400 transition hover:bg-gray-100 hover:text-red-500"
-                            title="Eliminar"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        </div>
-                      )}
-                      <button className="rounded-full p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600">
-                        <MoreHorizontal size={20} />
-                      </button>
+                      </Link>
+                      <div className="comunidad-post-actions-header">
+                        {isPostOwner(post) && (
+                          <>
+                            <button
+                              onClick={() => handleEditPost(post)}
+                              className="comunidad-post-action-icon"
+                              title="Editar"
+                              aria-label="Editar publicacion"
+                            >
+                              <Edit size={18} aria-hidden="true" />
+                            </button>
+                            <button
+                              onClick={() => handleDeletePost(post._id || post.id)}
+                              className="comunidad-post-action-icon"
+                              title="Eliminar"
+                              aria-label="Eliminar publicacion"
+                            >
+                              <Trash2 size={18} aria-hidden="true" />
+                            </button>
+                          </>
+                        )}
+                        <button className="comunidad-post-action-icon" title="Más opciones" aria-label="Mas opciones">
+                          <MoreHorizontal size={20} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                    <p className="comunidad-post-text">{post.text}</p>
                   </div>
-
                   {post.imageUrl && (
                     <div className="comunidad-post-image">
-                      <img src={post.imageUrl} alt="Publicación" />
+                      <button
+                        type="button"
+                        className="comunidad-post-image-open"
+                        onClick={() => setExpandedImage({
+                          src: post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${post.imageUrl}`,
+                          alt: `Imagen de la publicación de ${post.author || 'Comunidad'}`,
+                        })}
+                        aria-label="Ampliar imagen"
+                      >
+                        <img
+                          src={post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${post.imageUrl}`}
+                          alt="Publicación"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            console.error('Error cargando imagen:', post.imageUrl);
+                          }}
+                        />
+                      </button>
                     </div>
                   )}
 
-                  <div className="comunidad-post-actions">
-                    <div className="comunidad-post-actions-buttons">
-                      <button
-                        type="button"
-                        onClick={() => toggleLike(post.id)}
-                        className={`comunidad-action-btn ${post.liked ? 'liked' : ''}`}
-                      >
-                        <Heart size={18} fill={post.liked ? 'currentColor' : 'none'} />
-                        Me gusta{post.likes > 0 ? ` · ${post.likes}` : ''}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleComments(post.id)}
-                        className="comunidad-action-btn"
-                      >
-                        <MessageCircle size={18} />
-                        Comentarios{post.comments > 0 ? ` · ${post.comments}` : ''}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleSave(post.id)}
-                        className="comunidad-action-btn"
-                      >
-                        <Bookmark size={18} />
-                        {post.saved ? 'Guardado' : 'Guardar'}
-                      </button>
+                  <p className="comunidad-post-text">{post.text}</p>
+                  {post.tags && post.tags.length > 0 && (
+                    <div className="comunidad-post-tags">
+                      {post.tags.map((tag, idx) => (
+                        <span key={idx} className="comunidad-post-tag">
+                          #{tag}
+                        </span>
+                      ))}
                     </div>
+                  )}
 
-                    {openComments[post.id] && (
+                  <div className="comunidad-post-stats">
+                    <span className="comunidad-post-stat">
+                      <Heart size={14} />
+                      {post.likes || 0}
+                    </span>
+                    <span className="comunidad-post-stat">
+                      <MessageCircle size={14} />
+                      {post.commentsCount || 0}
+                    </span>
+                  </div>
+
+                  <div className="comunidad-post-actions">
+                    <button
+                      type="button"
+                      onClick={() => toggleLike(post._id || post.id)}
+                      className={`comunidad-action-btn ${post.liked ? 'liked' : ''}`}
+                    >
+                      <Heart size={20} fill={post.liked ? 'currentColor' : 'none'} />
+                      Me gusta
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/comunidad/publicacion/${post._id || post.id}`, { state: { from: location.pathname } })}
+                      className="comunidad-action-btn"
+                    >
+                      <MessageCircle size={20} />
+                      Comentar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleSave(post._id || post.id)}
+                      className={`comunidad-action-btn ${post.saved ? 'saved' : ''}`}
+                    >
+                      <Bookmark size={20} fill={post.saved ? 'currentColor' : 'none'} />
+                      {post.saved ? 'Guardado' : 'Guardar'}
+                    </button>
+                  </div>
+
+                  {openComments[post._id || post.id] && (
                       <div className="comunidad-comments-section">
-                        <div className="comunidad-comment-list">
-                          {(commentsMap[post.id] || []).map((comment) => (
-                            <div key={comment.id} className="comunidad-comment">
-                              <div className="comunidad-comment-header">
-                                <span>{comment.author}</span>
-                                <span className="comunidad-comment-date">{comment.date}</span>
-                              </div>
-                              <p className="comunidad-comment-text">{comment.text}</p>
-                            </div>
-                          ))}
-                        </div>
+                        {loadingComments[post._id || post.id] ? (
+                          <div className="comunidad-comments-loading">
+                            <div className="comunidad-loading-spinner"></div>
+                            <p>Cargando comentarios...</p>
+                          </div>
+                        ) : commentsMap[post._id || post.id] && deduplicateComments(commentsMap[post._id || post.id]).length > 0 ? (
+                          <div className="comunidad-comment-list">
+                            {deduplicateComments(commentsMap[post._id || post.id])
+                              .filter(c => !getParentCommentId(c)) // Solo comentarios principales
+                              .map((comment) => {
+                                const replies = deduplicateComments(commentsMap[post._id || post.id]).filter(
+                                  c => getParentCommentId(c) === getCommentId(comment)
+                                );
+                                return (
+                                  <div key={comment._id || comment.id} className="comunidad-comment">
+                                    <div className="comunidad-comment-header">
+                                      <div className="comunidad-comment-avatar">
+                                        {(comment.author || 'U').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
+                                      </div>
+                                      <div className="comunidad-comment-info">
+                                        {comment.user?._id || comment.user ? (
+                                          <Link className="comunidad-comment-author comunidad-profile-text-link" to={`/comunidad/usuarios/${comment.user?._id || comment.user}`}>
+                                            {comment.author}
+                                          </Link>
+                                        ) : (
+                                          <span className="comunidad-comment-author">{comment.author}</span>
+                                        )}
+                                        <span className="comunidad-comment-date">
+                                          {getTimeAgo(comment.createdAt)}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <p className="comunidad-comment-text">{comment.text}</p>
+                                    <div className="comunidad-comment-actions">
+                                      {post.postType === 'pregunta' || post.postType === 'recomendacion' || post.postType === 'consulta' ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => toggleUseful(post._id || post.id, comment._id || comment.id)}
+                                          className={`comunidad-comment-action ${comment.isUseful ? 'useful' : ''}`}
+                                        >
+                                          <ThumbsUp size={14} />
+                                          Útil{comment.usefulMarkedBy?.length > 0 ? ` (${comment.usefulMarkedBy.length})` : ''}
+                                        </button>
+                                      ) : null}
+                                      <button
+                                        type="button"
+                                        onClick={() => setReplyingTo((prev) => ({ ...prev, [post._id || post.id]: comment._id || comment.id }))}
+                                        className="comunidad-comment-action"
+                                      >
+                                        <Reply size={14} />
+                                        Responder
+                                      </button>
+                                    </div>
+                                    {replyingTo[post._id || post.id] === (comment._id || comment.id) && (
+                                      <div className="comunidad-reply-form">
+                                        <textarea
+                                          value={replyDrafts[comment._id || comment.id] || ''}
+                                          onChange={(e) => setReplyDrafts((prev) => ({ ...prev, [comment._id || comment.id]: e.target.value }))}
+                                          placeholder="Escribí una respuesta..."
+                                          aria-label="Escribir una respuesta al comentario"
+                                          rows={2}
+                                          className="comunidad-comment-input comunidad-reply-input"
+                                        />
+                                        <div className="comunidad-reply-actions">
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setReplyingTo((prev) => ({ ...prev, [post._id || post.id]: null }));
+                                              setReplyDrafts((prev) => ({ ...prev, [comment._id || comment.id]: '' }));
+                                            }}
+                                            className="comunidad-btn-secondary"
+                                          >
+                                            Cancelar
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => submitReply(post._id || post.id, comment._id || comment.id)}
+                                            className="comunidad-btn-primary"
+                                            disabled={!replyDrafts[comment._id || comment.id]?.trim() || submittingReplies[comment._id || comment.id]}
+                                          >
+                                            {submittingReplies[comment._id || comment.id] ? 'Enviando...' : 'Responder'}
+                                          </button>
+                                        </div>
+                                      </div>
+                                    )}
+                                    {replies.length > 0 && (
+                                      <div className="comunidad-replies">
+                                        {replies.map((reply) => (
+                                          <div key={reply._id || reply.id} className="comunidad-comment comunidad-reply">
+                                            <div className="comunidad-comment-header">
+                                              <div className="comunidad-comment-avatar comunidad-reply-avatar">
+                                                {(reply.author || 'U').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
+                                              </div>
+                                              <div className="comunidad-comment-info">
+                                                {reply.user?._id || reply.user ? (
+                                                  <Link className="comunidad-comment-author comunidad-profile-text-link" to={`/comunidad/usuarios/${reply.user?._id || reply.user}`}>
+                                                    {reply.author}
+                                                  </Link>
+                                                ) : (
+                                                  <span className="comunidad-comment-author">{reply.author}</span>
+                                                )}
+                                                <span className="comunidad-comment-date">
+                                                  {getTimeAgo(reply.createdAt)}
+                                                </span>
+                                              </div>
+                                            </div>
+                                            <p className="comunidad-comment-text">{reply.text}</p>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                          </div>
+                        ) : (
+                          <div className="comunidad-comments-empty">
+                            <MessageCircle size={32} />
+                            <p>Todavía no hay comentarios. ¡Sé el primero en comentar!</p>
+                          </div>
+                        )}
                         <div className="comunidad-comment-form">
                           <textarea
-                            value={commentDrafts[post.id] || ''}
-                            onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [post.id]: e.target.value }))}
+                            value={commentDrafts[post._id || post.id] || ''}
+                            onChange={(e) => setCommentDrafts((prev) => ({ ...prev, [post._id || post.id]: e.target.value }))}
                             placeholder="Escribí un comentario..."
+                            aria-label="Escribir un comentario"
                             rows={2}
                             className="comunidad-comment-input"
                           />
                           <button
                             type="button"
-                            onClick={() => submitComment(post.id)}
-                            className="comunidad-btn-primary"
+                            onClick={() => submitComment(post._id || post.id)}
+                            className="comunidad-btn-primary comunidad-comment-submit"
+                            disabled={!commentDrafts[post._id || post.id]?.trim() || submittingComments[post._id || post.id]}
                           >
-                            Enviar
+                            {submittingComments[post._id || post.id] ? 'Enviando...' : 'Enviar'}
                           </button>
                         </div>
                       </div>
                     )}
-                  </div>
                 </article>
               ))
             )}
           </section>
-
-          {/* Sidebar */}
-          <aside className="comunidad-sidebar">
-            <div className="comunidad-sidebar-card">
-              <h3 className="comunidad-sidebar-title">Sobre la comunidad</h3>
-              <p className="comunidad-sidebar-description">Compartí experiencias, preguntas y recursos en un espacio seguro y colaborativo.</p>
-            </div>
-
-            <div className="comunidad-sidebar-card">
-              <h3 className="comunidad-sidebar-title">Temas populares</h3>
-              <div className="comunidad-topics">
-                {['#Rutinas', '#Escuela', '#Comunicación', '#Terapias', '#Inclusión'].map((topic) => (
-                  <button
-                    key={topic}
-                    type="button"
-                    className="comunidad-topic-btn"
-                  >
-                    {topic}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="comunidad-sidebar-card">
-              <h3 className="comunidad-sidebar-title">Normas de la comunidad</h3>
-              <ul className="comunidad-rules">
-                <li>• Sé respetuoso</li>
-                <li>• No compartas datos personales</li>
-                <li>• Comparte apoyo real</li>
-                <li>• Mantén un tono amable</li>
-              </ul>
-            </div>
-          </aside>
-        </div>
 
         {/* Edit Modal */}
         {showEditModal && editingPost && (
@@ -619,7 +1227,7 @@ const Comunidad = () => {
                 <div className="comunidad-edit-modal-header-content">
                   <div className="comunidad-edit-modal-title-group">
                     <div className="comunidad-edit-modal-icon">
-                      <Edit size={24} className="text-white" />
+                      <Edit size={20} />
                     </div>
                     <div>
                       <h3 className="comunidad-edit-modal-title">Editar publicación</h3>
@@ -636,7 +1244,7 @@ const Comunidad = () => {
                     }}
                     className="comunidad-edit-modal-close"
                   >
-                    <X size={24} className="text-white" />
+                    <X size={22} />
                   </button>
                 </div>
               </div>
@@ -644,11 +1252,12 @@ const Comunidad = () => {
               {/* Content */}
               <div className="comunidad-edit-modal-body">
                 <div className="mb-5">
-                  <label className="comunidad-edit-modal-label">
+                  <label htmlFor="comunidad-edit-texto" className="comunidad-edit-modal-label">
                     <span className="comunidad-edit-modal-label-indicator"></span>
                     Contenido
                   </label>
                   <textarea
+                    id="comunidad-edit-texto"
                     value={editDraft}
                     onChange={(e) => setEditDraft(e.target.value)}
                     placeholder="Editá tu publicación..."
@@ -664,7 +1273,14 @@ const Comunidad = () => {
                       Imagen actual
                     </label>
                     <div className="comunidad-edit-modal-image-preview">
-                      <img src={editImagePreview} alt="Vista previa" />
+                      <img
+                        src={editImagePreview.startsWith('http') ? editImagePreview : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${editImagePreview}`}
+                        alt="Vista previa"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          console.error('Error cargando imagen:', editImagePreview);
+                        }}
+                      />
                       <div className="comunidad-edit-modal-image-overlay"></div>
                     </div>
                   </div>
@@ -676,14 +1292,25 @@ const Comunidad = () => {
                     <span>Cambiar imagen</span>
                     <input
                       type="file"
-                      accept="image/*"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                       onChange={(e) => {
                         const file = e.target.files?.[0] || null;
-                        setEditImageFile(file);
-                        setEditImagePreview(file ? URL.createObjectURL(file) : editingPost.imageUrl || null);
+                        if (file) {
+                          const validationError = validateCommunityImage(file);
+                          if (validationError) {
+                            setNotification({ type: 'error', message: validationError });
+                            setTimeout(() => setNotification(null), 3000);
+                            e.target.value = '';
+                            return;
+                          }
+                          setEditImageFile(file);
+                          setEditImagePreview(URL.createObjectURL(file));
+                          e.target.value = '';
+                        }
                       }}
                       className="hidden"
                     />
+                    {editImageFile && <span className="comunidad-edit-image-size">Nueva imagen: {formatImageSize(editImageFile.size)}</span>}
                   </label>
                 </div>
                 
@@ -712,12 +1339,51 @@ const Comunidad = () => {
           </div>
         )}
 
+        {/* Delete Confirmation Modal */}
+        {showDeleteConfirm && (
+          <div className="comunidad-delete-modal">
+            <div className="comunidad-delete-modal-content">
+              <h3 className="comunidad-delete-modal-title">¿Eliminar publicación?</h3>
+              <p className="comunidad-delete-modal-text">Esta acción no se puede deshacer. ¿Estás seguro de que querés eliminar esta publicación?</p>
+              <div className="comunidad-delete-modal-buttons">
+                <button
+                  onClick={() => setShowDeleteConfirm(null)}
+                  className="comunidad-delete-modal-button-cancel"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={confirmDeletePost}
+                  className="comunidad-delete-modal-button-confirm"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {expandedImage && (
+          <div
+            className="comunidad-image-lightbox"
+            role="presentation"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setExpandedImage(null);
+            }}
+          >
+            <button type="button" className="comunidad-image-lightbox-close" onClick={() => setExpandedImage(null)} aria-label="Cerrar imagen">
+              <X size={24} />
+            </button>
+            <img src={expandedImage.src} alt={expandedImage.alt} />
+          </div>
+        )}
+
         {/* Notification */}
         {notification && (
-          <div className={`fixed bottom-4 right-4 z-50 px-6 py-4 rounded-xl shadow-lg ${
-            notification.type === 'success' 
-              ? 'bg-green-500 text-white' 
-              : 'bg-red-500 text-white'
+          <div className={`comunidad-notification ${
+            notification.type === 'success'
+              ? 'comunidad-notification-success'
+              : 'comunidad-notification-error'
           }`}>
             <div className="flex items-center gap-2">
               {notification.type === 'success' ? (

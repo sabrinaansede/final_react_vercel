@@ -4,16 +4,27 @@ import express from "express";
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import connectDB from "./config/db.js";
+import { assertJwtSecretConfigured } from "./config/jwtSecret.js";
+import { authenticateSocket } from "./middlewares/socketAuth.middleware.js";
 import routerAPI from "./routes/index.js";
 import Profesional from "./models/profesional.model.js";
 import Tecnica from "./models/tecnica.model.js";
 
+assertJwtSecretConfigured();
 await connectDB();
 
 await seedProfesionales();
 await seedTecnicas();
 
 const app = express();
+
+if (process.env.TRUST_PROXY_HOPS) {
+  const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS);
+  if (!Number.isInteger(trustProxyHops) || trustProxyHops < 1) {
+    throw new Error("TRUST_PROXY_HOPS must be a positive integer when configured");
+  }
+  app.set('trust proxy', trustProxyHops);
+}
 
 import cors from 'cors';
 
@@ -195,7 +206,7 @@ const corsOptions = {
     return callback(null, true);
   },
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 };
 
@@ -204,7 +215,7 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') {
     res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
     res.header('Access-Control-Allow-Credentials', 'true');
-    res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
     res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
     return res.sendStatus(204);
   }
@@ -247,10 +258,13 @@ const io = new Server(server, {
   }
 });
 
+io.use(authenticateSocket);
+
 app.set('io', io);
 
 io.on('connection', (socket) => {
   console.log('🔌 Cliente socket conectado:', socket.id);
+  socket.join(`user:${socket.data.userId}`);
   // Notify others that a user connected (optional payload can include user id)
   socket.broadcast.emit('usuario-conectado', { socketId: socket.id });
 

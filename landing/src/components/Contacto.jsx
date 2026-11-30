@@ -23,9 +23,9 @@ const Contacto = () => {
   }
 
   return (
-    <section id="contacto" className="py-20 bg-white">
+    <section id="contacto" className="bg-white pt-24 pb-16 sm:pt-28 sm:pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+        <div className="text-center mb-8 sm:mb-10">
           <h2 className="text-4xl sm:text-5xl font-extrabold text-navy mb-4">
             Escribinos
           </h2>
@@ -34,11 +34,11 @@ const Contacto = () => {
           </p>
         </div>
 
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-3xl shadow-lg p-8 md:p-12 border border-gray-100">
-            <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-white rounded-3xl shadow-md p-5 sm:p-7 border border-gray-100">
+            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2 sm:gap-5">
               <div>
-                <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-1.5">
                   Nombre
                 </label>
                 <input
@@ -48,13 +48,13 @@ const Contacto = () => {
                   value={formData.nombre}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
                   placeholder="Tu nombre"
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
                   Correo electrónico
                 </label>
                 <input
@@ -64,13 +64,13 @@ const Contacto = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
                   placeholder="tu@email.com"
                 />
               </div>
 
               <div>
-                <label htmlFor="asunto" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="asunto" className="block text-sm font-medium text-gray-700 mb-1.5">
                   Asunto
                 </label>
                 <select
@@ -79,7 +79,7 @@ const Contacto = () => {
                   value={formData.asunto}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all bg-white"
                 >
                   <option value="">Selecciona un asunto</option>
                   <option value="general">Información general</option>
@@ -90,8 +90,8 @@ const Contacto = () => {
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="mensaje" className="block text-sm font-medium text-gray-700 mb-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="mensaje" className="block text-sm font-medium text-gray-700 mb-1.5">
                   Mensaje
                 </label>
                 <textarea
@@ -100,15 +100,15 @@ const Contacto = () => {
                   value={formData.mensaje}
                   onChange={handleChange}
                   required
-                  rows={5}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all resize-none bg-white"
+                  rows={4}
+                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all resize-y bg-white"
                   placeholder="Escribe tu mensaje aquí..."
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-primary text-white px-8 py-4 rounded-xl font-semibold hover:bg-primary-dark transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                className="sm:col-span-2 w-full bg-primary text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-dark transition-all duration-300 hover:shadow-md"
               >
                 Enviar mensaje
               </button>

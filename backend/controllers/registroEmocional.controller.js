@@ -1,17 +1,37 @@
+import mongoose from "mongoose";
 import RegistroEmocional from "../models/registroEmocional.model.js";
+import Usuario from "../models/usuario.model.js";
+
+const EMOCIONES_VALIDAS = ['😊 Muy bien', '🙂 Bien', '😐 Regular', '😕 Mal', '😞 Muy mal'];
+
+const getAuthUserId = (req) => req.user?.id || req.user?._id;
+
+const loadAuthenticatedUser = async (req) => {
+  const id = getAuthUserId(req);
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) return null;
+  return Usuario.findById(id);
+};
+
+const puedeAccederRegistro = (usuario, registro) => {
+  return String(registro.usuario) === String(usuario._id);
+};
 
 export const obtenerRegistros = async (req, res) => {
   try {
-    const { usuario, lugar } = req.query;
-    const filtro = {};
-    if (usuario) filtro.usuario = usuario;
-    if (lugar) filtro.lugar = lugar;
-    
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
+    const filtro = { usuario: usuario._id };
+    if (req.query.personaACargo) {
+      filtro.personaACargo = req.query.personaACargo;
+    }
+
     const registros = await RegistroEmocional.find(filtro)
-      .populate('usuario', 'nombre email')
       .populate('lugar', 'nombre direccion')
       .sort({ fecha: -1 });
-    
+
     res.json(registros);
   } catch (error) {
     res.status(500).json({ error: "Error al obtener los registros emocionales" });
@@ -20,31 +40,55 @@ export const obtenerRegistros = async (req, res) => {
 
 export const crearRegistro = async (req, res) => {
   try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
+    if (usuario.tipoUsuario === "local") {
+      return res.status(403).json({ error: "Las cuentas de local no pueden registrar bienestar emocional" });
+    }
+
     const {
-      usuario,
       lugar,
       emocion,
       fecha,
-      notas = ""
+      notas = "",
+      personaACargo
     } = req.body || {};
 
-    // Validaciones básicas
-    const faltantes = [];
-    if (!usuario) faltantes.push("usuario");
-    if (!lugar) faltantes.push("lugar");
-    if (!emocion) faltantes.push("emocion");
-    if (!fecha) faltantes.push("fecha");
-    
-    if (faltantes.length) {
-      return res.status(400).json({ error: `Faltan campos obligatorios: ${faltantes.join(", ")}` });
+    if (!emocion) {
+      return res.status(400).json({ error: "La emoción es obligatoria" });
+    }
+    if (!EMOCIONES_VALIDAS.includes(emocion)) {
+      return res.status(400).json({ error: "La emoción seleccionada no es válida" });
+    }
+
+    let personaNombre = "";
+    let personaACargoId;
+
+    if (usuario.tipoUsuario === "padre") {
+      if (!personaACargo) {
+        return res.status(400).json({ error: "Seleccioná a qué persona a cargo corresponde este registro" });
+      }
+      const persona = usuario.personasACargo.id(personaACargo);
+      if (!persona) {
+        return res.status(403).json({ error: "La persona a cargo no pertenece a esta cuenta" });
+      }
+      personaACargoId = persona._id;
+      personaNombre = persona.nombre;
+    } else if (personaACargo) {
+      return res.status(403).json({ error: "Esta cuenta no puede registrar emociones de otras personas" });
     }
 
     const nuevoRegistro = new RegistroEmocional({
-      usuario,
-      lugar,
+      usuario: usuario._id,
       emocion,
-      fecha,
-      notas
+      fecha: fecha || new Date(),
+      notas,
+      personaNombre,
+      ...(lugar ? { lugar } : {}),
+      ...(personaACargoId ? { personaACargo: personaACargoId } : {}),
     });
 
     await nuevoRegistro.save();
@@ -57,11 +101,18 @@ export const crearRegistro = async (req, res) => {
 
 export const obtenerRegistroPorId = async (req, res) => {
   try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
     const registro = await RegistroEmocional.findById(req.params.id)
-      .populate('usuario', 'nombre email')
       .populate('lugar', 'nombre direccion');
-    
+
     if (!registro) return res.status(404).json({ error: "Registro emocional no encontrado" });
+    if (!puedeAccederRegistro(usuario, registro)) {
+      return res.status(403).json({ error: "No tenés permiso para ver este registro" });
+    }
     res.json(registro);
   } catch (error) {
     res.status(500).json({ error: "Error al obtener el registro emocional" });
@@ -70,14 +121,34 @@ export const obtenerRegistroPorId = async (req, res) => {
 
 export const actualizarRegistro = async (req, res) => {
   try {
-    const registro = await RegistroEmocional.findByIdAndUpdate(
-      req.params.id, 
-      req.body, 
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
+    const registro = await RegistroEmocional.findById(req.params.id);
+    if (!registro) return res.status(404).json({ error: "Registro emocional no encontrado" });
+    if (!puedeAccederRegistro(usuario, registro)) {
+      return res.status(403).json({ error: "No tenés permiso para editar este registro" });
+    }
+
+    const permitidos = {};
+    if (req.body?.emocion) {
+      if (!EMOCIONES_VALIDAS.includes(req.body.emocion)) {
+        return res.status(400).json({ error: "La emoción seleccionada no es válida" });
+      }
+      permitidos.emocion = req.body.emocion;
+    }
+    if (req.body?.notas !== undefined) permitidos.notas = req.body.notas;
+    if (req.body?.fecha) permitidos.fecha = req.body.fecha;
+
+    const actualizado = await RegistroEmocional.findByIdAndUpdate(
+      req.params.id,
+      permitidos,
       { new: true }
     );
-    
-    if (!registro) return res.status(404).json({ error: "Registro emocional no encontrado" });
-    res.json(registro);
+
+    res.json(actualizado);
   } catch (error) {
     res.status(500).json({ error: "Error al actualizar el registro emocional" });
   }
@@ -85,9 +156,18 @@ export const actualizarRegistro = async (req, res) => {
 
 export const eliminarRegistro = async (req, res) => {
   try {
-    const registro = await RegistroEmocional.findByIdAndDelete(req.params.id);
-    
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
+    const registro = await RegistroEmocional.findById(req.params.id);
     if (!registro) return res.status(404).json({ error: "Registro emocional no encontrado" });
+    if (!puedeAccederRegistro(usuario, registro)) {
+      return res.status(403).json({ error: "No tenés permiso para eliminar este registro" });
+    }
+
+    await RegistroEmocional.findByIdAndDelete(req.params.id);
     res.json({ message: "Registro emocional eliminado correctamente" });
   } catch (error) {
     res.status(500).json({ error: "Error al eliminar el registro emocional" });
@@ -96,11 +176,19 @@ export const eliminarRegistro = async (req, res) => {
 
 export const obtenerRegistrosPorUsuario = async (req, res) => {
   try {
-    const { usuarioId } = req.params;
-    const registros = await RegistroEmocional.find({ usuario: usuarioId })
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ error: "Usuario no autenticado" });
+    }
+
+    if (String(req.params.usuarioId) !== String(usuario._id)) {
+      return res.status(403).json({ error: "No tenés permiso para ver registros de otra cuenta" });
+    }
+
+    const registros = await RegistroEmocional.find({ usuario: usuario._id })
       .populate('lugar', 'nombre direccion')
       .sort({ fecha: -1 });
-    
+
     res.json(registros);
   } catch (error) {
     res.status(500).json({ error: "Error al obtener los registros del usuario" });

@@ -11,12 +11,9 @@ import authMiddleware from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-// Rutas públicas (solo lectura)
-router.get("/", obtenerRegistros);
-router.get("/:id", obtenerRegistroPorId);
-router.get("/usuario/:usuarioId", obtenerRegistrosPorUsuario);
-
-// Rutas protegidas (requieren autenticación)
+router.get("/", authMiddleware, obtenerRegistros);
+router.get("/usuario/:usuarioId", authMiddleware, obtenerRegistrosPorUsuario);
+router.get("/:id", authMiddleware, obtenerRegistroPorId);
 router.post("/", authMiddleware, crearRegistro);
 router.put("/:id", authMiddleware, actualizarRegistro);
 router.delete("/:id", authMiddleware, eliminarRegistro);

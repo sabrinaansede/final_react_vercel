@@ -170,12 +170,12 @@ const AdminLayout = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="hidden md:flex items-center bg-gray-100 rounded-lg px-4 py-2 w-64">
-              <Search size={18} className="text-gray-400" />
+            <div className="hidden md:flex min-w-0 items-center bg-gray-100 rounded-lg px-4 py-2 w-64">
+              <Search size={18} className="shrink-0 text-gray-400" aria-hidden="true" />
               <input 
                 type="text" 
                 placeholder="Buscar..." 
-                className="border-none bg-transparent outline-none ml-2 text-sm text-gray-900 w-full placeholder-gray-400"
+                className="min-w-0 flex-1 border-none bg-transparent outline-none ml-2 text-sm text-gray-900 placeholder-gray-400"
               />
             </div>
 

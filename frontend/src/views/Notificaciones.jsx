@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, CheckCircle, AlertTriangle, Info, X, Trash2, Filter, Check } from 'lucide-react';
+import { Bell, CheckCircle, AlertTriangle, Info, X, Trash2, Filter, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import '../styles/Notificaciones.css';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
@@ -60,6 +61,7 @@ const Notificaciones = () => {
   ]);
   const [filter, setFilter] = useState('all'); // all, unread, read
   const [filterType, setFilterType] = useState('all'); // all, info, success, warning, emergency
+  const [expandedId, setExpandedId] = useState(null);
 
   const markAsRead = (id) => {
     setNotifications(notifications.map(n => 
@@ -82,69 +84,81 @@ const Notificaciones = () => {
     return true;
   });
 
+  // Separar notificaciones recientes de antiguas (más de 3 días)
+  const recentNotifications = filteredNotifications.filter(n => 
+    !n.createdAt.includes('semana') && !n.createdAt.includes('días') || 
+    (n.createdAt.includes('días') && parseInt(n.createdAt) <= 3)
+  );
+  const olderNotifications = filteredNotifications.filter(n => 
+    !recentNotifications.includes(n)
+  );
+
   const unreadCount = notifications.filter(n => !n.read).length;
 
+  const toggleExpand = (id) => {
+    setExpandedId(expandedId === id ? null : id);
+  };
+
+  const isLongText = (text) => {
+    return text.length > 100;
+  };
+
   return (
-    <div className="min-h-[calc(100vh-94px)] bg-[#f9fafb] px-4 py-4 pb-8">
-      <div className="max-w-[1280px] mx-auto">
-        <div className="mb-8">
-          <h1 className="text-[30px] font-bold text-[#111827] mb-2">Centro de Notificaciones</h1>
-          <p className="text-base text-[#6b7280]">
+    <div className="notificaciones-page">
+      <div className="notificaciones-container">
+        {/* Encabezado */}
+        <div className="notificaciones-header">
+          <h1 className="notificaciones-title">Notificaciones</h1>
+          <p className="notificaciones-counter">
             {unreadCount > 0 ? `Tenés ${unreadCount} notificaciones sin leer` : 'Todas tus notificaciones están al día'}
           </p>
         </div>
 
         {/* Filtros */}
-        <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200 mb-6">
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Filter size={18} className="text-gray-500" />
-              <span className="text-sm font-medium text-gray-700">Filtrar por:</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setFilter('all')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  filter === 'all' ? 'bg-[#43A1F2] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                Todas
-              </button>
-              <button
-                onClick={() => setFilter('unread')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  filter === 'unread' ? 'bg-[#43A1F2] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                Sin leer
-              </button>
-              <button
-                onClick={() => setFilter('read')}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  filter === 'read' ? 'bg-[#43A1F2] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
-              >
-                Leídas
-              </button>
-            </div>
-            {unreadCount > 0 && (
-              <button
-                onClick={markAllAsRead}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium bg-green-100 text-green-600 hover:bg-green-200 transition-all"
-              >
-                <Check size={16} />
-                Marcar todas como leídas
-              </button>
-            )}
+        <div className="notificaciones-filters">
+          <div className="filters-label">
+            <Filter size={18} className="text-gray-500" />
+            <span className="filters-label-text">Filtrar por:</span>
           </div>
+          <div className="filters-row">
+            <button
+              onClick={() => setFilter('all')}
+              className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
+            >
+              Todas
+            </button>
+            <button
+              onClick={() => setFilter('unread')}
+              className={`filter-btn ${filter === 'unread' ? 'active' : ''}`}
+            >
+              Sin leer
+            </button>
+            <button
+              onClick={() => setFilter('read')}
+              className={`filter-btn ${filter === 'read' ? 'active' : ''}`}
+            >
+              Leídas
+            </button>
+          </div>
+          {unreadCount > 0 && (
+            <button
+              onClick={markAllAsRead}
+              className="mark-all-btn"
+            >
+              <Check size={16} />
+              Marcar todas como leídas
+            </button>
+          )}
           
-          <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-gray-100">
-            <span className="text-sm font-medium text-gray-700 mr-2">Tipo:</span>
+          <div className="filter-divider"></div>
+          
+          <div className="filters-label">
+            <span className="filters-label-text">Tipo:</span>
+          </div>
+          <div className="filters-row">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-                filterType === 'all' ? 'bg-[#43A1F2] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
+              className={`filter-btn ${filterType === 'all' ? 'active' : ''}`}
             >
               Todos
             </button>
@@ -154,12 +168,10 @@ const Notificaciones = () => {
                 <button
                   key={key}
                   onClick={() => setFilterType(key)}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1 ${
-                    filterType === key ? 'bg-[#43A1F2] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
+                  className={`filter-btn ${filterType === key ? 'active' : ''}`}
                 >
-                  <Icon size={14} />
                   {type.label}
+                  <Icon size={14} />
                 </button>
               );
             })}
@@ -167,68 +179,104 @@ const Notificaciones = () => {
         </div>
 
         {/* Lista de notificaciones */}
-        <div className="flex flex-col gap-3">
+        <div className="notificaciones-list">
           {filteredNotifications.length === 0 ? (
-            <div className="bg-white rounded-xl p-8 text-center shadow-sm border border-gray-200">
-              <Bell size={48} className="text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No hay notificaciones que coincidan con los filtros seleccionados.</p>
+            <div className="notifications-empty">
+              <Bell size={48} className="notifications-empty-icon" />
+              <p className="notifications-empty-text">No hay notificaciones que coincidan con los filtros seleccionados.</p>
             </div>
           ) : (
-            filteredNotifications.map((notification) => {
-              const typeConfig = notificationTypes[notification.type];
-              const Icon = typeConfig.icon;
-              
-              return (
-                <div
-                  key={notification.id}
-                  className={`bg-white rounded-xl p-5 shadow-sm border transition-all hover:shadow-md ${
-                    !notification.read ? 'border-l-4 border-l-[#43A1F2] border-gray-200' : 'border-gray-200'
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${typeConfig.bgColor}`}>
-                      <Icon size={24} className={typeConfig.textColor} />
+            <>
+              {filteredNotifications.map((notification) => {
+                const typeConfig = notificationTypes[notification.type];
+                const Icon = typeConfig.icon;
+                const isExpanded = expandedId === notification.id;
+                const showExpandButton = isLongText(notification.message);
+
+                return (
+                  <div
+                    key={notification.id}
+                    className={`notification-card ${isExpanded ? 'expanded' : ''}`}
+                    onClick={() => toggleExpand(notification.id)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleExpand(notification.id);
+                      }
+                    }}
+                  >
+                    <div className={`notification-icon-wrapper ${notification.type}`}>
+                      <Icon size={20} />
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex-1">
-                          <h3 className={`font-semibold text-[#1e293b] mb-1 ${!notification.read ? 'text-[#111827]' : 'text-gray-700'}`}>
-                            {notification.title}
-                          </h3>
-                          <p className="text-sm text-[#475569] leading-relaxed">
-                            {notification.message}
-                          </p>
-                        </div>
-                        {!notification.read && (
-                          <div className="w-3 h-3 bg-[#43A1F2] rounded-full flex-shrink-0 ml-2 mt-2"></div>
-                        )}
+                    <div className="notification-content">
+                      <div className="notification-header-row">
+                        <h2 className="notification-title">{notification.title}</h2>
+                        <span className="notification-time">{notification.createdAt}</span>
                       </div>
-                      <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
-                        <span className="text-xs text-[#64748b]">{notification.createdAt}</span>
-                        <div className="flex items-center gap-2">
+                      <p className="notification-description">{notification.message}</p>
+                      <div className="notification-meta-mobile">
+                        <div className="notification-actions">
                           {!notification.read && (
                             <button
-                              onClick={() => markAsRead(notification.id)}
-                              className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                markAsRead(notification.id);
+                              }}
+                              className="notification-action-btn mark-read"
                             >
-                              <Check size={14} />
+                              <Check size={12} />
                               Marcar como leída
                             </button>
                           )}
                           <button
-                            onClick={() => deleteNotification(notification.id)}
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 transition-all"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteNotification(notification.id);
+                            }}
+                            className="notification-action-btn delete"
                           >
-                            <Trash2 size={14} />
+                            <Trash2 size={12} />
+                            Eliminar
+                          </button>
+                        </div>
+                      </div>
+                      <div className="notification-meta">
+                        <span className="notification-time-desktop">{notification.createdAt}</span>
+                        <div className="notification-actions">
+                          {!notification.read && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                markAsRead(notification.id);
+                              }}
+                              className="notification-action-btn mark-read"
+                            >
+                              <Check size={12} />
+                              Marcar como leída
+                            </button>
+                          )}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteNotification(notification.id);
+                            }}
+                            className="notification-action-btn delete"
+                          >
+                            <Trash2 size={12} />
                             Eliminar
                           </button>
                         </div>
                       </div>
                     </div>
+                    {!notification.read && (
+                      <div className="notification-unread-indicator"></div>
+                    )}
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </>
           )}
         </div>
       </div>

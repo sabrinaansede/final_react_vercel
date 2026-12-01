@@ -166,7 +166,7 @@ const Dashboard = () => {
           type="button"
           onClick={fetchDashboardData}
           disabled={loading}
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#43a1f2] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#338bd8] disabled:cursor-wait disabled:opacity-60 sm:px-4"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#43a1f2] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#338bd8] disabled:cursor-wait disabled:opacity-60 sm:px-4"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           <span className="hidden sm:inline">Actualizar</span>

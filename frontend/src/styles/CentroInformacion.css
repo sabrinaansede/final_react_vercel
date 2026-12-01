@@ -444,3 +444,130 @@
     font-size: var(--font-size-h1);
   }
 }
+
+/* Artículos dinámicos */
+.category-card--loading {
+  min-height: 120px;
+  background: linear-gradient(90deg, #F1F5F9 25%, #E8EEF5 50%, #F1F5F9 75%);
+  background-size: 200% 100%;
+  animation: centro-skeleton 1.4s ease infinite;
+  cursor: default;
+}
+
+@keyframes centro-skeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.info-empty-search {
+  text-align: center;
+  color: #647C99;
+  font-size: var(--font-size-body);
+  padding: 48px 16px;
+}
+
+.article-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #FFF8E6;
+  border: 1px solid #F3E3B8;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  color: #8A6410;
+}
+
+.article-highlight svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #F59E0B;
+}
+
+.article-highlight p {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+}
+
+.article-section {
+  margin-bottom: 28px;
+}
+
+.article-section-title {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: #444443;
+  margin: 0 0 10px 0;
+}
+
+.article-section-text {
+  font-size: var(--font-size-body);
+  color: #4B5563;
+  margin: 0 0 12px 0;
+  line-height: 1.7;
+}
+
+.article-section-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.article-section-list li {
+  font-size: var(--font-size-body);
+  color: #4B5563;
+  line-height: 1.6;
+}
+
+.article-section-list li::marker {
+  color: #43A1F2;
+}
+
+.article-related {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #EDF1F5;
+}
+
+.article-related-title {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: #444443;
+  margin: 0 0 14px 0;
+}
+
+.article-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.article-related-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 16px;
+  background: #F8FAFC;
+  border: 1px solid #E6EDF3;
+  border-radius: 12px;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: #444443;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.article-related-card:hover {
+  border-color: #43A1F2;
+  background: #F0F7FE;
+}
+
+.article-related-card svg {
+  color: #43A1F2;
+  flex-shrink: 0;
+}

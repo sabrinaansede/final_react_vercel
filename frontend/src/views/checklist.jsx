@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { CheckSquare, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
+import { CheckSquare, Check, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
 import "../styles/checklist.css";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -483,7 +483,7 @@ const ChecklistPersonalizado = () => {
             <div className="checklist-header-new">
               <div>
                 <h1 className="checklist-title-new">Checklist</h1>
-                <p className="checklist-subtitle-new">Pequeños pasos que hacen una gran diferencia.</p>
+                <p className="checklist-subtitle-new">Herramientas para acompañar el proceso</p>
               </div>
             </div>
 
@@ -522,7 +522,7 @@ const ChecklistPersonalizado = () => {
                         <div className="categoria-content-checklist">
                           <h2 className="categoria-title-checklist" style={{ color: style.colorIcono }}>{checklist.nombre}</h2>
                           <p className="categoria-description-checklist">
-                            {checklist.descripcion || "Completá los pasos a tu ritmo."}
+                            {style.label} · {items.length} {items.length === 1 ? "paso" : "pasos"}
                           </p>
 
                           <div className="categoria-progress-checklist">
@@ -640,7 +640,7 @@ const ChecklistPersonalizado = () => {
             <div className="checklist-progress-section-mobile">
               <div className="checklist-progress-info-mobile">
                 <span className="checklist-progress-text-mobile">
-                  {(selectedChecklist.items || []).filter((i) => i.completado).length} de{" "}
+                  {(selectedChecklist.items || []).filter((i) => i.completado).length}/
                   {(selectedChecklist.items || []).length} completados
                 </span>
                 <span className="checklist-progress-percentage-mobile">
@@ -686,7 +686,7 @@ const ChecklistPersonalizado = () => {
                               backgroundColor: item.completado ? checklistColor : "transparent",
                             }}
                           >
-                            {item.completado && <CheckSquare size={16} style={{ color: "white" }} aria-hidden="true" />}
+                            {item.completado && <Check size={14} strokeWidth={3} style={{ color: "white" }} aria-hidden="true" />}
                           </div>
                         </div>
                         <div className="checklist-task-content-mobile">

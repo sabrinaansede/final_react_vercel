@@ -1,6 +1,7 @@
 import Post from '../models/post.model.js';
 import Comment from '../models/comment.model.js';
 import Usuario from '../models/usuario.model.js';
+import Notificacion from '../models/notificacion.model.js';
 import mongoose from 'mongoose';
 import path from 'path';
 
@@ -159,6 +160,63 @@ export const eliminarPost = async (req, res) => {
   } catch (err) {
     console.error('Error al eliminar post:', err);
     res.status(500).json({ message: 'Error al eliminar post' });
+  }
+};
+
+export const eliminarPostAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { motivo } = req.body || {};
+
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ message: 'Publicación no encontrada' });
+    }
+
+    await Post.findByIdAndDelete(id);
+    await Comment.deleteMany({ post: id });
+
+    // Notificar al autor que su publicación fue eliminada por moderación
+    if (post.user) {
+      try {
+        const motivoTexto = motivo && motivo.trim()
+          ? ` Motivo: ${motivo.trim()}`
+          : '';
+        const notificacion = new Notificacion({
+          titulo: 'Publicación eliminada',
+          mensaje: `Tu publicación en la comunidad fue eliminada por un administrador.${motivoTexto}`,
+          tipo: 'warning',
+          url: '/comunidad',
+          targetAudience: 'specific',
+          targetUsers: [post.user],
+          enviadoPor: req.user.id,
+        });
+        await notificacion.save();
+
+        try {
+          const io = req.app && req.app.get && req.app.get('io');
+          if (io) {
+            io.to(`user:${post.user.toString()}`).emit('new-notification', {
+              _id: notificacion._id,
+              titulo: notificacion.titulo,
+              mensaje: notificacion.mensaje,
+              tipo: notificacion.tipo,
+              url: notificacion.url,
+              enviadoAt: notificacion.enviadoAt,
+            });
+          }
+        } catch (e) {
+          console.warn('No se pudo emitir evento socket (eliminarPostAdmin):', e.message);
+        }
+      } catch (notifError) {
+        console.error('Error al crear notificación de moderación:', notifError);
+      }
+    }
+
+    res.status(200).json({ message: 'Publicación eliminada y autor notificado' });
+  } catch (err) {
+    console.error('Error al eliminar post (admin):', err);
+    res.status(500).json({ message: 'Error al eliminar la publicación' });
   }
 };
 

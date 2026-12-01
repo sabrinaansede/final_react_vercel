@@ -2005,3 +2005,268 @@
     left: 16px;
   }
 }
+
+/* ===== Rediseño tipo wellness: topbar, pestañas, menú, FAB ===== */
+
+.comunidad-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.comunidad-topbar-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.comunidad-topbar-search .comunidad-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.comunidad-topbar-search .comunidad-search-input {
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid #E6EDF3;
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.04));
+  padding: 12px 18px 12px 44px;
+  font-size: 14px;
+  color: #444443;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comunidad-topbar-search .comunidad-search-input::placeholder {
+  color: #94A3B8;
+}
+
+.comunidad-topbar-search .comunidad-search-input:focus {
+  border-color: #43A1F2;
+  box-shadow: 0 0 0 3px rgba(67, 161, 242, 0.15);
+}
+
+.comunidad-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.comunidad-topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #E6EDF3;
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.04));
+  color: #5A6E84;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.comunidad-topbar-btn:hover {
+  color: #43A1F2;
+  border-color: #BBDDF5;
+}
+
+.comunidad-topbar-btn.active {
+  color: #43A1F2;
+  border-color: #BBDDF5;
+  background-color: #EAF4FC;
+}
+
+.comunidad-topbar-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #43A1F2, #59C2BA);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.comunidad-tabs {
+  margin-bottom: 14px;
+}
+
+.comunidad-tabs .comunidad-discover-tabs {
+  gap: 8px;
+  padding-bottom: 2px;
+}
+
+.comunidad-discover-tab {
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5A6E84;
+  border: 1px solid transparent;
+  background-color: transparent;
+}
+
+.comunidad-discover-tab:hover {
+  background-color: #EEF2F6;
+  color: #444443;
+}
+
+.comunidad-discover-tab.active {
+  background-color: #43A1F2;
+  border-color: #43A1F2;
+  color: #FFFFFF;
+}
+
+.comunidad-feed-redesigned {
+  gap: 14px;
+}
+
+/* Chip de categoría del post */
+.comunidad-post-category {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background-color: #EEF4FB;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3E6C9E;
+  border: 1px solid #D6E7F7;
+}
+
+/* Menú de tres puntos */
+.comunidad-post-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.comunidad-post-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 168px;
+  background: #FFFFFF;
+  border: 1px solid #E6EDF3;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(25, 54, 91, 0.14);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.comunidad-post-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #444443;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 0.15s ease;
+}
+
+.comunidad-post-menu-item:hover {
+  background-color: #F5F7FA;
+}
+
+.comunidad-post-menu-item--danger {
+  color: #DC2626;
+}
+
+.comunidad-post-menu-item--danger:hover {
+  background-color: #FEF2F2;
+}
+
+/* Chips de temas: activo en celeste de marca */
+.comunidad-topic-chip.active {
+  background-color: #EAF4FC;
+  border-color: #BBDDF5;
+  color: #2E7BB8;
+}
+
+/* Guardar: celeste en vez de magenta */
+.comunidad-action-btn.saved {
+  color: #43A1F2;
+}
+
+.comunidad-action-btn.saved svg {
+  fill: #43A1F2;
+}
+
+/* Botón flotante Nueva publicación */
+.comunidad-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #FFFFFF;
+  background: #43A1F2;
+  box-shadow: 0 10px 26px rgba(67, 161, 242, 0.4);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.comunidad-fab:hover {
+  background: #2E7BB8;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(67, 161, 242, 0.5);
+}
+
+.comunidad-fab:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 767px) {
+  .comunidad-topbar {
+    gap: 8px;
+  }
+
+  .comunidad-topbar-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .comunidad-topbar-search .comunidad-search-input {
+    padding: 11px 16px 11px 42px;
+    font-size: 13.5px;
+  }
+
+  .comunidad-discover-tab {
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+
+  .comunidad-fab {
+    right: 16px;
+    bottom: 16px;
+    padding: 12px 18px;
+    font-size: 13.5px;
+  }
+}

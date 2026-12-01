@@ -15,7 +15,9 @@ import {
   aprobarLugar,
   rechazarLugar,
   votarLugar,
-  subirFotoLugar
+  subirFotoLugar,
+  actualizarLugar,
+  eliminarLugar
 } from "../controllers/lugar.controller.js";
 import authMiddleware from "../middlewares/auth.middleware.js";
 import { isAdmin } from "../middlewares/admin.middleware.js";
@@ -44,6 +46,8 @@ router.get("/mis-propuestas", authMiddleware, obtenerLugaresPorUsuario);
 router.get("/mis-propuestas/estadisticas", authMiddleware, obtenerEstadisticasLugaresUsuario);
 // Las rutas específicas deben preceder a /:id para que no se interpreten como IDs.
 router.get("/:id", authMiddleware, isAdmin, obtenerLugarPorId);
+router.put("/:id", authMiddleware, isAdmin, actualizarLugar);
+router.delete("/:id", authMiddleware, isAdmin, eliminarLugar);
 router.put("/:id/aprobar", authMiddleware, isAdmin, aprobarLugar);
 router.put("/:id/rechazar", authMiddleware, isAdmin, rechazarLugar);
 router.put("/:id/votar", authMiddleware, votarLugar);

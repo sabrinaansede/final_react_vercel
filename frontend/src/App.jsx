@@ -28,6 +28,7 @@ import AdminProfesionales from "./admin/Profesionales";
 import AdminContenido from "./admin/Contenido";
 import Notifications from "./admin/Notifications";
 import LugaresModeracion from "./admin/LugaresModeracion";
+import ComunidadAdmin from "./admin/ComunidadAdmin";
 import { useAuth } from "./context/AuthContext.jsx";
 import NotificationPermission from "./components/NotificationPermission.jsx";
 import OnboardingWelcome from "./components/OnboardingWelcome";
@@ -249,9 +250,7 @@ const App = () => {
             path="/admin/comunidad"
             element={
               <AdminRoute>
-                <AdminPageLayout title="Comunidad" description="Gestiona las publicaciones de la comunidad">
-                  <div className="p-8">Comunidad - Próximamente</div>
-                </AdminPageLayout>
+                <ComunidadAdmin />
               </AdminRoute>
             }
           />

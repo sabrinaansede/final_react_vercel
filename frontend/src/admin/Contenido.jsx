@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, FileText, Edit, Trash2, X, Info, Book, Heart, Brain, Star, Lightbulb } from 'lucide-react';
+import { Search, FileText, Edit, Trash2, X, Info, Book, Heart, Brain, Star, Lightbulb, Plus, Trash } from 'lucide-react';
 import AdminPageLayout from './AdminPageLayout.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
@@ -17,6 +17,7 @@ const AdminContenido = () => {
   const [articulos, setArticulos] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingArticulo, setEditingArticulo] = useState(null);
+  const [sections, setSections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -44,25 +45,16 @@ const AdminContenido = () => {
       title: formData.get('title'),
       icon: formData.get('icon'),
       intro: formData.get('intro'),
-      sections: [],
+      sections: sections
+        .filter((s) => s.title?.trim())
+        .map((s) => ({
+          title: s.title.trim(),
+          text: s.text?.trim() || undefined,
+          list: (s.list || '').split('\n').map((item) => item.trim()).filter(Boolean),
+        })),
       highlight: formData.get('highlight'),
       related: formData.get('related')?.split(',').map(s => s.trim()).filter(s => s) || [],
     };
-
-    const sectionCount = parseInt(formData.get('sectionCount') || '0');
-    for (let i = 0; i < sectionCount; i++) {
-      const sectionTitle = formData.get(`section_${i}_title`);
-      const sectionText = formData.get(`section_${i}_text`);
-      const sectionList = formData.get(`section_${i}_list`)?.split('\n').map(s => s.trim()).filter(s => s) || [];
-      
-      if (sectionTitle) {
-        articuloData.sections.push({
-          title: sectionTitle,
-          text: sectionText || undefined,
-          list: sectionList.length > 0 ? sectionList : undefined,
-        });
-      }
-    }
 
     try {
       const token = localStorage.getItem('token');
@@ -81,8 +73,7 @@ const AdminContenido = () => {
       });
 
       if (response.ok) {
-        setShowForm(false);
-        setEditingArticulo(null);
+        closeForm();
         fetchArticulos();
       }
     } catch (error) {
@@ -90,9 +81,40 @@ const AdminContenido = () => {
     }
   };
 
+  const openNewForm = () => {
+    setEditingArticulo(null);
+    setSections([]);
+    setShowForm(true);
+  };
+
   const handleEdit = (articulo) => {
     setEditingArticulo(articulo);
+    setSections(
+      (articulo.sections || []).map((s) => ({
+        title: s.title || '',
+        text: s.text || '',
+        list: (s.list || []).join('\n'),
+      }))
+    );
     setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingArticulo(null);
+    setSections([]);
+  };
+
+  const updateSection = (index, field, value) => {
+    setSections((prev) => prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
+  };
+
+  const addSection = () => {
+    setSections((prev) => [...prev, { title: '', text: '', list: '' }]);
+  };
+
+  const removeSection = (index) => {
+    setSections((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleDelete = async (id) => {
@@ -115,12 +137,6 @@ const AdminContenido = () => {
     }
   };
 
-  const addSection = (e) => {
-    const sectionCount = parseInt(e.target.previousElementSibling.value) || 0;
-    e.target.previousElementSibling.value = sectionCount + 1;
-    e.target.form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-  };
-
   const filteredArticulos = articulos.filter(
     (a) =>
       a.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -133,7 +149,7 @@ const AdminContenido = () => {
         title="Gestión de Contenido"
         description="Administra los artículos del centro de información"
         actionButton={(
-          <button onClick={() => setShowForm(true)} className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-lg hover:bg-[#2E7BB8] transition-colors">
+          <button onClick={openNewForm} className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors">
             Crear Artículo
           </button>
         )}
@@ -151,8 +167,8 @@ const AdminContenido = () => {
       description="Administra los artículos del centro de información"
       actionButton={
         <button 
-          onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-lg hover:bg-[#2E7BB8] transition-colors"
+          onClick={openNewForm}
+          className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors"
         >
           Crear Artículo
         </button>
@@ -186,21 +202,14 @@ const AdminContenido = () => {
                     {editingArticulo ? 'Actualiza la información del artículo' : 'Completa los datos para agregar un nuevo artículo'}
                   </p>
                 </div>
-                <button
-                  onClick={() => {
-                    setShowForm(false);
-                    setEditingArticulo(null);
-                  }}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                >
+                <button onClick={closeForm} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                   <X size={20} className="text-gray-500" />
                 </button>
               </div>
             </div>
             <div className="p-6">
               <form onSubmit={handleSubmit} className="space-y-6">
-                <input type="hidden" name="sectionCount" defaultValue={editingArticulo?.sections?.length || 0} />
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">ID</label>
@@ -256,28 +265,84 @@ const AdminContenido = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Artículos relacionados (separados por coma)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Artículos relacionados (IDs separados por coma)</label>
                   <input
                     name="related"
                     defaultValue={editingArticulo?.related?.join(', ')}
+                    placeholder="que-es-autismo, mitos-realidades"
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
+                </div>
+
+                <div className="border-t border-gray-200 pt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h4 className="text-sm font-semibold text-gray-900">Secciones del artículo</h4>
+                      <p className="text-xs text-gray-500 mt-0.5">Cada sección tiene un título, un texto opcional y una lista de puntos (uno por línea).</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addSection}
+                      className="flex items-center gap-1.5 px-3 py-1.5 border border-[#43A1F2] text-[#43A1F2] rounded-lg text-sm font-medium hover:bg-[#EAF4FC] transition-colors"
+                    >
+                      <Plus size={16} /> Agregar sección
+                    </button>
+                  </div>
+                  <div className="space-y-4">
+                    {sections.map((section, index) => (
+                      <div key={index} className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/50">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Sección {index + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeSection(index)}
+                            className="p-1.5 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Eliminar sección"
+                          >
+                            <Trash size={15} className="text-red-500" />
+                          </button>
+                        </div>
+                        <input
+                          value={section.title}
+                          onChange={(e) => updateSection(index, 'title', e.target.value)}
+                          placeholder="Título de la sección"
+                          className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                        />
+                        <textarea
+                          value={section.text}
+                          onChange={(e) => updateSection(index, 'text', e.target.value)}
+                          placeholder="Texto de la sección (opcional)"
+                          rows="2"
+                          className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                        />
+                        <textarea
+                          value={section.list}
+                          onChange={(e) => updateSection(index, 'list', e.target.value)}
+                          placeholder="Lista de puntos (uno por línea, opcional)"
+                          rows="3"
+                          className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                        />
+                      </div>
+                    ))}
+                    {sections.length === 0 && (
+                      <p className="text-sm text-gray-400 text-center py-4 border border-dashed border-gray-200 rounded-xl">
+                        Este artículo no tiene secciones todavía.
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
                   <button
                     type="button"
-                    onClick={() => {
-                      setShowForm(false);
-                      setEditingArticulo(null);
-                    }}
+                    onClick={closeForm}
                     className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#43A1F2] text-white rounded-lg text-sm font-medium hover:bg-[#2E7BB8] transition-colors"
+                    className="px-4 py-2 bg-[#43A1F2] text-white rounded-full text-sm font-medium hover:bg-[#2E7BB8] transition-colors"
                   >
                     {editingArticulo ? 'Actualizar' : 'Guardar'}
                   </button>
@@ -319,7 +384,7 @@ const AdminContenido = () => {
                         <Edit size={18} className="text-gray-600" />
                       </button>
                       <button
-                        onClick={() => handleDelete(articulo.id)}
+                        onClick={() => handleDelete(articulo._id)}
                         className="p-2 hover:bg-red-50 rounded-lg transition-colors"
                         title="Eliminar"
                       >

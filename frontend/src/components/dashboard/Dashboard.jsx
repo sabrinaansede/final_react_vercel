@@ -181,7 +181,12 @@ const Dashboard = () => {
           : (misResenas.length
             ? (misResenas.reduce((sum, r) => sum + (r.puntuacion || 0), 0) / misResenas.length).toFixed(1)
             : null),
-        actividadesRecientes: statsData?.data?.actividadesRecientes || [],
+        actividadesRecientes: (statsData?.data?.actividadesRecientes || []).map((actividad) => {
+          if (actividad.fecha) return actividad;
+          const resena = misResenas.find((r) => String(r.lugar?._id || r.lugar) === String(actividad.lugar));
+          const fechaResena = resena ? getReviewDate(resena) : null;
+          return fechaResena ? { ...actividad, fecha: fechaResena.toISOString() } : actividad;
+        }),
         resenasRecientes: misResenas
           .sort((a, b) => (getReviewDate(b)?.getTime() || 0) - (getReviewDate(a)?.getTime() || 0))
           .slice(0, 5)

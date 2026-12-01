@@ -14,8 +14,10 @@ import {
   listarComentarios,
   crearComentario,
   marcarComentarioUtil,
+  eliminarPostAdmin,
 } from '../controllers/comunidad.controller.js';
 import { authenticateToken } from '../middlewares/auth.middleware.js';
+import { isAdmin } from '../middlewares/admin.middleware.js';
 
 const router = express.Router();
 
@@ -92,6 +94,7 @@ router.get('/usuarios/:userId/resumen', resumirPostsPorUsuario);
 router.get('/usuarios/:userId/posts', listarPostsPorUsuario);
 router.post('/posts', authenticateToken, uploadCommunityImage, crearPost);
 router.put('/posts/:id', uploadCommunityImage, actualizarPost);
+router.delete('/posts/:id/admin', authenticateToken, isAdmin, eliminarPostAdmin);
 router.delete('/posts/:id', eliminarPost);
 router.post('/posts/:id/like', toggleLike);
 router.post('/posts/:id/save', toggleSave);

@@ -7,6 +7,7 @@ import {
   obtenerPerfil,
   obtenerPerfilComunidad,
   actualizarPerfil,
+  cambiarPassword,
   listarPersonasACargo,
   crearPersonaACargo,
   actualizarPersonaACargo,
@@ -150,6 +151,7 @@ router.post("/login", limitLoginByIp, limitLoginByAccount, async (req, res) => {
 router.get('/publico/:id', obtenerPerfilComunidad);
 router.get("/me", authenticateToken, obtenerPerfil);
 router.patch("/me", authenticateToken, actualizarPerfil);
+router.put("/me/password", authenticateToken, cambiarPassword);
 router.get("/me/personas-a-cargo", authenticateToken, listarPersonasACargo);
 router.post("/me/personas-a-cargo", authenticateToken, crearPersonaACargo);
 router.put("/me/personas-a-cargo/:personaId", authenticateToken, actualizarPersonaACargo);

@@ -1,8 +1,11 @@
-import { ArrowLeft, Bell, ChevronRight, Eye, LockKeyhole, LogOut, Pencil, Shield, UserRound, Settings } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Bell, ChevronRight, Eye, KeyRound, LockKeyhole, LogOut, Pencil, Shield, UserRound, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ETIQUETAS_TIPO, getTipoUsuario } from '../utils/userRoles.js';
 import './Configuracion.css';
+
+const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
 const readStoredUser = () => {
   try {
@@ -17,6 +20,53 @@ const Configuracion = () => {
   const navigate = useNavigate();
   const userData = user || readStoredUser();
   const displayName = [userData?.nombre, userData?.apellido].filter(Boolean).join(' ') || userData?.nombreUsuario || 'No disponible';
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ actual: '', nueva: '', confirmar: '' });
+  const [passwordMessage, setPasswordMessage] = useState({ type: '', text: '' });
+  const [passwordLoading, setPasswordLoading] = useState(false);
+
+  const resetPasswordForm = () => {
+    setShowPasswordForm(false);
+    setPasswordForm({ actual: '', nueva: '', confirmar: '' });
+    setPasswordMessage({ type: '', text: '' });
+  };
+
+  const handleChangePassword = async (event) => {
+    event.preventDefault();
+    if (passwordLoading) return;
+    if (passwordForm.nueva.length < 6) {
+      setPasswordMessage({ type: 'error', text: 'La contraseña nueva debe tener al menos 6 caracteres.' });
+      return;
+    }
+    if (passwordForm.nueva !== passwordForm.confirmar) {
+      setPasswordMessage({ type: 'error', text: 'La confirmación no coincide con la contraseña nueva.' });
+      return;
+    }
+    setPasswordLoading(true);
+    setPasswordMessage({ type: '', text: '' });
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_URL}/api/usuarios/me/password`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ passwordActual: passwordForm.actual, passwordNueva: passwordForm.nueva }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setPasswordMessage({ type: 'success', text: data?.data?.message || 'Contraseña actualizada correctamente.' });
+        setPasswordForm({ actual: '', nueva: '', confirmar: '' });
+      } else {
+        setPasswordMessage({ type: 'error', text: data?.message || 'No se pudo cambiar la contraseña. Intentá nuevamente.' });
+      }
+    } catch {
+      setPasswordMessage({ type: 'error', text: 'No se pudo cambiar la contraseña. Intentá nuevamente.' });
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
 
   return (
     <main className="main-content configuration-page">
@@ -88,13 +138,64 @@ const Configuracion = () => {
             </button>
           </article>
 
-          <article className="configuration-account-card is-pending">
+          <article className="configuration-account-card">
             <div className="configuration-account-heading">
               <span className="configuration-option-icon is-teal"><LockKeyhole size={19} aria-hidden="true" /></span>
               <div><h3>Seguridad de la cuenta</h3><p>Gestión de contraseña.</p></div>
             </div>
-            <p className="configuration-account-description">La gestión de contraseña desde Mi perfil todavía no está disponible.</p>
-            <span className="configuration-status">En desarrollo</span>
+            {!showPasswordForm ? (
+              <button type="button" className="configuration-action" onClick={() => setShowPasswordForm(true)}>
+                <KeyRound size={15} aria-hidden="true" />
+                Cambiar contraseña
+              </button>
+            ) : (
+              <form className="configuration-password-form" onSubmit={handleChangePassword}>
+                <label className="configuration-password-field">
+                  <span>Contraseña actual</span>
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={passwordForm.actual}
+                    onChange={(e) => setPasswordForm({ ...passwordForm, actual: e.target.value })}
+                  />
+                </label>
+                <label className="configuration-password-field">
+                  <span>Contraseña nueva</span>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={6}
+                    value={passwordForm.nueva}
+                    onChange={(e) => setPasswordForm({ ...passwordForm, nueva: e.target.value })}
+                  />
+                </label>
+                <label className="configuration-password-field">
+                  <span>Confirmar contraseña nueva</span>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={6}
+                    value={passwordForm.confirmar}
+                    onChange={(e) => setPasswordForm({ ...passwordForm, confirmar: e.target.value })}
+                  />
+                </label>
+                {passwordMessage.text && (
+                  <p className={`configuration-password-message ${passwordMessage.type}`}>{passwordMessage.text}</p>
+                )}
+                <div className="configuration-password-actions">
+                  <button type="submit" className="configuration-action" disabled={passwordLoading}>
+                    <KeyRound size={15} aria-hidden="true" />
+                    {passwordLoading ? 'Guardando…' : 'Guardar cambios'}
+                  </button>
+                  <button type="button" className="configuration-action is-secondary" onClick={resetPasswordForm} disabled={passwordLoading}>
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            )}
           </article>
 
           <article className="configuration-account-card">

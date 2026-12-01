@@ -29,15 +29,27 @@
   cursor: pointer;
   padding: 8px 4px;
   transition: all 0.2s ease;
-  color: #9CA3AF;
-}
-
-.mobile-nav-item:hover {
   color: #6B7280;
 }
 
+@media (hover: hover) {
+  .mobile-nav-item:hover {
+    background: #EAF5FF;
+    color: #43A1F2;
+  }
+}
+
 .mobile-nav-item.active {
-  color: var(--nav-color, #43A1F2);
+  background: #43A1F2;
+  color: #FFFFFF;
+  border-radius: 14px;
+}
+
+@media (hover: hover) {
+  .mobile-nav-item.active:hover {
+    background: #43A1F2;
+    color: #FFFFFF;
+  }
 }
 
 .mobile-nav-icon {

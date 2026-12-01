@@ -707,3 +707,121 @@
   .admin-moderation__search { width: min(100%, 360px); margin-left: auto; }
   .admin-moderation__actions { margin-top: 14px; }
 }
+
+.admin-moderation__description--full {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+/* Historial de notificaciones: tarjetas separadas */
+.admin-notif-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.admin-notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.admin-notif-item {
+  min-width: 0;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 16px 20px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.admin-notif-item:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.admin-notif-item .flex.items-start.gap-4 {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.admin-notif-item .flex-1 {
+  min-width: 0;
+}
+
+.admin-notif-item .w-11.h-11 {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.admin-notif-delete {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  margin: -6px -6px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.admin-notif-delete:hover {
+  background: rgba(236, 112, 84, 0.08);
+}
+
+/* Tarjetas de lugares: acciones compactas en una fila */
+.admin-moderation__title-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-moderation__title-row .admin-moderation__place-name {
+  min-width: 0;
+}
+
+.admin-moderation__actions--compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-moderation__button--sm {
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: var(--font-size-label);
+}
+
+.admin-moderation__button--sm svg {
+  width: 15px;
+  height: 15px;
+}
+
+.admin-moderation__button--icon {
+  width: 34px;
+  min-width: 34px;
+  padding: 6px;
+  justify-content: center;
+}
+
+.admin-moderation__button--danger {
+  border-color: rgba(236, 112, 84, 0.35);
+  color: #b84935;
+}
+
+.admin-moderation__button--danger:hover {
+  background: rgba(236, 112, 84, 0.08);
+}
+
+@media (max-width: 767px) {
+  .admin-moderation__actions--compact {
+    justify-content: flex-start;
+  }
+}

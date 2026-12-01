@@ -73,7 +73,7 @@
   text-decoration: none;
   font-size: 0.95rem;
   font-weight: 500;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.18s ease;
   white-space: nowrap;
   border: none;
   background: transparent;
@@ -83,14 +83,21 @@
 }
 
 .sidebar-link:hover {
-  background: #f9fafb;
-  color: #1f2937;
+  background: #EAF5FF;
+  color: #43A1F2;
 }
 
 .sidebar-link.active {
-  color: #43A1F2;
+  position: relative;
+  color: #FFFFFF;
   font-weight: 600;
-  background: rgba(67, 161, 242, 0.08);
+  background: #43A1F2;
+  box-shadow: inset 4px 0 0 #FFFFFF;
+}
+
+.sidebar-link.active:hover {
+  background: #43A1F2;
+  color: #FFFFFF;
 }
 
 .sidebar-link-admin {

@@ -1,5 +1,6 @@
 //const Usuario = require('../models/UsuarioModel');
 import mongoose from 'mongoose';
+import bcrypt from "bcryptjs";
 import Usuario from "../models/usuario.model.js";
 import Reseña from "../models/resenas.model.js";
 import Vinculacion from "../models/vinculacion.model.js";
@@ -207,6 +208,37 @@ const actualizarPerfil = async (req, res) => {
   }
 };
 
+const cambiarPassword = async (req, res) => {
+  try {
+    const usuario = await loadAuthenticatedUser(req);
+    if (!usuario) {
+      return res.status(401).json({ message: "Usuario no autenticado" });
+    }
+
+    const { passwordActual, passwordNueva } = req.body || {};
+    if (!passwordActual || !passwordNueva) {
+      return res.status(400).json({ message: "Completá la contraseña actual y la nueva" });
+    }
+    if (String(passwordNueva).length < 6) {
+      return res.status(400).json({ message: "La contraseña nueva debe tener al menos 6 caracteres" });
+    }
+
+    const esValida = await bcrypt.compare(String(passwordActual), usuario.password);
+    if (!esValida) {
+      return res.status(400).json({ message: "La contraseña actual es incorrecta" });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    usuario.password = await bcrypt.hash(String(passwordNueva), salt);
+    await usuario.save();
+
+    return res.json({ data: { message: "Contraseña actualizada correctamente" } });
+  } catch (error) {
+    console.error("Error al cambiar contraseña:", error);
+    return res.status(500).json({ message: "Error al cambiar la contraseña" });
+  }
+};
+
 const listarPersonasACargo = async (req, res) => {
   try {
     const usuario = await loadAuthenticatedUser(req);
@@ -353,6 +385,7 @@ export {
   obtenerPerfil,
   obtenerPerfilComunidad,
   actualizarPerfil,
+  cambiarPassword,
   listarPersonasACargo,
   crearPersonaACargo,
   actualizarPersonaACargo,

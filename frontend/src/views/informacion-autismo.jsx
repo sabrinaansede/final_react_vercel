@@ -9,6 +9,7 @@ const InformacionAutismo = () => {
   const initialCategory = INFORMATION_CATEGORIES.find((item) => item.id === searchParams.get('tema')) || null;
   const [selected, setSelected] = useState(initialCategory);
   const [query, setQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [selectedCardId, setSelectedCardId] = useState(initialCategory?.id || null);
 
   useEffect(() => {
@@ -180,44 +181,38 @@ const InformacionAutismo = () => {
             <header className="info-header-new">
               <div className="header-content-new">
                 <h1>Información</h1>
-                <p className="header-subtitle-new">Aprendé y comprendé</p>
-                <p className="header-description-new">
-                  Todo lo que necesitás saber sobre autismo y acompañamiento
-                </p>
+                <p className="header-subtitle-new">Recursos para aprender y acompañar</p>
               </div>
             </header>
 
-            <section className="info-feature" aria-labelledby="info-feature-title">
-              <div className="info-feature-copy">
-                <span className="info-eyebrow"><Brain size={16} /> Una mirada respetuosa</span>
-                <h2 id="info-feature-title">¿Qué es el autismo?</h2>
-                <p>Es una forma diferente de percibir, sentir y experimentar el mundo. Conocerlo nos ayuda a comprender y acompañar con respeto.</p>
-                <button className="info-feature-link" onClick={() => handleOpenCategory(INFORMATION_CATEGORIES[0])}>
-                  Conocer más <ChevronRight size={17} />
-                </button>
+            {/* Search stays above the topic navigation. */}
+            <form
+              className="info-search-wrapper"
+              onSubmit={(event) => {
+                event.preventDefault();
+                setQuery(searchInput.trim());
+              }}
+            >
+              <div className="search-bar-new">
+                <Search size={20} />
+                <input
+                  type="text"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Buscar información..."
+                  aria-label="Buscar informacion sobre autismo"
+                />
               </div>
-              <div className="info-feature-symbol" aria-hidden="true"><Brain size={46} strokeWidth={1.5} /></div>
-            </section>
-
-            {/* Search stays above the topic navigation, after the introductory feature. */}
-            <div className="search-bar-new">
-              <Search size={20} />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar información..."
-                aria-label="Buscar informacion sobre autismo"
-              />
-            </div>
+              <button type="submit" className="info-search-btn"><Search size={16} aria-hidden="true" />Buscar</button>
+            </form>
 
             <section className="categories-section-new">
               <div className="section-header-new">
                 <h2>Explorá temas sobre autismo</h2>
               </div>
-              {filtered.filter((category) => category.id !== 'que-es').length ? (
+              {filtered.length ? (
                 <div className="categories-grid-new">
-                  {filtered.filter((category) => category.id !== 'que-es').map((category) => {
+                  {filtered.map((category) => {
                     const Icon = category.icon;
                     return (
                       <button

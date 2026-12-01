@@ -117,7 +117,7 @@ const Notifications = () => {
       actionButton={
         <button 
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-lg hover:bg-[#2E7BB8] transition-colors"
+          className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors"
         >
           Enviar Notificación
         </button>
@@ -212,7 +212,7 @@ const Notifications = () => {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 bg-[#43A1F2] text-white rounded-lg text-sm font-medium hover:bg-[#2E7BB8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    className="px-4 py-2 bg-[#43A1F2] text-white rounded-full text-sm font-medium hover:bg-[#2E7BB8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     {loading ? (
                       <>
@@ -233,29 +233,29 @@ const Notifications = () => {
         )}
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="p-6 border-b border-gray-200">
+          <div className="admin-notif-header">
             <h3 className="text-lg font-bold text-gray-900">Historial de Notificaciones</h3>
-            <p className="text-sm text-gray-500 mt-1">{sentNotifications.length} notificaciones enviadas</p>
+            <p className="text-sm text-gray-500 mt-0.5">{sentNotifications.length} notificaciones enviadas</p>
           </div>
-          <div className="divide-y divide-gray-200">
+          <div className="admin-notif-list">
             {sentNotifications.map((notification) => {
               const IconComponent = getTypeIcon(notification.type);
               return (
-                <div key={notification.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-start justify-between">
+                <div key={notification.id} className="admin-notif-item">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-4">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${getTypeColor(notification.type)}`}>
-                        <IconComponent size={24} />
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${getTypeColor(notification.type)}`}>
+                        <IconComponent size={20} />
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h4 className="text-base font-semibold text-gray-900">{notification.title}</h4>
-                          <span className={`px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(notification.type)}`}>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                          <h4 className="text-[15px] font-bold text-gray-900">{notification.title}</h4>
+                          <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getTypeColor(notification.type)}`}>
                             {notificationTypes.find(t => t.id === notification.type)?.label}
                           </span>
                         </div>
                         <p className="text-sm text-gray-600">{notification.message}</p>
-                        <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
+                        <div className="flex items-center gap-4 mt-2.5 text-xs text-gray-500 flex-wrap">
                           <div className="flex items-center gap-1.5">
                             <Clock size={14} />
                             {notification.sentAt}
@@ -271,7 +271,7 @@ const Notifications = () => {
                       onClick={() => {
                         setSentNotifications(sentNotifications.filter(n => n.id !== notification.id));
                       }}
-                      className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+                      className="admin-notif-delete"
                       title="Eliminar"
                     >
                       <Trash2 size={18} className="text-red-600" />

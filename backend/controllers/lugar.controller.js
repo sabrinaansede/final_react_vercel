@@ -1,4 +1,6 @@
 import Lugar from "../models/lugar.model.js";
+import Resena from "../models/resenas.model.js";
+import Notificacion from "../models/notificacion.model.js";
 
 export const obtenerLugares = async (req, res) => {
   try {
@@ -269,5 +271,102 @@ export const obtenerEstadisticasLugaresUsuario = async (req, res) => {
   } catch (error) {
     console.error("Error al obtener estadísticas de lugares del usuario:", error);
     res.status(500).json({ error: "Error al obtener estadísticas" });
+  }
+};
+
+const CAMPOS_EDITABLES = [
+  "nombre", "direccion", "latitud", "longitud", "tipo", "provincia",
+  "descripcion", "certificacion", "etiquetasSensoriales", "foto", "estado",
+];
+
+export const actualizarLugar = async (req, res) => {
+  try {
+    const lugar = await Lugar.findById(req.params.id);
+    if (!lugar) return res.status(404).json({ error: "Lugar no encontrado" });
+
+    const cambios = {};
+    for (const campo of CAMPOS_EDITABLES) {
+      if (req.body[campo] !== undefined) cambios[campo] = req.body[campo];
+    }
+
+    if (cambios.estado && !["pendiente", "aprobado", "rechazado"].includes(cambios.estado)) {
+      return res.status(400).json({ error: "Estado inválido" });
+    }
+
+    if (cambios.etiquetasSensoriales && typeof cambios.etiquetasSensoriales === "string") {
+      cambios.etiquetasSensoriales = cambios.etiquetasSensoriales
+        .split(",")
+        .map((e) => e.trim())
+        .filter(Boolean);
+    }
+
+    if (cambios.latitud !== undefined) cambios.latitud = Number(cambios.latitud);
+    if (cambios.longitud !== undefined) cambios.longitud = Number(cambios.longitud);
+
+    Object.assign(lugar, cambios);
+    lugar.historialModeracion.push({
+      estado: lugar.estado,
+      fechaRevision: new Date(),
+      administrador: req.user.id,
+      motivo: req.body.motivo || "Edición desde el panel de administración",
+    });
+
+    await lugar.save();
+    res.json({ message: "Lugar actualizado correctamente", data: lugar });
+  } catch (error) {
+    console.error("Error al actualizar lugar:", error);
+    res.status(500).json({ error: "Error al actualizar el lugar" });
+  }
+};
+
+export const eliminarLugar = async (req, res) => {
+  try {
+    const lugar = await Lugar.findById(req.params.id);
+    if (!lugar) return res.status(404).json({ error: "Lugar no encontrado" });
+
+    const { motivo } = req.body || {};
+    const lugarId = lugar._id;
+    const proponenteId = lugar.propuestoPor;
+    const nombreLugar = lugar.nombre;
+
+    await Lugar.findByIdAndDelete(lugarId);
+    await Resena.deleteMany({ lugar: lugarId });
+
+    // Notificar al usuario que propuso el lugar
+    if (proponenteId) {
+      try {
+        const motivoTexto = motivo && motivo.trim() ? ` Motivo: ${motivo.trim()}` : "";
+        await new Notificacion({
+          titulo: "Lugar eliminado",
+          mensaje: `Tu lugar propuesto "${nombreLugar}" fue eliminado por un administrador.${motivoTexto}`,
+          tipo: "warning",
+          url: "/mapa",
+          targetAudience: "specific",
+          targetUsers: [proponenteId],
+          enviadoPor: req.user.id,
+        }).save();
+
+        try {
+          const io = req.app && req.app.get && req.app.get("io");
+          if (io) {
+            io.to(`user:${proponenteId.toString()}`).emit("new-notification", {
+              titulo: "Lugar eliminado",
+              mensaje: `Tu lugar propuesto "${nombreLugar}" fue eliminado por un administrador.${motivoTexto}`,
+              tipo: "warning",
+              url: "/mapa",
+            });
+          }
+        } catch (e) {
+          console.warn("No se pudo emitir evento socket (eliminarLugar):", e.message);
+        }
+      } catch (notifError) {
+        console.error("Error al notificar eliminación de lugar:", notifError);
+      }
+    }
+
+    res.json({ message: "Lugar eliminado correctamente" });
+  } catch (error) {
+    console.error("Error al eliminar lugar:", error);
+    res.status(500).json({ error: "Error al eliminar el lugar" });
   }
 };

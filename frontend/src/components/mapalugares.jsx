@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { guardarLugaresGuardados, leerLugaresGuardados } from "../utils/lugaresGuardados.js";
 import apadeaIcon from "../assets/apadea.png";
-import { MapPin, Star, Check, Search, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Sun, Users, Bookmark } from 'lucide-react';
+import { MapPin, Star, Check, Search, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Sun, Users, Bookmark, Share2, Accessibility, ArrowLeft } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 const getReviewComment = (review) => review?.comentario ?? review?.texto ?? "";
@@ -95,6 +95,11 @@ const normalizarTexto = (valor) => (valor || "")
   .normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "")
   .trim();
+
+const capitalizar = (valor) => {
+  const texto = (valor || "").trim();
+  return texto ? texto.charAt(0).toLocaleUpperCase("es") + texto.slice(1) : texto;
+};
 
 const CATEGORIAS_TIPO = [
   { id: "gastronomia", label: "Gastronomía", matches: /(gastronom|cafe|cafeter|restaurant|restaurante|bar|panader|comida|food)/ },
@@ -210,16 +215,18 @@ export default function MapaLugares() {
   const [expandedDescription, setExpandedDescription] = useState(false);
   const [expandedTags, setExpandedTags] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [expandedMyReview, setExpandedMyReview] = useState(false);
+  const [entornoResena, setEntornoResena] = useState([]);
+  const [enviandoResena, setEnviandoResena] = useState(false);
 
   const cerrarDetalle = () => {
     console.log('Cerrando modal de detalles');
     setDetalleLugar(null);
+    setSelectedLugarId(null);
     setShowAllReviews(false);
     setShowReviewForm(false);
     setExpandedDescription(false);
     setExpandedTags(false);
-    setExpandedMyReview(false);
+    setEntornoResena([]);
     setResenaForm({ puntuacion: 0, comentario: "" });
     setFotoUI({ open: false, file: null, preview: "" });
   };
@@ -228,6 +235,12 @@ export default function MapaLugares() {
   const abrirDetalleLugar = (lugar) => {
     console.log('Abriendo detalles del lugar:', lugar);
     setDetalleLugar(lugar);
+    setSelectedLugarId(lugar._id);
+    setShowAllReviews(false);
+    setShowReviewForm(false);
+    setExpandedDescription(false);
+    setExpandedTags(false);
+    setEntornoResena([]);
 
     // Usar las reseñas ya cargadas en memoria
     const lugarReseñas = resenas.filter(r => r && (r.lugar?._id || r.lugar) === lugar._id);
@@ -280,6 +293,69 @@ export default function MapaLugares() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
   const getCert = (l) => (l.certificacion || l.certificadoPor || "Comunidad");
+
+  const SENSORY_GROUPS = [
+    { key: 'ruido', label: 'Nivel de ruido', pattern: /ruido|silencio|musica/ },
+    { key: 'iluminacion', label: 'Iluminación', pattern: /iluminacion|luz/ },
+    { key: 'afluencia', label: 'Afluencia de personas', pattern: /multitud|afluencia|gente|aula|espacio amplio|capacidad|grupo/ },
+    { key: 'accesibilidad', label: 'Accesibilidad', pattern: /accesib|silla|movilidad|rampa|ascensor|bano|baño/ },
+  ];
+  const SENSORY_ICONS = { ruido: Volume2, iluminacion: Sun, afluencia: Users, accesibilidad: Accessibility };
+
+  const getSensoryInfo = (lugar) => {
+    const tags = Array.isArray(lugar?.etiquetasSensoriales) ? lugar.etiquetasSensoriales : [];
+    const groups = SENSORY_GROUPS.map((group) => ({
+      ...group,
+      tags: tags.filter((tag) => group.pattern.test(normalizarTexto(tag))),
+    }));
+    const matched = new Set(groups.flatMap((group) => group.tags));
+    return { groups, otros: tags.filter((tag) => !matched.has(tag)) };
+  };
+
+  const ENTORNO_OPTIONS = [
+    { key: 'ruido', label: 'Ruido', Icon: Volume2 },
+    { key: 'iluminacion', label: 'Iluminación', Icon: Sun },
+    { key: 'afluencia', label: 'Afluencia', Icon: Users },
+    { key: 'accesibilidad', label: 'Accesibilidad', Icon: Accessibility },
+  ];
+
+  const abrirFormResena = () => {
+    const reseñaExistente = resenas.find(
+      r => (r.lugar?._id || r.lugar) === detalleLugar?._id && (r.usuario?._id || r.usuario) === usuario?._id
+    );
+    setResenaForm({
+      puntuacion: reseñaExistente?.puntuacion || 0,
+      comentario: reseñaExistente ? getReviewComment(reseñaExistente) : "",
+    });
+    setEntornoResena([]);
+    setShowReviewForm(true);
+  };
+
+  const toggleEntornoResena = (key) => {
+    setEntornoResena((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
+    );
+  };
+
+  const getMarkerIcon = (lugar, esSeleccionado) => {
+    const base = getCert(lugar) === 'APADEA' ? iconoApadea : getIconForCategory(lugar.tipo);
+    if (!esSeleccionado) return base;
+    return L.divIcon({ ...base.options, className: `${base.options.className || ''} selected`.trim() });
+  };
+
+  const handleShareLugar = async (lugar) => {
+    const url = `${window.location.origin}/mapa?lugar=${lugar._id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: lugar.nombre || 'Lugar en AutiSi', text: lugar.direccion || '', url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setMensaje('Enlace del lugar copiado');
+      }
+    } catch {
+      // El usuario canceló el diálogo de compartir
+    }
+  };
 
   // Actualizar ancho de ventana al cambiar tamaño
   useEffect(() => {
@@ -627,20 +703,24 @@ export default function MapaLugares() {
     }
   };
 
-  const enviarResenaModal = async () => {
+  const enviarResenaModal = async (comentarioFinal) => {
+    if (enviandoResena) return;
     if (!usuario?._id || !detalleLugar?._id) {
       setMensaje("⚠️ Debes iniciar sesión para dejar reseña.");
       return;
     }
-    
+    setEnviandoResena(true);
+
+    const comentarioEnvio = (typeof comentarioFinal === 'string' ? comentarioFinal : (resenaForm.comentario || '')).slice(0, 500);
+
     // Validar puntuación (1-5)
     if (!resenaForm.puntuacion || resenaForm.puntuacion < 1 || resenaForm.puntuacion > 5) {
       setMensaje("⚠️ La puntuación debe estar entre 1 y 5 estrellas.");
       return;
     }
-    
+
     // Validar comentario (máx 500 caracteres)
-    if (resenaForm.comentario && resenaForm.comentario.length > 500) {
+    if (comentarioEnvio.length > 500) {
       setMensaje("⚠️ El comentario no puede exceder los 500 caracteres.");
       return;
     }
@@ -658,7 +738,7 @@ export default function MapaLugares() {
         // Editar reseña existente
         const updateData = {
           puntuacion: resenaForm.puntuacion,
-          comentario: resenaForm.comentario || ""
+          comentario: comentarioEnvio
         };
         res = await fetch(`${API_URL}/api/resenas/${reseñaExistente._id}`, {
           method: "PUT",
@@ -679,7 +759,7 @@ export default function MapaLugares() {
         fd.append("lugar", detalleLugar._id);
         fd.append("usuario", usuario._id);
         fd.append("puntuacion", String(resenaForm.puntuacion));
-        if (resenaForm.comentario) fd.append("comentario", resenaForm.comentario);
+        if (comentarioEnvio) fd.append("comentario", comentarioEnvio);
         if (fotoUI.file) fd.append("fotos", fotoUI.file);
         res = await fetch(`${API_URL}/api/resenas`, {
           method: "POST",
@@ -709,6 +789,8 @@ export default function MapaLugares() {
       if (res.ok) {
         setResenaForm({ puntuacion: 0, comentario: "" });
         setFotoUI({ open: false, file: null, preview: "" });
+        setEntornoResena([]);
+        setShowReviewForm(false);
       } else {
         const msg = data?.error || data?.message || `Error ${res.status}`;
         setMensaje(`❌ No se pudo enviar la reseña: ${msg}`);
@@ -716,6 +798,8 @@ export default function MapaLugares() {
     } catch (e) {
       console.error(e);
       setMensaje("❌ Error al enviar la reseña.");
+    } finally {
+      setEnviandoResena(false);
     }
   };
 
@@ -871,20 +955,24 @@ export default function MapaLugares() {
                 onMapBackgroundClick={() => setSelectedLugarId(null)}
               />
 
-              {lugaresFiltrados.filter(hasValidCoords).map((lugar) => (
-                <Marker
-                  key={lugar._id}
-                  position={[Number(lugar.latitud), Number(lugar.longitud)]}
-                  icon={getCert(lugar) === "APADEA" ? iconoApadea : getIconForCategory(lugar.tipo)}
-                  ref={(ref) => { if (ref) markerRefs.current[lugar._id] = ref; }}
-                  eventHandlers={{
-                    click: () => {
-                      setSelectedLugarId(lugar._id);
-                      setShowBottomSheet(false);
-                    },
-                  }}
-                />
-              ))}
+              {lugaresFiltrados.filter(hasValidCoords).map((lugar) => {
+                const esSeleccionado = selectedLugarId === lugar._id || detalleLugar?._id === lugar._id;
+                return (
+                  <Marker
+                    key={lugar._id}
+                    position={[Number(lugar.latitud), Number(lugar.longitud)]}
+                    icon={getMarkerIcon(lugar, esSeleccionado)}
+                    zIndexOffset={esSeleccionado ? 1000 : 0}
+                    ref={(ref) => { if (ref) markerRefs.current[lugar._id] = ref; }}
+                    eventHandlers={{
+                      click: () => {
+                        abrirDetalleLugar(lugar);
+                        setShowBottomSheet(false);
+                      },
+                    }}
+                  />
+                );
+              })}
             </MapContainer>
 
             {lugaresFiltrados.filter(hasValidCoords).length === 0 && (
@@ -966,7 +1054,7 @@ export default function MapaLugares() {
             </div>
 
             {/* Tarjeta flotante superpuesta al mapa - unificada para móvil y desktop */}
-            {selectedLugarId && (() => {
+            {selectedLugarId && !detalleLugar && (() => {
               const lugar = lugaresFiltrados.find(l => l._id === selectedLugarId);
               if (!lugar) return null;
 
@@ -1009,7 +1097,7 @@ export default function MapaLugares() {
                       {(lugar.etiquetasSensoriales && lugar.etiquetasSensoriales.length > 0) && (
                         <div className="place-card-tags">
                           {lugar.etiquetasSensoriales.map((tag, idx) => (
-                            <span key={idx} className="place-card-tag">{tag}</span>
+                            <span key={idx} className="place-card-tag">{capitalizar(tag)}</span>
                           ))}
                         </div>
                       )}
@@ -1172,7 +1260,7 @@ export default function MapaLugares() {
               >
                 <option value="">Cualquier opción</option>
                 {options.map((etiqueta) => (
-                  <option key={etiqueta} value={etiqueta}>{etiqueta}</option>
+                  <option key={etiqueta} value={etiqueta}>{capitalizar(etiqueta)}</option>
                 ))}
               </select>
             </div>
@@ -1700,7 +1788,7 @@ export default function MapaLugares() {
             aria-labelledby="map-place-details-title"
           >
             <header className="map-place-details-header">
-              <h2 id="map-place-details-title">Detalles del lugar</h2>
+              <span className="map-place-details-header-label">Detalle del lugar</span>
               <button type="button" className="map-place-details-close" onClick={cerrarDetalle} aria-label="Cerrar detalles">
                 <X size={20} aria-hidden="true" />
               </button>
@@ -1718,121 +1806,315 @@ export default function MapaLugares() {
                 </div>
               )}
 
-              {/* Información principal */}
-              <div className="map-place-details-content">
-                {/* Encabezado del lugar */}
-                <section className="map-place-details-primary">
-                  <h3 className="map-place-details-name">
-                    {detalleLugar.nombre || 'Sin nombre'}
-                  </h3>
-                  
-                  <div className="map-place-details-address">
-                    <div>
-                      <MapPin size={16} aria-hidden="true" />
-                      <span>{detalleLugar.direccion || 'Sin dirección'}</span>
+              {/* Vista del formulario de reseña dentro del mismo panel */}
+              {showReviewForm ? (
+                <div className="map-place-details-content mpd-review-view">
+                  <div className="mpd-review-place">
+                    <h3 className="map-place-details-name">{detalleLugar.nombre || 'Sin nombre'}</h3>
+                    <div className="map-place-details-address">
+                      <div>
+                        <MapPin size={16} aria-hidden="true" />
+                        <span>{detalleLugar.direccion || 'Sin dirección'}</span>
+                      </div>
+                      {detalleLugar.provincia && detalleLugar.provincia !== 'CABA' && (
+                        <span className="map-place-details-locality">{detalleLugar.provincia}</span>
+                      )}
                     </div>
-                    {detalleLugar.provincia && detalleLugar.provincia !== 'CABA' && (
-                      <span className="map-place-details-locality">{detalleLugar.provincia}</span>
-                    )}
+                    <div className="mpd-review-place-meta">
+                      {detalleLugar.tipo && (
+                        <span className="map-place-details-badge map-place-details-badge--type mpd-place-type">{detalleLugar.tipo}</span>
+                      )}
+                      {getCert(detalleLugar) === 'APADEA' && (
+                        <span className="map-place-details-badge map-place-details-badge--cert">
+                          <img className="apadea-logo-badge apadea-logo-detail" src={apadeaIcon} alt="Logo TEA Acepto de APADEA" />
+                          Certificado APADEA
+                        </span>
+                      )}
+                    </div>
+                    {(() => {
+                      const ratingData = ratingPorLugar[detalleLugar._id];
+                      const avgRating = ratingData?.avg || 0;
+                      const totalReviews = ratingData?.count || resenas.filter(r => (r.lugar?._id || r.lugar) === detalleLugar._id).length;
+                      if (!totalReviews) return null;
+                      return (
+                        <div className="mpd-rating">
+                          <div className="mpd-rating-stars">
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} size={15} className={i < Math.round(avgRating) ? "mpd-star mpd-star--full" : "mpd-star"} />
+                            ))}
+                          </div>
+                          <span className="mpd-rating-value">{avgRating.toFixed(1)}</span>
+                          <span className="mpd-rating-count">{totalReviews} {totalReviews === 1 ? 'reseña' : 'reseñas'}</span>
+                        </div>
+                      );
+                    })()}
+                    <div className="mpd-place-actions">
+                      <button
+                        type="button"
+                        className={`mpd-icon-btn ${favLugares.has(detalleLugar._id) ? 'mpd-icon-btn--active' : ''}`}
+                        onClick={() => toggleFavLugar(detalleLugar._id)}
+                        aria-label={favLugares.has(detalleLugar._id) ? 'Quitar de lugares guardados' : 'Guardar lugar'}
+                        title={favLugares.has(detalleLugar._id) ? 'Guardado' : 'Guardar'}
+                      >
+                        <Heart size={19} fill={favLugares.has(detalleLugar._id) ? 'currentColor' : 'none'} />
+                      </button>
+                      <button
+                        type="button"
+                        className="mpd-icon-btn"
+                        onClick={() => handleShareLugar(detalleLugar)}
+                        aria-label="Compartir lugar"
+                        title="Compartir"
+                      >
+                        <Share2 size={19} />
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="map-place-details-badges">
-                    {detalleLugar.tipo && (
-                      <span className="map-place-details-badge map-place-details-badge--type">
-                        {detalleLugar.tipo}
-                      </span>
-                    )}
-                    {getCert(detalleLugar) === 'APADEA' && (
-                      <span className="map-place-details-badge map-place-details-badge--cert">
-                        <img className="apadea-logo-badge apadea-logo-detail" src={apadeaIcon} alt="Logo TEA Acepto de APADEA" />
-                        Certificado APADEA
-                      </span>
-                    )}
+                  <button type="button" className="mpd-back-link" onClick={() => setShowReviewForm(false)}>
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    Volver a {detalleLugar.nombre || 'el lugar'}
+                  </button>
+
+                  <section className="mpd-review-form">
+                    <h3 className="mpd-section-title">Dejar una reseña</h3>
+                    <p className="mpd-review-subtitle">Contanos tu experiencia en este lugar</p>
+
+                    <div className="mpd-review-rating" role="radiogroup" aria-label={`Puntuación: ${resenaForm.puntuacion} de 5 estrellas`}>
+                      {[...Array(5)].map((_, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          role="radio"
+                          aria-checked={resenaForm.puntuacion === i + 1}
+                          aria-label={`${i + 1} ${i + 1 === 1 ? 'estrella' : 'estrellas'}`}
+                          className={`mpd-review-star ${i < resenaForm.puntuacion ? 'mpd-review-star--full' : ''}`}
+                          onClick={() => setResenaForm({ ...resenaForm, puntuacion: i + 1 })}
+                        >
+                          <Star size={34} fill={i < resenaForm.puntuacion ? 'currentColor' : 'none'} />
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mpd-review-field">
+                      <textarea
+                        className="mpd-review-textarea"
+                        placeholder="Escribí tu experiencia..."
+                        aria-label="Comentario de la reseña"
+                        value={resenaForm.comentario}
+                        maxLength={500}
+                        rows={5}
+                        onChange={(e) => setResenaForm({ ...resenaForm, comentario: e.target.value })}
+                      />
+                      <span className="mpd-review-counter">{resenaForm.comentario.length}/500</span>
+                    </div>
+
+                    <div className="mpd-review-entorno">
+                      <h4 className="mpd-review-entorno-title">¿Cómo fue el entorno?</h4>
+                      <div className="mpd-review-entorno-chips">
+                        {ENTORNO_OPTIONS.map(({ key, label, Icon }) => {
+                          const activo = entornoResena.includes(key);
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              aria-pressed={activo}
+                              className={`mpd-entorno-chip ${activo ? 'mpd-entorno-chip--active' : ''}`}
+                              onClick={() => toggleEntornoResena(key)}
+                            >
+                              <Icon size={15} aria-hidden="true" />
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </section>
+
+                  <div className="mpd-review-footer">
+                    <button type="button" className="mpd-review-cancel" onClick={() => setShowReviewForm(false)}>
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      className="mpd-review-submit"
+                      disabled={enviandoResena}
+                      onClick={() => {
+                        const partes = [];
+                        if (entornoResena.length > 0) {
+                          const labels = ENTORNO_OPTIONS.filter((o) => entornoResena.includes(o.key)).map((o) => o.label);
+                          partes.push(`Entorno: ${labels.join(', ')}`);
+                        }
+                        const texto = (resenaForm.comentario || '').trim();
+                        if (texto) partes.push(texto);
+                        enviarResenaModal(partes.join('\n'));
+                      }}
+                    >
+                      {enviandoResena ? 'Publicando...' : 'Publicar reseña'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <div className="map-place-details-content">
+              {/* Información principal */}
+                {/* Encabezado del lugar */}
+                <section className="map-place-details-primary">
+                  <div className="mpd-place-head">
+                    <div className="mpd-place-head-main">
+                      <h3 className="map-place-details-name">
+                        {detalleLugar.nombre || 'Sin nombre'}
+                      </h3>
+
+                      <div className="map-place-details-address">
+                        <div>
+                          <MapPin size={16} aria-hidden="true" />
+                          <span>{detalleLugar.direccion || 'Sin dirección'}</span>
+                        </div>
+                        {detalleLugar.provincia && detalleLugar.provincia !== 'CABA' && (
+                          <span className="map-place-details-locality">{detalleLugar.provincia}</span>
+                        )}
+                      </div>
+
+                      {detalleLugar.tipo && (
+                        <span className="map-place-details-badge map-place-details-badge--type mpd-place-type">
+                          {detalleLugar.tipo}
+                        </span>
+                      )}
+
+                      {(() => {
+                        const ratingData = ratingPorLugar[detalleLugar._id];
+                        const avgRating = ratingData?.avg || 0;
+                        const totalReviews = ratingData?.count || resenas.filter(r => (r.lugar?._id || r.lugar) === detalleLugar._id).length;
+                        if (!totalReviews) return null;
+                        return (
+                          <div className="mpd-rating">
+                            <div className="mpd-rating-stars">
+                              {[...Array(5)].map((_, i) => (
+                                <Star key={i} size={15} className={i < Math.round(avgRating) ? "mpd-star mpd-star--full" : "mpd-star"} />
+                              ))}
+                            </div>
+                            <span className="mpd-rating-value">{avgRating.toFixed(1)}</span>
+                            <span className="mpd-rating-count">{totalReviews} {totalReviews === 1 ? 'reseña' : 'reseñas'}</span>
+                          </div>
+                        );
+                      })()}
+                    </div>
+
+                    <div className="mpd-place-actions">
+                      <button
+                        type="button"
+                        className={`mpd-icon-btn ${favLugares.has(detalleLugar._id) ? 'mpd-icon-btn--active' : ''}`}
+                        onClick={() => toggleFavLugar(detalleLugar._id)}
+                        aria-label={favLugares.has(detalleLugar._id) ? 'Quitar de lugares guardados' : 'Guardar lugar'}
+                        title={favLugares.has(detalleLugar._id) ? 'Guardado' : 'Guardar'}
+                      >
+                        <Heart size={19} fill={favLugares.has(detalleLugar._id) ? 'currentColor' : 'none'} />
+                      </button>
+                      <button
+                        type="button"
+                        className="mpd-icon-btn"
+                        onClick={() => handleShareLugar(detalleLugar)}
+                        aria-label="Compartir lugar"
+                        title="Compartir"
+                      >
+                        <Share2 size={19} />
+                      </button>
+                    </div>
                   </div>
                 </section>
 
+                {/* Información sensorial */}
+                {(() => {
+                  const { groups } = getSensoryInfo(detalleLugar);
+                  const hasAny = groups.some((group) => group.tags.length > 0);
+                  return (
+                    <section className="map-place-details-section mpd-sensory">
+                      <h3 className="mpd-section-title">¿Cómo es este lugar?</h3>
+                      <div className="mpd-sensory-grid">
+                        {groups.map((group) => {
+                          const Icon = SENSORY_ICONS[group.key];
+                          return (
+                            <div key={group.key} className={`mpd-sensory-card mpd-sensory-card--${group.key}`}>
+                              <span className="mpd-sensory-icon"><Icon size={17} /></span>
+                              <div className="mpd-sensory-copy">
+                                <strong>{group.label}</strong>
+                                {group.tags.length > 0 ? (
+                                  <span className="mpd-sensory-tags">
+                                    {group.tags.map((tag, idx) => (
+                                      <em key={idx}>{capitalizar(tag)}</em>
+                                    ))}
+                                  </span>
+                                ) : (
+                                  <span className="mpd-sensory-empty">Sin información</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {!hasAny && (
+                        <p className="mpd-sensory-note">Todavía no hay datos sensoriales registrados para este lugar.</p>
+                      )}
+                    </section>
+                  );
+                })()}
+
                 {detalleLugar.descripcion && (
                   <section className="map-place-details-section">
-                    <h3>Descripción</h3>
-                    <p>
+                    <h3 className="mpd-section-title">Descripción</h3>
+                    <p className="mpd-description">
                       {detalleLugar.descripcion}
                     </p>
                   </section>
                 )}
 
-                {detalleLugar.etiquetasSensoriales && detalleLugar.etiquetasSensoriales.length > 0 && (
-                    <section className="map-place-details-section">
-                      <h3>Características del lugar</h3>
-                      <div className="map-place-details-tags">
-                      {detalleLugar.etiquetasSensoriales.map((etiqueta, idx) => (
-                        <span key={idx}>
-                          {etiqueta}
-                        </span>
-                      ))}
-                      </div>
-                    </section>
-                  )}
-
-                {/* Puntuación general del lugar */}
                 {(() => {
-                  const lugarReseñas = resenas.filter(r => (r.lugar?._id || r.lugar) === detalleLugar._id);
-                  const ratingData = ratingPorLugar[detalleLugar._id];
-                  const avgRating = ratingData?.avg || 0;
-                  const totalReviews = ratingData?.count || lugarReseñas.length;
-
-                  if (totalReviews === 0) return null;
-
+                  const { otros } = getSensoryInfo(detalleLugar);
+                  const cert = getCert(detalleLugar);
+                  const tieneContenido = otros.length > 0 || (cert && cert !== 'Comunidad');
+                  if (!tieneContenido) return null;
                   return (
-                    <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg mb-4">
-                      <div className="flex items-center gap-1">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            size={16}
-                            className={i < Math.round(avgRating) ? "text-yellow-400 fill-yellow-400" : "text-slate-300"}
-                          />
-                        ))}
+                    <section className="map-place-details-section">
+                      <h3 className="mpd-section-title">Características y certificaciones</h3>
+                      <div className="mpd-cert-area">
+                        {cert === 'APADEA' && (
+                          <span className="map-place-details-badge map-place-details-badge--cert mpd-cert-badge">
+                            <img className="apadea-logo-badge apadea-logo-detail" src={apadeaIcon} alt="Logo TEA Acepto de APADEA" />
+                            Certificado APADEA
+                          </span>
+                        )}
+                        {cert && cert !== 'Comunidad' && cert !== 'APADEA' && (
+                          <span className="map-place-details-badge map-place-details-badge--cert mpd-cert-badge">
+                            {cert}
+                          </span>
+                        )}
                       </div>
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-lg font-bold text-slate-900">
-                          {avgRating.toFixed(1)}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          ({totalReviews} {totalReviews === 1 ? 'reseña' : 'reseñas'})
-                        </span>
-                      </div>
-                    </div>
+                      {otros.length > 0 && (
+                        <div className="map-place-details-tags">
+                          {otros.map((etiqueta, idx) => (
+                            <span key={idx}>{capitalizar(etiqueta)}</span>
+                          ))}
+                        </div>
+                      )}
+                    </section>
                   );
                 })()}
 
                 {/* Sección de reseñas */}
-                <div className="border-t border-slate-200 pt-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-slate-900">Reseñas</h3>
+                <div className="map-place-details-section mpd-reviews">
+                  <div className="mpd-section-head">
+                    <h3 className="mpd-section-title">Opiniones</h3>
                     {(() => {
-                      const lugarReseñas = resenas.filter(r => (r.lugar?._id || r.lugar) === detalleLugar._id);
-                      const ratingData = ratingPorLugar[detalleLugar._id];
-                      const avgRating = ratingData?.avg || 0;
-                      const totalReviews = ratingData?.count || lugarReseñas.length;
-
-                      if (totalReviews === 0) return null;
-
+                      const total = resenas.filter(r => (r.lugar?._id || r.lugar) === detalleLugar._id).length;
+                      if (total <= reviewsPerPage) return null;
                       return (
-                        <div className="flex items-center gap-1.5 text-xs">
-                          <div className="flex items-center gap-0.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                size={12}
-                                className={i < Math.round(avgRating) ? "text-yellow-400 fill-yellow-400" : "text-slate-300"}
-                              />
-                            ))}
-                          </div>
-                          <span className="font-medium text-slate-700">
-                            {avgRating.toFixed(1)}
-                          </span>
-                          <span className="text-slate-400">({totalReviews})</span>
-                        </div>
+                        <button
+                          type="button"
+                          className="mpd-reviews-link"
+                          onClick={() => setShowAllReviews((prev) => !prev)}
+                        >
+                          {showAllReviews ? 'Ver menos' : 'Ver todas las reseñas'}
+                          <ChevronRight size={15} className={showAllReviews ? 'mpd-reviews-link-icon mpd-reviews-link-icon--up' : 'mpd-reviews-link-icon'} aria-hidden="true" />
+                        </button>
                       );
                     })()}
                   </div>
@@ -1855,7 +2137,7 @@ export default function MapaLugares() {
 
                     return (
                       <>
-                        <div className="map-review-list">
+                        <div className={`map-review-list${showAllReviews ? ' mpd-reviews-scroll' : ''}`}>
                           {displayedReviews.map((resena) => (
                             <div key={resena._id} className="map-review-card">
                               <div className="flex items-start justify-between mb-1.5">
@@ -1885,13 +2167,7 @@ export default function MapaLugares() {
                                 {isCurrentUserReview(resena) && (
                                   <div className="flex gap-1.5 ml-3">
                                     <button
-                                      onClick={() => {
-                                        setResenaForm({
-                                          puntuacion: resena.puntuacion,
-                                          comentario: getReviewComment(resena)
-                                        });
-                                        setShowReviewForm(true);
-                                      }}
+                                      onClick={abrirFormResena}
                                       className="text-[11px] text-[#43A1F2] hover:text-[#2B8FD9] font-medium transition-colors"
                                     >
                                       Editar
@@ -1911,150 +2187,60 @@ export default function MapaLugares() {
                             </div>
                           ))}
                         </div>
-
-                        {lugarReseñas.length > reviewsPerPage && !showAllReviews && (
-                          <button
-                            onClick={() => setShowAllReviews(true)}
-                            className="mt-3 w-full py-1.5 text-xs text-[#43A1F2] hover:text-[#2B8FD9] font-medium transition-colors"
-                          >
-                            Ver todas las {lugarReseñas.length} reseñas
-                          </button>
-                        )}
-
-                        {showAllReviews && (
-                          <button
-                            onClick={() => setShowAllReviews(false)}
-                            className="mt-3 w-full py-1.5 text-xs text-slate-500 hover:text-slate-700 font-medium transition-colors"
-                          >
-                            Ver menos
-                          </button>
-                        )}
                       </>
                     );
                   })()}
-                </div>
 
-                {/* Formulario para agregar/editar reseña */}
-                <div className="map-review-form-section border-t border-slate-200 pt-6 mt-6">
                   {(() => {
                     const reseñaExistente = resenas.find(
                       r => (r.lugar?._id || r.lugar) === detalleLugar._id && (r.usuario?._id || r.usuario) === usuario?._id
                     );
-                    
-                    if (!showReviewForm && reseñaExistente) {
-                      // Mostrar reseña existente en modo lectura
-                      return (
-                        <div className="bg-slate-50 rounded-lg p-3">
-                          <div className="flex items-center justify-between mb-2">
-                            <h4 className="text-xs font-medium text-slate-700">Tu reseña</h4>
-                            <button
-                              onClick={() => setShowReviewForm(true)}
-                              className="text-xs text-[#43A1F2] hover:text-[#2B8FD9] font-medium transition-colors"
-                            >
-                              Editar
-                            </button>
-                          </div>
-                          <div className="flex items-center gap-1.5 mb-1.5">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                size={14}
-                                className={i < reseñaExistente.puntuacion ? "text-yellow-400 fill-yellow-400" : "text-slate-300"}
-                              />
-                            ))}
-                          </div>
-                          {reseñaExistente.comentario && (
-                            <div>
-                              <p className="text-xs text-slate-600 leading-relaxed">
-                                {expandedMyReview || reseñaExistente.comentario.length <= 150
-                                  ? reseñaExistente.comentario
-                                  : `${reseñaExistente.comentario.substring(0, 150)}...`
-                                }
-                              </p>
-                              {reseñaExistente.comentario.length > 150 && (
-                                <button
-                                  onClick={() => setExpandedMyReview(!expandedMyReview)}
-                                  className="text-xs text-[#43A1F2] hover:text-[#2B8FD9] font-medium mt-1 transition-colors"
-                                >
-                                  {expandedMyReview ? 'Ver menos' : 'Ver más'}
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
+                    if (!usuario?._id) {
+                      return <p className="mpd-review-login">Iniciá sesión para dejar una reseña.</p>;
                     }
-
                     return (
-                      <>
-                        <h4 className="text-sm font-medium text-slate-700 mb-3">
-                          {reseñaExistente ? "Editar tu reseña" : "Dejá tu reseña"}
-                        </h4>
-                        <div className="map-review-form">
-                          {/* Selector de estrellas */}
-                          <div className="map-review-rating flex items-center gap-2" aria-label={`Puntuación: ${resenaForm.puntuacion} de 5 estrellas`}>
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                size={24}
-                                className={i < resenaForm.puntuacion ? "text-yellow-400 fill-yellow-400 cursor-pointer" : "text-slate-300 cursor-pointer hover:text-yellow-300 transition-colors"}
-                                onClick={() => setResenaForm({ ...resenaForm, puntuacion: i + 1 })}
-                              />
-                            ))}
-                          </div>
-
-                          {/* Campo de comentario */}
-                          <div className="map-review-comment-field">
-                            <textarea
-                              className="map-review-textarea w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-shadow resize-none"
-                              style={{ color: "#334155", backgroundColor: "#FCFDFE", WebkitTextFillColor: "#334155" }}
-                              placeholder="Escribe tu reseña... (opcional)"
-                              aria-label='Comentario de la resena'
-                              value={resenaForm.comentario}
-                              onChange={(e) => {
-                                if (e.target.value.length <= 500) {
-                                  setResenaForm({ ...resenaForm, comentario: e.target.value });
-                                }
-                              }}
-                              rows={2}
-                            />
-                            <div className="flex justify-between items-center mt-1">
-                              <span className="text-xs text-slate-400">
-                                {resenaForm.comentario.length}/500 caracteres
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Botones */}
-                          <div className="map-review-actions flex gap-3">
-                            {reseñaExistente && (
-                              <button
-                                onClick={() => {
-                                  setShowReviewForm(false);
-                                  setResenaForm({
-                                    puntuacion: reseñaExistente.puntuacion,
-                                    comentario: reseñaExistente.comentario || ""
-                                  });
-                                }}
-                                className="map-review-cancel"
-                              >
-                                Cancelar
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={enviarResenaModal}
-                              className="map-review-submit"
-                            >
-                              {reseñaExistente ? "Guardar cambios" : "Publicar reseña"}
-                            </button>
-                          </div>
-                        </div>
-                      </>
+                      <button type="button" className="mpd-write-review-btn" onClick={abrirFormResena}>
+                        <Star size={17} aria-hidden="true" />
+                        {reseñaExistente ? 'Editar mi reseña' : 'Escribir una reseña'}
+                      </button>
                     );
                   })()}
                 </div>
+
+                {/* Ubicación */}
+                <section className="map-place-details-section mpd-location">
+                  <h3 className="mpd-section-title">Ubicación</h3>
+                  <div className="mpd-address-card">
+                    <MapPin size={17} className="mpd-address-icon" aria-hidden="true" />
+                    <div className="mpd-address-copy">
+                      <strong>{detalleLugar.direccion || 'Sin dirección'}</strong>
+                      {detalleLugar.provincia && <span>{detalleLugar.provincia}</span>}
+                    </div>
+                  </div>
+                  {Number.isFinite(Number(detalleLugar.latitud)) && Number.isFinite(Number(detalleLugar.longitud)) && (
+                    <div className="mpd-map-preview">
+                      <MapContainer
+                        center={[Number(detalleLugar.latitud), Number(detalleLugar.longitud)]}
+                        zoom={15}
+                        scrollWheelZoom={false}
+                        zoomControl={false}
+                        className="mpd-map"
+                      >
+                        <TileLayer
+                          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                          attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+                        />
+                        <Marker
+                          position={[Number(detalleLugar.latitud), Number(detalleLugar.longitud)]}
+                          icon={getCert(detalleLugar) === 'APADEA' ? iconoApadea : getIconForCategory(detalleLugar.tipo)}
+                        />
+                      </MapContainer>
+                    </div>
+                  )}
+                </section>
+
               </div>
+            )}
             </div>
           </div>
         </div>

@@ -2735,3 +2735,592 @@
     border-radius: 16px;
   }
 }
+
+/* ===== Detalle de lugar: panel lateral tipo perfil ===== */
+.map-place-details-overlay {
+  justify-content: flex-end;
+  padding: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.map-place-details-dialog {
+  width: 460px;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 1px solid #E6EDF3;
+  border-radius: 0;
+  box-shadow: -16px 0 48px rgba(15, 23, 42, .18);
+  pointer-events: auto;
+}
+
+.map-place-details-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid #EDF1F5;
+}
+
+.map-place-details-header-label {
+  color: #5A6E84;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.map-place-details-header h2 { display: none; }
+
+.map-place-details-photo-wrap { padding: 0; }
+.map-place-details-photo {
+  width: 100%;
+  height: 190px;
+  max-height: none;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.map-place-details-content {
+  gap: 20px;
+  padding: 18px 20px 28px;
+}
+
+/* Encabezado del lugar: sin tarjeta, más aire */
+.map-place-details-primary {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.mpd-place-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mpd-place-head-main { min-width: 0; flex: 1; }
+
+.map-place-details-name {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--color-ink, #444443);
+  letter-spacing: -0.01em;
+}
+
+.map-place-details-address {
+  margin-top: 8px;
+  color: #5A6E84;
+  font-size: 13.5px;
+}
+
+.map-place-details-badge--type {
+  margin-top: 10px;
+  border-radius: 999px;
+  background: #EAF4FC;
+  color: #2E7BB8;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mpd-place-type { display: inline-flex; }
+
+.mpd-rating {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.mpd-rating-stars { display: inline-flex; gap: 2px; }
+.mpd-star { color: #D7DEE7; fill: #D7DEE7; }
+.mpd-star--full { color: #F5A623; fill: #F5A623; }
+.mpd-rating-value { font-size: 15px; font-weight: 700; color: #444443; }
+.mpd-rating-count { font-size: 12.5px; color: #8A9BB0; }
+
+.mpd-place-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.mpd-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #E6EDF3;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+  color: #5A6E84;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+
+.mpd-icon-btn:hover { color: #43A1F2; border-color: #BBDDF5; }
+.mpd-icon-btn--active { color: #EC7054; border-color: #F3D9CF; background: #FDF0EC; }
+
+/* Secciones */
+.map-place-details-section {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.mpd-section-title {
+  margin: 0 0 10px;
+  color: var(--color-ink, #444443);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mpd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.mpd-section-head .mpd-section-title { margin-bottom: 0; }
+.mpd-reviews-count { font-size: 12.5px; color: #8A9BB0; }
+
+/* Sensory: sección protagonista */
+.mpd-sensory-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mpd-sensory-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid #EDF1F5;
+  border-radius: 14px;
+  background: #F8FAFC;
+  padding: 12px;
+}
+
+.mpd-sensory-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #E6EDF3;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .05);
+  color: #43A1F2;
+}
+
+.mpd-sensory-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mpd-sensory-copy strong {
+  color: #444443;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.mpd-sensory-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mpd-sensory-tags em {
+  border-radius: 999px;
+  background: #EAF4FC;
+  padding: 3px 9px;
+  color: #2E7BB8;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mpd-sensory-empty {
+  color: #9AA9BB;
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+.mpd-sensory-note {
+  margin: 10px 0 0;
+  color: #8A9BB0;
+  font-size: 12.5px;
+}
+
+.mpd-description {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Certificaciones */
+.mpd-cert-area { margin-bottom: 10px; }
+.mpd-cert-badge {
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.map-place-details-tags span {
+  border-radius: 999px;
+  background: #F1F5F9;
+  padding: 5px 12px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Reseñas dentro del panel */
+.mpd-reviews .map-review-card {
+  border: 0;
+  border-radius: 14px;
+  background: #F8FAFC;
+  padding: 13px 14px;
+}
+
+/* Ubicación */
+.mpd-address-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #EDF1F5;
+  border-radius: 14px;
+  background: #F8FAFC;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.mpd-address-icon { flex-shrink: 0; margin-top: 1px; color: #43A1F2; }
+.mpd-address-copy { display: grid; gap: 2px; min-width: 0; }
+.mpd-address-copy strong { color: #444443; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.mpd-address-copy span { color: #8A9BB0; font-size: 12.5px; }
+
+.mpd-map-preview {
+  height: 170px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #EDF1F5;
+}
+
+.mpd-map { height: 100%; width: 100%; }
+.mpd-map .leaflet-container { height: 100%; width: 100%; font-family: inherit; }
+
+/* Móvil: hoja inferior a ancho completo */
+@media (max-width: 767px) {
+  .map-place-details-overlay {
+    align-items: flex-end;
+    justify-content: stretch;
+    background: rgba(15, 23, 42, .35);
+    pointer-events: auto;
+  }
+  .map-place-details-dialog {
+    width: 100%;
+    height: 92dvh;
+    max-height: 92dvh;
+    border-left: 0;
+    border-top: 1px solid #E6EDF3;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, .2);
+  }
+  .mpd-sensory-grid { grid-template-columns: 1fr; }
+  .map-place-details-photo { height: 170px; }
+  .map-place-details-name { font-size: 19px; }
+  .mpd-map-preview { height: 160px; }
+}
+
+/* Enlace "Ver todas las reseñas" en el encabezado de Opiniones */
+.mpd-reviews-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #43A1F2;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mpd-reviews-link:hover { color: #2B8FD9; }
+.mpd-reviews-link-icon { transition: transform .18s ease; }
+.mpd-reviews-link-icon--up { transform: rotate(90deg); }
+
+/* Marcador seleccionado: pin APADEA */
+.leaflet-marker-icon.selected.icono-apadea .pin {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(67, 161, 242, .28), 0 4px 14px rgba(0, 0, 0, .22);
+}
+
+/* ===== Formulario de reseña dentro del panel ===== */
+.mpd-review-view {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.mpd-review-place {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #EDF1F5;
+}
+
+.mpd-review-place .map-place-details-name { font-size: 19px; }
+.mpd-review-place-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mpd-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #43A1F2;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mpd-back-link:hover { color: #2B8FD9; }
+
+.mpd-review-form { display: grid; gap: 16px; }
+.mpd-review-subtitle {
+  margin: -10px 0 0;
+  color: #8A9BB0;
+  font-size: 13.5px;
+}
+
+.mpd-review-rating {
+  display: flex;
+  gap: 6px;
+}
+
+.mpd-review-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 4px;
+  color: #D7DEE7;
+  cursor: pointer;
+  transition: transform .15s ease, color .15s ease;
+}
+
+.mpd-review-star:hover { transform: scale(1.12); color: #F5C86B; }
+.mpd-review-star--full { color: #F5A623; }
+
+.mpd-review-field { position: relative; }
+
+.mpd-review-textarea {
+  display: block;
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  border: 1px solid #DCE5EC;
+  border-radius: 14px;
+  background: #FCFDFE;
+  padding: 13px 14px;
+  color: #334155;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  outline: none;
+  transition: border-color .18s ease, box-shadow .18s ease;
+  box-sizing: border-box;
+}
+
+.mpd-review-textarea::placeholder { color: #9AA9BB; }
+.mpd-review-textarea:focus {
+  border-color: #43A1F2;
+  box-shadow: 0 0 0 3px rgba(67, 161, 242, .15);
+}
+
+.mpd-review-counter {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  color: #9AA9BB;
+  font-size: 11.5px;
+  pointer-events: none;
+}
+
+.mpd-review-entorno-title {
+  margin: 0 0 10px;
+  color: #444443;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.mpd-review-entorno-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mpd-entorno-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #DCE5EC;
+  border-radius: 999px;
+  background: #fff;
+  padding: 9px 15px;
+  color: #5A6E84;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+
+.mpd-entorno-chip:hover { border-color: #BBDDF5; color: #43A1F2; }
+.mpd-entorno-chip--active {
+  border-color: #43A1F2;
+  background: #EAF4FC;
+  color: #2E7BB8;
+}
+
+.mpd-review-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding: 14px 0 4px;
+  background: linear-gradient(to top, #fff 70%, rgba(255,255,255,0));
+}
+
+.mpd-review-cancel,
+.mpd-review-submit {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .18s ease;
+}
+
+.mpd-review-cancel {
+  border: 1px solid #DCE5EC;
+  background: #F1F5F9;
+  color: #536B82;
+}
+
+.mpd-review-cancel:hover { background: #E2E8F0; }
+
+.mpd-review-submit {
+  border: 0;
+  background: #43A1F2;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(43, 143, 217, .25);
+}
+
+.mpd-review-submit:hover { background: #2B8FD9; }
+.mpd-review-submit:disabled { opacity: .6; cursor: not-allowed; box-shadow: none; }
+
+/* Botón de acceso en la vista de detalles */
+.mpd-write-review { display: grid; }
+
+.mpd-write-review-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: #43A1F2;
+  color: #fff;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(43, 143, 217, .25);
+  transition: background .18s ease, transform .18s ease;
+}
+
+.mpd-write-review-btn:hover { background: #2B8FD9; transform: translateY(-1px); }
+
+.mpd-review-login {
+  margin: 0;
+  color: #8A9BB0;
+  font-size: 13.5px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .mpd-review-rating { gap: 4px; }
+  .mpd-review-star svg { width: 30px; height: 30px; }
+  .mpd-review-footer { position: sticky; }
+}
+
+/* Listado de opiniones con scroll propio al expandir */
+.mpd-reviews-scroll {
+  max-height: 430px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #C9D6E2 transparent;
+}
+
+.mpd-reviews-scroll::-webkit-scrollbar { width: 6px; }
+.mpd-reviews-scroll::-webkit-scrollbar-thumb { background: #C9D6E2; border-radius: 999px; }
+.mpd-reviews-scroll::-webkit-scrollbar-track { background: transparent; }
+
+.mpd-reviews .mpd-write-review-btn {
+  margin-top: 14px;
+}
+
+@media (max-width: 767px) {
+  .mpd-reviews-scroll {
+    max-height: 52dvh;
+  }
+}
+
+/* Colores por dimensión sensorial */
+.mpd-sensory-card--ruido .mpd-sensory-icon { background: #EAF4FC; border-color: #CFE6F9; color: #2E7BB8; }
+.mpd-sensory-card--iluminacion .mpd-sensory-icon { background: #FBF2E1; border-color: #F0DDBE; color: #A96E12; }
+.mpd-sensory-card--afluencia .mpd-sensory-icon { background: #FDF0EC; border-color: #F3D9CF; color: #B95B3E; }
+.mpd-sensory-card--accesibilidad .mpd-sensory-icon { background: #E7F5F3; border-color: #C7E6E2; color: #2FA8A0; }
+
+/* Chips de cada dimensión con el tinte de su color */
+.mpd-sensory-card--ruido .mpd-sensory-tags em { background: #EAF4FC; color: #2E7BB8; }
+.mpd-sensory-card--iluminacion .mpd-sensory-tags em { background: #FBF2E1; color: #A96E12; }
+.mpd-sensory-card--afluencia .mpd-sensory-tags em { background: #FDF0EC; color: #B95B3E; }
+.mpd-sensory-card--accesibilidad .mpd-sensory-tags em { background: #E7F5F3; color: #2FA8A0; }

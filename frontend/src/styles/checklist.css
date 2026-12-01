@@ -85,7 +85,7 @@
 .checklist-title-new {
   font-size: var(--font-size-h1);
   font-weight: var(--font-weight-bold);
-  color: #19365B;
+  color: #43A1F2;
   margin: 0 0 6px 0;
   line-height: var(--line-height-title);
 }
@@ -202,8 +202,8 @@
 }
 
 .categoria-icon-square {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -235,6 +235,11 @@
   margin: 0 0 8px 0;
   line-height: 1.3;
   font-weight: var(--font-weight-regular);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .categoria-progress-checklist {
@@ -244,9 +249,10 @@
 }
 
 .progress-bar-container {
-  width: 200px;
-  height: 6px;
-  background: rgba(0, 0, 0, 0.06);
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.08);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -352,13 +358,13 @@
   }
 
   .categoria-icon-square {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
   }
 
   .categoria-icon-square svg {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
   }
 
   .categoria-title-checklist {
@@ -421,8 +427,8 @@
   }
 
   .categoria-checklist-card {
-    height: auto;
-    min-height: 125px;
+    height: 112px;
+    min-height: 112px;
     padding: 14px 16px;
     gap: 14px;
     flex-direction: row;
@@ -437,13 +443,13 @@
   }
 
   .categoria-icon-square {
-    width: 52px;
-    height: 52px;
+    width: 42px;
+    height: 42px;
   }
 
   .categoria-icon-square svg {
-    width: 26px;
-    height: 26px;
+    width: 20px;
+    height: 20px;
   }
 
   .categoria-content-checklist {
@@ -471,11 +477,11 @@
     flex-direction: row;
     align-items: center;
     gap: 10px;
+    width: 100%;
   }
 
   .progress-bar-container {
-    width: 140px;
-    height: 6px;
+    height: 10px;
   }
 
   .progress-text {
@@ -689,7 +695,7 @@
 
 /* Checklist Detail Mobile */
 .checklist-detail-mobile {
-  max-width: 100%;
+  max-width: 680px;
   margin: 0 auto;
   padding: 20px;
 }
@@ -728,7 +734,7 @@
 .checklist-detail-title-mobile {
   font-size: var(--font-size-h2);
   font-weight: var(--font-weight-bold);
-  color: #1B2A4A;
+  color: #43A1F2;
   margin: 0 0 8px 0;
   line-height: var(--line-height-title);
 }
@@ -772,16 +778,16 @@
 
 .checklist-progress-bar-mobile {
   width: 100%;
-  height: 10px;
+  height: 8px;
   background: #E5E7EB;
-  border-radius: 5px;
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .checklist-progress-fill-mobile {
   height: 100%;
   background: #43A1F2;
-  border-radius: 5px;
+  border-radius: 999px;
   transition: width 0.3s ease;
 }
 
@@ -795,40 +801,41 @@
 
 .checklist-task-card-mobile {
   background: white;
-  border-radius: 24px;
-  padding: 14px 20px;
+  border-radius: 16px;
+  padding: 14px 16px;
+  min-height: 64px;
   border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
   position: relative;
   overflow: visible;
 }
 
 .checklist-task-card-mobile:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   border-color: rgba(0, 0, 0, 0.1);
 }
 
 .checklist-task-checkbox-mobile {
   flex-shrink: 0;
-  margin-right: 20px;
+  margin-right: 14px;
 }
 
 .checkbox-circle {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid #D1D5DB;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: all 0.2s ease;
   color: white;
 }
 
@@ -848,12 +855,12 @@
 }
 
 .checklist-task-title-mobile {
-  font-size: var(--font-size-h3);
+  font-size: 15px;
   font-weight: var(--font-weight-semibold);
   color: #1B2A4A;
-  margin: 0 0 6px 0;
-  line-height: 1.2;
-  transition: all 0.3s ease;
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+  transition: all 0.2s ease;
 }
 
 .checklist-task-title-mobile.completed {
@@ -871,6 +878,7 @@
 
 .checklist-task-description-mobile.completed {
   color: #9CA3AF;
+  text-decoration: line-through;
 }
 
 /* Task actions menu */
@@ -878,7 +886,7 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -2061,13 +2069,13 @@
   }
 
   .categoria-icon-square {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
   }
 
   .categoria-icon-square svg {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
   }
 
   .categoria-title-checklist {
@@ -2080,11 +2088,12 @@
   }
 
   .progress-bar-container {
-    width: 110px;
+    height: 10px;
   }
 
   .categoria-progress-checklist {
     gap: 8px;
+    width: 100%;
   }
 
   .status-pill {

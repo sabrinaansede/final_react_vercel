@@ -66,9 +66,9 @@
   gap: 14px;
   margin-bottom: 24px;
   padding: 14px 18px;
-  border: 1px solid #D8E9F8;
+  border: 1px solid var(--color-brand);
   border-radius: var(--radius-md);
-  background: #F2F9FE;
+  background: var(--color-brand);
 }
 
 .autisi-plus-current-icon {
@@ -77,11 +77,11 @@
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 1px solid #E6EDF3;
+  border: none;
   border-radius: 50%;
-  color: var(--color-brand);
+  color: var(--color-brand-dark);
   background: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .autisi-plus-current-copy {
@@ -91,7 +91,7 @@
 
 .autisi-plus-current-label {
   display: block;
-  color: #647C99;
+  color: rgba(255, 255, 255, 0.82);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-medium);
 }
@@ -99,29 +99,30 @@
 .autisi-plus-current-copy strong {
   display: block;
   margin-top: 2px;
-  color: #444443;
+  color: var(--color-white);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-semibold);
 }
 
 .autisi-plus-current-copy p {
   margin: 3px 0 0;
-  color: #647C99;
+  color: rgba(255, 255, 255, 0.85);
   font-size: var(--font-size-meta);
   line-height: 1.45;
 }
 
 .autisi-plus-signin {
   flex: 0 0 auto;
-  color: var(--color-brand-dark);
+  color: var(--color-white);
   font-size: var(--font-size-meta);
   font-weight: var(--font-weight-semibold);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   white-space: nowrap;
 }
 
 .autisi-plus-signin:hover {
-  color: var(--color-brand-dark);
+  color: var(--color-white);
   text-decoration: underline;
 }
 
@@ -139,15 +140,15 @@
   flex-direction: column;
   min-width: 0;
   padding: clamp(20px, 2.5vw, 28px);
-  border: 1px solid #D9E8F6;
+  border: 1px solid rgba(67, 161, 242, 0.22);
   border-radius: var(--radius-lg);
-  background: #EFF6FD;
+  background: rgba(67, 161, 242, 0.10);
   box-shadow: var(--shadow-sm);
 }
 
 .autisi-plus-card-featured {
-  border-color: #F0D5C9;
-  background: #FDF3EE;
+  border-color: rgba(236, 112, 84, 0.22);
+  background: rgba(236, 112, 84, 0.10);
 }
 
 .autisi-plus-card-heading {
@@ -186,8 +187,8 @@
   flex: 0 0 auto;
   padding: 5px 11px;
   border-radius: var(--radius-full);
-  color: var(--color-brand-dark);
-  background: #E4F1FC;
+  color: #FFFFFF;
+  background: var(--color-brand);
   font-size: 11px;
   font-weight: var(--font-weight-bold);
   letter-spacing: .02em;
@@ -195,8 +196,8 @@
 }
 
 .autisi-plus-coming-soon {
-  color: #B95B3E;
-  background: #FDEBE3;
+  color: var(--color-coral);
+  background: rgba(236, 112, 84, 0.12);
 }
 
 .autisi-plus-price {
@@ -204,7 +205,7 @@
   align-items: baseline;
   gap: 8px;
   margin: 22px 0 6px;
-  color: #444443;
+  color: var(--color-brand);
   font-size: 27px;
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
@@ -218,7 +219,7 @@
 
 .autisi-plus-coming-message {
   margin: 20px 0 6px;
-  color: #444443;
+  color: #B95B3E;
   font-size: var(--font-size-subtitle);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-subtitle);
@@ -227,7 +228,7 @@
 .autisi-plus-card-description {
   min-height: 42px;
   margin: 0 0 14px;
-  color: #647C99;
+  color: #6B7280;
   font-size: var(--font-size-meta);
   line-height: var(--line-height-text);
 }
@@ -281,10 +282,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.autisi-plus-card-featured .autisi-plus-feature-list li svg {
-  color: var(--color-coral);
-}
-
 .autisi-plus-button {
   display: inline-flex;
   align-items: center;
@@ -304,14 +301,25 @@
 }
 
 .autisi-plus-button:disabled {
-  color: var(--color-brand-dark);
-  background: #E4F1FC;
+  color: var(--color-brand);
+  background: var(--color-white);
+  border: 1px solid rgba(67, 161, 242, 0.35);
   cursor: not-allowed;
 }
 
+.autisi-plus-card-featured .autisi-plus-price-note {
+  border-color: rgba(236, 112, 84, 0.20);
+  color: #647C99;
+}
+
+.autisi-plus-card-featured .autisi-plus-price-note svg {
+  color: var(--color-coral);
+}
+
 .autisi-plus-button-plus:disabled {
-  color: #B95B3E;
-  background: #FDEBE3;
+  color: var(--color-coral);
+  background: var(--color-white);
+  border: 1px solid rgba(236, 112, 84, 0.35);
 }
 
 /* Sección inferior: plataforma en comunidad */
@@ -450,7 +458,7 @@
   min-height: 40px;
   margin-top: auto;
   padding: 8px 15px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   color: #2C8F87;
   background: var(--color-white);
   border: 1px solid #CDE9E5;

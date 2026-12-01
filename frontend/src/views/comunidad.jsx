@@ -12,22 +12,14 @@ import {
   Edit,
   Trash2,
   X,
-  Star,
   Search,
-  Users,
-  Lightbulb,
-  User,
-  Sparkles,
   Bell,
-  BookOpen,
-  Settings,
-  TrendingUp,
-  Clock,
-  HelpCircle,
   Hash,
   Reply,
   ThumbsUp,
   ArrowLeft,
+  Share2,
+  Plus,
 } from 'lucide-react';
 import '../styles/comunidad.css';
 
@@ -97,11 +89,12 @@ const addCommentOnce = (comments = [], incomingComment, position = "end") => {
 };
 
 const DISCOVER_OPTIONS = [
-  { id: 'paravos', label: 'Para vos', icon: Sparkles },
-  { id: 'recientes', label: 'Recientes', icon: Clock },
-  { id: 'populares', label: 'Más comentadas', icon: TrendingUp },
-  { id: 'preguntas', label: 'Preguntas', icon: HelpCircle },
-  { id: 'guardados', label: 'Guardados', icon: Bookmark },
+  { id: 'populares', label: 'Popular' },
+  { id: 'recientes', label: 'Recientes' },
+  { id: 'paravos', label: 'Para vos' },
+  { id: 'preguntas', label: 'Preguntas' },
+  { id: 'mias', label: 'Mis publicaciones' },
+  { id: 'guardados', label: 'Guardados' },
 ];
 
 const Comunidad = () => {
@@ -155,6 +148,20 @@ const Comunidad = () => {
   };
   const [selectedTags, setSelectedTags] = useState([]);
   const [selectedPostType, setSelectedPostType] = useState('');
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  useEffect(() => {
+    if (guardadosOnly) setActiveDiscover('guardados');
+  }, [guardadosOnly]);
+
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const closeMenu = (e) => {
+      if (!e.target.closest('.comunidad-post-menu')) setOpenMenuId(null);
+    };
+    document.addEventListener('click', closeMenu);
+    return () => document.removeEventListener('click', closeMenu);
+  }, [openMenuId]);
 
   useEffect(() => {
     try {
@@ -278,20 +285,6 @@ const Comunidad = () => {
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [expandedImage]);
-
-  const scrollToComposer = () => {
-    if (guardadosOnly) {
-      navigate('/comunidad');
-      setTimeout(() => {
-        composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        textareaRef.current?.focus();
-      }, 100);
-      return;
-    }
-
-    composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    textareaRef.current?.focus();
-  };
 
   const handlePublish = async () => {
     const text = (draft || '').trim();
@@ -603,12 +596,37 @@ const Comunidad = () => {
     }
   };
 
+  const handleShare = async (post) => {
+    const postUrl = `${window.location.origin}/comunidad/publicacion/${post._id || post.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Publicación de ${post.author || 'Comunidad'}`, text: post.text?.slice(0, 80), url: postUrl });
+      } else {
+        await navigator.clipboard.writeText(postUrl);
+        setNotification({ type: 'success', message: 'Enlace copiado al portapapeles' });
+        setTimeout(() => setNotification(null), 3000);
+      }
+    } catch {
+      // El usuario canceló el diálogo de compartir
+    }
+  };
+
+  const handleFabClick = () => {
+    if (guardadosOnly) navigate('/comunidad');
+    setIsComposerExpanded(true);
+    setTimeout(() => {
+      composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      textareaRef.current?.focus();
+    }, 50);
+  };
+
   const filteredPosts = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
     return posts
       .filter((post) => {
         // Filtro por vista de descubrimiento
         if (activeDiscover === 'guardados' && !post.saved) return false;
+        if (activeDiscover === 'mias' && post.author !== userName) return false;
         if (activeDiscover === 'preguntas' && post.postType !== 'pregunta' && post.postType !== 'recomendacion' && post.postType !== 'consulta') return false;
 
         // Filtro por etiqueta
@@ -632,131 +650,85 @@ const Comunidad = () => {
         if (orderBy === 'likes') return (b.likes || 0) - (a.likes || 0);
         return new Date(b.createdAt || b.date || Date.now()) - new Date(a.createdAt || a.date || Date.now());
       });
-  }, [posts, activeDiscover, activeTag, search, orderBy]);
+  }, [posts, activeDiscover, activeTag, search, orderBy, userName]);
 
   return (
     <div className={`comunidad-container${detailPostId ? ' is-detail' : ''}`}>
       <main className="comunidad-main">
-        {/* Redesigned Header */}
+        {/* Top bar: buscador + acciones */}
         {detailPostId && <h1 className="sr-only">Detalle de publicacion</h1>}
-        {!detailPostId && <header className="comunidad-header-redesigned">
-          <div className="comunidad-header-top">
-            <div className="comunidad-header-left">
-              <h1>Comunidad</h1>
+        {!detailPostId && (
+          <header className="comunidad-topbar">
+            <h1 className="sr-only">Comunidad</h1>
+            <div className="comunidad-topbar-search">
+              <Search size={18} className="comunidad-search-icon" />
+              <input
+                className="comunidad-search-input"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar en la comunidad..."
+                aria-label="Buscar publicaciones"
+              />
             </div>
-            <div className="comunidad-header-quick-actions">
+            <div className="comunidad-topbar-actions">
               <button
                 type="button"
-                onClick={scrollToComposer}
-                className="comunidad-quick-action-btn comunidad-publish-btn"
-                title="Nueva publicación"
-                aria-label="Nueva publicacion"
-              >
-                <Sparkles size={20} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveDiscover('guardados')}
-                className={`comunidad-quick-action-btn ${activeDiscover === 'guardados' ? 'active' : ''}`}
-                title="Guardados"
+                onClick={() => {
+                  setActiveDiscover('guardados');
+                  setActiveTag(null);
+                }}
+                className={`comunidad-topbar-btn ${activeDiscover === 'guardados' ? 'active' : ''}`}
+                title="Publicaciones guardadas"
                 aria-label="Publicaciones guardadas"
               >
                 <Bookmark size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
-                className="comunidad-quick-action-btn"
+                onClick={() => navigate('/notificaciones')}
+                className="comunidad-topbar-btn"
                 title="Notificaciones"
+                aria-label="Notificaciones"
               >
-                <Bell size={20} />
+                <Bell size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
-                className="comunidad-quick-action-btn"
-                title="Perfil"
+                className="comunidad-topbar-btn comunidad-topbar-avatar"
+                title="Mi perfil de Comunidad"
                 aria-label="Abrir mi perfil de Comunidad"
                 onClick={() => navigate(usuario?._id ? `/comunidad/usuarios/${usuario._id}` : '/perfil')}
               >
-                <div className="comunidad-header-avatar">
-                  {userInitials}
-                </div>
+                {userInitials}
               </button>
             </div>
-          </div>
-          <p className="comunidad-header-description">
-            Un espacio seguro para publicar preguntas, historias y recursos;
-            pensado para familias, personas con TEA y profesionales.
-          </p>
-        </header>}
-
-        {/* Discover Navigation */}
-        {!detailPostId && <section className="comunidad-discover-section">
-          <div className="comunidad-discover-tabs">
-            {DISCOVER_OPTIONS.map((option) => {
-              const Icon = option.icon;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveDiscover(option.id);
-                    setActiveCategory('todas');
-                    setActiveTag(null);
-                  }}
-                  className={`comunidad-discover-tab ${activeDiscover === option.id ? 'active' : ''}`}
-                >
-                  <Icon size={18} />
-                  <span>{option.label}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="comunidad-discover-search">
-            <Search size={18} className="comunidad-search-icon" />
-            <input
-              className="comunidad-search-input"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar en la comunidad..."
-              aria-label="Buscar publicaciones"
-            />
-          </div>
-        </section>}
-
-        {/* Topics Section */}
-        {!detailPostId && activeDiscover !== 'guardados' && (
-          <section className="comunidad-topics-section">
-            <div className="comunidad-topics-header">
-              <Hash size={16} />
-              <span>Explorar temas</span>
-            </div>
-            <div className="comunidad-topics-list">
-              <button
-                type="button"
-                onClick={() => setActiveTag(null)}
-                className={`comunidad-topic-chip ${!activeTag ? 'active' : ''}`}
-              >
-                Todos
-              </button>
-              {TAGS.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setActiveTag(tag)}
-                  className={`comunidad-topic-chip ${activeTag === tag ? 'active' : ''}`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </section>
+          </header>
         )}
+
+        {/* Pestañas del feed */}
+        {!detailPostId && <nav className="comunidad-tabs" aria-label="Secciones de la comunidad">
+          <div className="comunidad-discover-tabs">
+            {DISCOVER_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setActiveDiscover(option.id);
+                  setActiveTag(null);
+                }}
+                className={`comunidad-discover-tab ${activeDiscover === option.id ? 'active' : ''}`}
+              >
+                <span>{option.label}</span>
+              </button>
+            ))}
+          </div>
+        </nav>}
 
         {/* Main Feed Section */}
         <section className="comunidad-feed-redesigned">
           {/* Compact Composer Card */}
-          {!detailPostId && <article className="comunidad-composer-compact" ref={composerRef}>
+          {!detailPostId && !guardadosOnly && <article className="comunidad-composer-compact" ref={composerRef}>
             {!isComposerExpanded ? (
               <div
                 className="comunidad-composer-trigger"
@@ -967,33 +939,72 @@ const Comunidad = () => {
                               {getPostTypeLabel(post.postType)}
                             </span>
                           )}
+                          {post.category && (
+                            <span className="comunidad-post-category">
+                              {post.category}
+                            </span>
+                          )}
                         </div>
                       </div>
                       </Link>
                       <div className="comunidad-post-actions-header">
-                        {isPostOwner(post) && (
-                          <>
-                            <button
-                              onClick={() => handleEditPost(post)}
-                              className="comunidad-post-action-icon"
-                              title="Editar"
-                              aria-label="Editar publicacion"
-                            >
-                              <Edit size={18} aria-hidden="true" />
-                            </button>
-                            <button
-                              onClick={() => handleDeletePost(post._id || post.id)}
-                              className="comunidad-post-action-icon"
-                              title="Eliminar"
-                              aria-label="Eliminar publicacion"
-                            >
-                              <Trash2 size={18} aria-hidden="true" />
-                            </button>
-                          </>
-                        )}
-                        <button className="comunidad-post-action-icon" title="Más opciones" aria-label="Mas opciones">
-                          <MoreHorizontal size={20} aria-hidden="true" />
-                        </button>
+                        <div className="comunidad-post-menu">
+                          <button
+                            type="button"
+                            onClick={() => setOpenMenuId((prev) => (prev === (post._id || post.id) ? null : (post._id || post.id)))}
+                            className="comunidad-post-action-icon"
+                            title="Más opciones"
+                            aria-label="Mas opciones"
+                            aria-haspopup="menu"
+                            aria-expanded={openMenuId === (post._id || post.id)}
+                          >
+                            <MoreHorizontal size={20} aria-hidden="true" />
+                          </button>
+                          {openMenuId === (post._id || post.id) && (
+                            <div className="comunidad-post-menu-dropdown" role="menu">
+                              {isPostOwner(post) && (
+                                <>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      handleEditPost(post);
+                                    }}
+                                    className="comunidad-post-menu-item"
+                                  >
+                                    <Edit size={16} aria-hidden="true" />
+                                    Editar
+                                  </button>
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      handleDeletePost(post._id || post.id);
+                                    }}
+                                    className="comunidad-post-menu-item comunidad-post-menu-item--danger"
+                                  >
+                                    <Trash2 size={16} aria-hidden="true" />
+                                    Eliminar
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setOpenMenuId(null);
+                                  handleShare(post);
+                                }}
+                                className="comunidad-post-menu-item"
+                              >
+                                <Share2 size={16} aria-hidden="true" />
+                                Compartir
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1059,6 +1070,14 @@ const Comunidad = () => {
                     >
                       <MessageCircle size={20} />
                       Comentar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleShare(post)}
+                      className="comunidad-action-btn"
+                    >
+                      <Share2 size={20} />
+                      Compartir
                     </button>
                     <button
                       type="button"
@@ -1218,6 +1237,35 @@ const Comunidad = () => {
             )}
           </section>
 
+        {/* Categories Section */}
+        {!detailPostId && activeDiscover !== 'guardados' && (
+          <section className="comunidad-topics-section">
+            <div className="comunidad-topics-header">
+              <Hash size={16} />
+              <span>Explorar temas</span>
+            </div>
+            <div className="comunidad-topics-list">
+              <button
+                type="button"
+                onClick={() => setActiveTag(null)}
+                className={`comunidad-topic-chip ${!activeTag ? 'active' : ''}`}
+              >
+                Todos
+              </button>
+              {TAGS.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveTag(tag)}
+                  className={`comunidad-topic-chip ${activeTag === tag ? 'active' : ''}`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Edit Modal */}
         {showEditModal && editingPost && (
           <div className="comunidad-edit-modal">
@@ -1376,6 +1424,13 @@ const Comunidad = () => {
             </button>
             <img src={expandedImage.src} alt={expandedImage.alt} />
           </div>
+        )}
+
+        {!detailPostId && !guardadosOnly && (
+          <button type="button" className="comunidad-fab" onClick={handleFabClick}>
+            <Plus size={22} aria-hidden="true" />
+            Nueva publicación
+          </button>
         )}
 
         {/* Notification */}

@@ -3,7 +3,7 @@ import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLanding from "../components/AuthLanding.jsx";
 import EmergencyMode from "../components/EmergencyMode";
-import { AlertTriangle, MapPin, Wind, User, ArrowRight, BookOpen, Stethoscope, Frown, Meh, Smile, Laugh, MessageSquare, ClipboardCheck } from "lucide-react";
+import { AlertTriangle, MapPin, Wind, User, ArrowRight, BookOpen, Stethoscope, Frown, Meh, Smile, Laugh, MessageSquare, ClipboardCheck, CalendarDays } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
   getTipoUsuario,
@@ -32,8 +32,9 @@ const QUICK_ACTIONS = [
     description: "Herramientas para tu bienestar",
     to: "/tecnicas",
     icon: Wind,
-    iconColor: "#287F79",
-    color: "#EAF8F6",
+    iconColor: "#EC7054",
+    iconBg: "#FDF0EC",
+    arrowColor: "#EC7054",
   },
   {
     id: "mapa",
@@ -41,8 +42,9 @@ const QUICK_ACTIONS = [
     description: "Lugares inclusivos cerca tuyo",
     to: "/mapa",
     icon: MapPin,
-    iconColor: "#2B8FD9",
-    color: "#EAF5FE",
+    iconColor: "#59C2BA",
+    iconBg: "#E7F5F3",
+    arrowColor: "#59C2BA",
   },
   {
     id: "prepararme",
@@ -50,8 +52,9 @@ const QUICK_ACTIONS = [
     description: "Checklists para tus actividades",
     to: "/checklist",
     icon: ClipboardCheck,
-    iconColor: "#C85E46",
-    color: "#FDF0EC",
+    iconColor: "#D9A406",
+    iconBg: "#FFF7D6",
+    arrowColor: "#D9A406",
   },
   {
     id: "informacion",
@@ -59,8 +62,9 @@ const QUICK_ACTIONS = [
     description: "Aprendé y descubrí más",
     to: "/informacion-autismo",
     icon: BookOpen,
-    iconColor: "#961E67",
-    color: "#F9EDF4",
+    iconColor: "#43A1F2",
+    iconBg: "#EAF5FF",
+    arrowColor: "#43A1F2",
   },
 ];
 
@@ -228,10 +232,11 @@ const Home = () => {
     <div className="home-page-new">
       <div className="home-container-new">
         {/* 1. Header Compacto */}
-        <header className="home-header-new">
+        <header className="home-header-new home-welcome">
           <div className="home-header-content">
-            <h1>Hola, {usuarioActual?.nombre || usuario?.nombre || 'bienvenida'} 👋</h1>
-            <p className="home-header-subtitle">AutiSi te acompaña con herramientas, espacios y recursos para tu día.</p>
+            <h1>¡Hola, {(usuarioActual?.nombre || usuario?.nombre || 'bienvenida').split(' ')[0]}! 👋</h1>
+            <p className="home-header-subtitle">¿Cómo podemos acompañarte hoy?</p>
+            <p className="home-welcome-description">Encontrá herramientas, información y espacios pensados para acompañarte en cada momento.</p>
           </div>
           <div className="home-header-actions">
             {isSignedIn && (
@@ -262,17 +267,16 @@ const Home = () => {
                   className="home-quick-action-card"
                   onClick={() => navigate(action.to)}
                   aria-label={`${action.title}. ${action.description}`}
-                  style={{ backgroundColor: action.color }}
                   role="listitem"
                 >
-                  <div className="home-quick-action-icon" style={{ color: action.iconColor }}>
+                  <div className="home-quick-action-icon" style={{ color: action.iconColor, backgroundColor: action.iconBg }}>
                     <ActionIcon size={28} className="home-quick-action-icon-svg" aria-hidden="true" />
                   </div>
                   <div className="home-quick-action-content">
                     <h3>{action.title}</h3>
                     <p>{action.description}</p>
                   </div>
-                  <ArrowRight size={16} className="home-quick-action-arrow" aria-hidden="true" />
+                  <ArrowRight size={16} className="home-quick-action-arrow" style={{ color: action.arrowColor }} aria-hidden="true" />
                 </button>
               );
             })}
@@ -399,6 +403,7 @@ const Home = () => {
               ))}
             </div>
             <div className="home-day-empty">
+              <span className="home-day-empty-icon"><CalendarDays size={18} aria-hidden="true" /></span>
               <p>Todavía no hay rutinas programadas.</p>
               <span>Si vas a salir, podés preparar una checklist para organizarte.</span>
               <button type="button" className="home-day-checklist-link" onClick={() => navigate('/checklist')}>Preparar una actividad <ArrowRight size={15} /></button>
@@ -413,8 +418,8 @@ const Home = () => {
           </div>
           <div className="home-discovery-list" role="list">
             {[
-              { id: 'comunidad', title: 'Comunidad', description: 'Compartí experiencias y encontrá compañía.', to: '/comunidad', icon: MessageSquare, color: '#43A1F2', background: '#EAF5FE' },
-              { id: 'profesionales', title: 'Profesionales', description: 'Explorá perfiles y opciones de acompañamiento.', to: '/profesionales', icon: Stethoscope, color: '#287F79', background: '#EAF8F6' },
+              { id: 'comunidad', title: 'Comunidad', description: 'Compartí experiencias y encontrá compañía.', to: '/comunidad', icon: MessageSquare, color: '#43A1F2' },
+              { id: 'profesionales', title: 'Profesionales', description: 'Explorá perfiles y opciones de acompañamiento.', to: '/profesionales', icon: Stethoscope, color: '#43A1F2' },
             ].map((item) => {
               const IconComponent = item.icon;
               return (

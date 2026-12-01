@@ -118,7 +118,29 @@ button.configuration-option:hover { border-color: #C6DFEF; box-shadow: 0 4px 12p
 .configuration-action.is-danger { border-color: #F1DCD9; background: #FFF8F6; color: #B95548; }
 .configuration-action.is-danger:hover { background: #FFF0ED; }
 .configuration-account-description { margin: 0; color: #667D96; font-size: var(--font-size-meta); line-height: 1.5; }
-.configuration-account-card.is-pending { background: #FBFCFD; }
+.configuration-password-form { display: grid; width: 100%; gap: 10px; }
+.configuration-password-field { display: grid; gap: 4px; }
+.configuration-password-field span { color: #334B64; font-size: var(--font-size-meta); font-weight: 600; }
+.configuration-password-field input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid #E3EAF0;
+  border-radius: 9px;
+  background: #fff;
+  color: #334B64;
+  font: inherit;
+  font-size: var(--font-size-meta);
+  box-sizing: border-box;
+}
+.configuration-password-field input:focus { outline: none; border-color: #9CCDF2; box-shadow: 0 0 0 3px rgba(67, 161, 242, .12); }
+.configuration-password-message { margin: 0; font-size: var(--font-size-meta); line-height: 1.4; }
+.configuration-password-message.success { color: #2E7F78; }
+.configuration-password-message.error { color: #B95548; }
+.configuration-password-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.configuration-action.is-secondary { border-color: #E3EAF0; background: #fff; color: #647C99; }
+.configuration-action.is-secondary:hover { background: #F5F7F9; }
+.configuration-action:disabled { opacity: .6; cursor: wait; }
 
 @media (max-width: 950px) {
   .configuration-options-grid,

@@ -325,7 +325,6 @@ const TecnicasAutorregulacion = () => {
 
         <header className="tech-page-header">
           <h1>Técnicas</h1>
-          <p>Un espacio para descubrir herramientas de autorregulación que acompañen tus necesidades.</p>
         </header>
 
         {!showCatalog ? (
@@ -335,6 +334,7 @@ const TecnicasAutorregulacion = () => {
               <div className="tech-section-head">
                 <span className="tech-eyebrow">ELEGÍ POR DÓNDE EMPEZAR</span>
                 <h2 id="needs-title">¿Qué necesitás en este momento?</h2>
+                <p className="tech-needs-mobile-desc">Elegí una opción para encontrar una herramienta que te acompañe.</p>
               </div>
               <div className="need-orb-grid">
                 {opcionesAyuda.map((opcion) => {
@@ -354,6 +354,22 @@ const TecnicasAutorregulacion = () => {
                   );
                 })}
               </div>
+            </section>
+
+            {/* Acceso a la biblioteca */}
+            <section className="tech-section tech-library-entry" aria-labelledby="library-title">
+              <div className="tech-section-head">
+                <span className="tech-eyebrow">BIBLIOTECA</span>
+                <h2 id="library-title">Explorar todas las técnicas</h2>
+                <p>Buscá por nombre o recorré el catálogo por categoría.</p>
+              </div>
+              <form className="tech-search-wrapper" onSubmit={(event) => { event.preventDefault(); setShowFavs(false); setFiltroActivo('todas'); setShowCatalog(true); }}>
+                <div className="library-search-entry">
+                  <Search size={18} aria-hidden="true" />
+                  <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar una técnica por nombre..." aria-label="Buscar técnicas por nombre" />
+                </div>
+                <button type="submit" className="tech-search-btn"><Search size={16} aria-hidden="true" />Buscar</button>
+              </form>
             </section>
 
             {/* Favoritas */}
@@ -438,19 +454,6 @@ const TecnicasAutorregulacion = () => {
               </ol>
             </section>
 
-            {/* Acceso a la biblioteca */}
-            <section className="tech-section tech-library-entry" aria-labelledby="library-title">
-              <div className="tech-section-head">
-                <span className="tech-eyebrow">BIBLIOTECA</span>
-                <h2 id="library-title">Explorar todas las técnicas</h2>
-                <p>Buscá por nombre o recorré el catálogo por categoría.</p>
-              </div>
-              <form className="library-search-entry" onSubmit={(event) => { event.preventDefault(); setShowFavs(false); setFiltroActivo('todas'); setShowCatalog(true); }}>
-                <Search size={18} aria-hidden="true" />
-                <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar una técnica por nombre..." aria-label="Buscar técnicas por nombre" />
-                <button type="submit">Explorar biblioteca <ArrowRight size={16} /></button>
-              </form>
-            </section>
           </div>
         ) : (
           <>

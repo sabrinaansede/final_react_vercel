@@ -71,7 +71,7 @@
   text-align: center;
 }
 .lugares-guardados-state p { max-width: 460px; margin: 0; font-size: 14px; line-height: 1.55; }
-.lugares-guardados-state h2 { margin: 2px 0 0; color: #1b2a4a; font-size: 18px; font-weight: 650; }
+.lugares-guardados-state h2 { margin: 2px 0 0; color: #1b2a4a; font-size: var(--font-size-h2); font-weight: 650; }
 .lugares-guardados-state > button,
 .lugares-guardados-state--error button {
   min-height: 42px;
@@ -97,7 +97,7 @@
 .lugar-guardado-photo { display: block; width: 100%; height: 180px; object-fit: cover; }
 .lugar-guardado-content { display: flex; min-width: 0; flex-direction: column; padding: 18px; }
 .lugar-guardado-title-row { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.lugar-guardado-title-row h2 { min-width: 0; margin: 0; color: #1b2a4a; font-size: 17px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.lugar-guardado-title-row h2 { min-width: 0; margin: 0; color: #1b2a4a; font-size: var(--font-size-h3); font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
 .lugar-guardado-title-row svg { flex: 0 0 auto; color: #961e67; }
 .lugar-guardado-address { display: flex; min-width: 0; align-items: flex-start; gap: 7px; margin: 9px 0 0; color: #667085; font-size: 13px; line-height: 1.45; }
 .lugar-guardado-address svg { flex: 0 0 auto; margin-top: 1px; color: #43a1f2; }

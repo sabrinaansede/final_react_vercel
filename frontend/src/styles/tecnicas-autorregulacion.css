@@ -49,7 +49,7 @@
 .tech-page-header h1 {
   margin: 0 0 4px;
   color: #43A1F2;
-  font-size: var(--font-size-h2);
+  font-size: var(--font-size-h1);
   font-weight: var(--font-weight-bold);
   letter-spacing: -.02em;
   line-height: var(--line-height-section);
@@ -96,8 +96,8 @@
 .tech-needs .tech-section-head h2 {
   margin-top: 0;
   color: #444443;
-  font-size: var(--font-size-h1);
-  line-height: var(--line-height-title);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-section);
 }
 
 .tech-needs .tech-needs-mobile-desc {
@@ -148,9 +148,9 @@
   gap: 8px;
   min-width: 0;
   padding: 16px 14px 16px;
-  border: 0;
+  border: 1px solid #E4EDF3;
   border-radius: var(--radius-lg);
-  background: var(--need-surface);
+  background: #FFFFFF;
   color: inherit;
   font: inherit;
   text-align: center;
@@ -177,8 +177,8 @@
   place-items: center;
   border-radius: 50%;
   color: var(--need-accent);
-  background: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, .10);
+  background: var(--need-surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
   transition: transform .3s ease, box-shadow .3s ease;
 }
 
@@ -1338,4 +1338,680 @@
   .tech-search-btn svg {
     display: inline;
   }
+}
+
+/* ── Landing v2: acción rápida ──────────────────── */
+
+.tecnicas-container-new {
+  padding-top: 16px;
+}
+
+@media (min-width: 768px) {
+  .tecnicas-container-new {
+    padding-top: 32px;
+  }
+}
+
+.tech-landing-header h1 {
+  margin: 0 0 4px;
+  color: #3B9DF8;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.tech-landing-subtitle {
+  margin: 0;
+  color: #64748B;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.tech-landing-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.tech-landing-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 232, 240, .9);
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  color: #94A3B8;
+}
+
+.tech-landing-search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #334155;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.tech-landing-search-field input::placeholder {
+  color: #94A3B8;
+}
+
+.tech-landing-search-btn {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #3B9DF8;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.tech-landing-search-btn:hover {
+  background: #2E7BB8;
+}
+
+@media (min-width: 768px) {
+  .tech-landing-header h1 {
+    font-size: 30px;
+  }
+
+  .tech-landing-subtitle {
+    font-size: 15px;
+  }
+
+  .tech-landing-search-btn {
+    height: 44px;
+    padding: 0 26px;
+    font-size: 14px;
+  }
+}
+
+/* ── Grilla de 6 necesidades ────────────────────── */
+
+.tech-discovery {
+  gap: 0;
+}
+
+.tech-landing-needs {
+  margin-top: 28px;
+}
+
+.tech-tools {
+  margin-top: 36px;
+}
+
+.tech-calm-card {
+  margin: 32px 0 24px;
+}
+
+@media (min-width: 768px) {
+  .tech-landing-needs {
+    margin-top: 32px;
+  }
+
+  .tech-tools {
+    margin-top: 40px;
+  }
+
+  .tech-calm-card {
+    margin-top: 40px;
+    margin-bottom: 24px;
+  }
+}
+
+.tech-landing-needs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.tech-need-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(226, 232, 240, .8);
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+}
+
+.tech-need-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(59, 157, 248, .6);
+  background: rgba(240, 249, 255, .4);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .08);
+}
+
+.tech-need-card.is-active {
+  border-color: #3B9DF8;
+  background: rgba(240, 249, 255, .8);
+  box-shadow: 0 0 0 2px rgba(59, 157, 248, .2);
+}
+
+.tech-need-slot,
+.tech-tool-slot {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tech-need-slot {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 2px dashed #BFDBFE;
+  background: rgba(240, 249, 255, .5);
+}
+
+.tech-need-slot::after {
+  content: "+";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3B9DF8;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.tech-tool-slot {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 2px dashed var(--tool-slot-border, rgba(148, 163, 184, .5));
+  background: var(--tool-slot-bg, rgba(255, 255, 255, .85));
+}
+
+.tech-tool-slot::after {
+  content: "+";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tool-slot-fg, #94A3B8);
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.tech-need-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tech-need-title {
+  color: #1E293B;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tech-need-desc {
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Slots pastel por necesidad */
+.tech-need-card--calmarme .tech-need-slot { border-color: #BFDBFE; background: rgba(240, 249, 255, .5); }
+.tech-need-card--calmarme .tech-need-slot::after { color: #3B9DF8; }
+.tech-need-card--estimulos .tech-need-slot { border-color: #99F6E4; background: rgba(240, 253, 250, .6); }
+.tech-need-card--estimulos .tech-need-slot::after { color: #0D9488; }
+.tech-need-card--moverme .tech-need-slot { border-color: #FED7AA; background: rgba(255, 247, 237, .6); }
+.tech-need-card--moverme .tech-need-slot::after { color: #EA580C; }
+.tech-need-card--descansar .tech-need-slot { border-color: #E9D5FF; background: rgba(250, 245, 255, .6); }
+.tech-need-card--descansar .tech-need-slot::after { color: #8B5CF6; }
+.tech-need-card--concentrarme .tech-need-slot { border-color: #FDE68A; background: rgba(255, 251, 235, .6); }
+.tech-need-card--concentrarme .tech-need-slot::after { color: #D97706; }
+.tech-need-card--sentidos .tech-need-slot { border-color: #A7F3D0; background: rgba(236, 253, 245, .6); }
+.tech-need-card--sentidos .tech-need-slot::after { color: #059669; }
+
+@media (min-width: 640px) {
+  .tech-landing-needs-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .tech-landing-needs-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+
+/* ── Herramientas prácticas ─────────────────────── */
+
+.tech-tools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tech-tools-head h2 {
+  margin: 0;
+  color: #1E293B;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.tech-tools-status {
+  margin: 0;
+  padding: 24px 0;
+  color: #64748B;
+  font-size: 14px;
+  text-align: center;
+}
+
+.tech-tools-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .tech-tools-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .tech-tools-head h2 {
+    font-size: 20px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .tech-tools-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tech-tool-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 190px;
+  padding: 16px;
+  border: 1px solid rgba(226, 232, 240, .7);
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.tech-tool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, .1);
+}
+
+@media (min-width: 768px) {
+  .tech-tool-card {
+    padding: 20px;
+  }
+}
+
+.tech-tool-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.tech-tool-meta {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tech-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tool-pill-bg, #F1F5F9);
+  color: var(--tool-pill-fg, #475569);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tech-tool-fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .85);
+  color: #64748B;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.tech-tool-fav:hover {
+  background: #FFFFFF;
+  color: #EC7054;
+}
+
+.tech-tool-fav.is-fav {
+  color: #EC7054;
+}
+
+.tech-tool-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tech-tool-body strong {
+  color: #1E293B;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tech-tool-body span {
+  color: #64748B;
+  font-size: 12px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tech-tool-ideal {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  font-style: normal;
+}
+
+.tech-tool-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tool-accent, #3B9DF8);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.tech-tool-link:hover {
+  text-decoration: underline;
+}
+
+.tech-tool-cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #3B9DF8;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: filter .18s ease, transform .18s ease;
+}
+
+.tech-tool-cta:hover {
+  filter: brightness(.92);
+}
+
+/* ── Tarjeta de cierre: Espacio de Calma ────────── */
+
+.tech-calm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #E0F2FE;
+  border-radius: 24px;
+  background: rgba(240, 249, 255, .9);
+}
+
+.tech-calm-copy strong {
+  display: block;
+  color: #1E293B;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tech-calm-copy p {
+  margin: 4px 0 0;
+  color: #64748B;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tech-calm-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #3B9DF8;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.tech-calm-btn:hover {
+  background: #2E7BB8;
+}
+
+@media (min-width: 640px) {
+  .tech-calm-card {
+    flex-direction: row;
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+
+/* ── Tarjeta protagonista: acompañamiento del momento ── */
+
+.tech-featured-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 24px;
+  background: #3B9DF8;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(59, 157, 248, .25);
+}
+
+.tech-featured-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tech-featured-slot {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  border: 2px dashed rgba(255, 255, 255, .6);
+  background: rgba(255, 255, 255, .15);
+}
+
+.tech-featured-slot::after {
+  content: "+";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: rgba(255, 255, 255, .8);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.tech-featured-copy {
+  min-width: 0;
+}
+
+.tech-featured-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.tech-featured-title {
+  display: block;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tech-featured-desc {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, .9);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tech-featured-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #2B8AE2;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+
+.tech-featured-btn:hover {
+  background: #F0F9FF;
+}
+
+@media (min-width: 768px) {
+  .tech-featured-card {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
+    padding: 24px;
+  }
+
+  .tech-featured-title {
+    font-size: 20px;
+  }
+
+  .tech-featured-desc {
+    font-size: 14px;
+  }
+}
+
+/* ── Encabezado de sección "Explorá a tu ritmo" ── */
+
+.tech-tools-heading {
+  min-width: 0;
+}
+
+.tech-tools-sub {
+  margin: 4px 0 0;
+  color: #64748B;
+  font-size: 13px;
+  line-height: 1.45;
 }

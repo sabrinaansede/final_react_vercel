@@ -110,11 +110,11 @@ const Profesionales = () => {
 
   const specialtyFilters = [
     { name: 'Psicología', icon: Brain, color: '#43A1F2', background: '#EDF7FF', border: '#C6E4FF' },
-    { name: 'Fonoaudiología', icon: Mic, color: '#299C94', background: '#EAF9F7', border: '#BDEDE8' },
-    { name: 'Terapia Ocupacional', icon: HandHeart, color: '#D96A50', background: '#FFF0ED', border: '#FFD6CC' },
-    { name: 'Psicomotricidad', icon: Activity, color: '#8862AE', background: '#F3EAF8', border: '#E1CEE9' },
-    { name: 'Psicopedagogía', icon: GraduationCap, color: '#388E76', background: '#E8F5E9', border: '#C8E6C9' },
-    { name: 'Neuropediatría', icon: Stethoscope, color: '#B64E7B', background: '#FCEAF1', border: '#F4CADB' },
+    { name: 'Fonoaudiología', icon: Mic, color: '#2FA8A0', background: '#EAF9F7', border: '#BDEDE8' },
+    { name: 'Terapia Ocupacional', icon: HandHeart, color: '#EC7054', background: '#FFF0ED', border: '#FFD6CC' },
+    { name: 'Psicomotricidad', icon: Activity, color: '#B07C0F', background: '#FBF3DF', border: '#F0DFC0' },
+    { name: 'Psicopedagogía', icon: GraduationCap, color: '#2E7BB8', background: '#EAF5FF', border: '#C6E4FF' },
+    { name: 'Neuropediatría', icon: Stethoscope, color: '#B95B3E', background: '#FDF0EC', border: '#F3D9CF' },
   ]
   return (
     <section className="profesionales-page-new">
@@ -124,16 +124,17 @@ const Profesionales = () => {
           {/* Encabezado */}
           <header className="profesionales-header-new">
             <div className="header-text-new">
-              <span className="discovery-eyebrow-new"><Sparkles size={14} /> NUESTRA RED</span>
+              <span className="discovery-eyebrow-new"><Sparkles size={14} /> ACOMPAÑAMIENTO</span>
               <h1>Profesionales</h1>
               <p>Encontrá especialistas que comprenden, acompañan y respetan las distintas formas de ser y sentir.</p>
             </div>
-            <button type="button" className="header-cta-new" onClick={() => document.getElementById('resultados-profesionales')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-              Conocer más <ArrowRight size={16} />
-            </button>
           </header>
 
           {/* Buscador principal */}
+          <form
+            className="prof-search-wrapper"
+            onSubmit={(event) => event.preventDefault()}
+          >
           <div className={`search-bar-new ${showAdvancedFilters ? 'search-bar-expanded-new' : ''}`}>
             <Search size={19} />
             <input
@@ -145,6 +146,7 @@ const Profesionales = () => {
             />
             <button
               className="filter-toggle-new"
+              type="button"
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             >
               <Filter size={18} />
@@ -152,6 +154,8 @@ const Profesionales = () => {
               {activeFilterCount > 0 && <span className="filter-count-new">{activeFilterCount}</span>}
             </button>
           </div>
+          <button type="submit" className="prof-search-btn">Buscar</button>
+          </form>
 
           {/* Filtros avanzados integrados en el flujo de la página */}
           {showAdvancedFilters && (
@@ -161,34 +165,52 @@ const Profesionales = () => {
           </div>
 
           <div className="filter-group-new">
-            <label htmlFor="filtro-provincia">Provincia</label>
-            <select id="filtro-provincia" value={filters.provincia} onChange={(e) => setFilters({ ...filters, provincia: e.target.value })}>
-              <option value="">Todas</option><option value="CABA">CABA</option><option value="Buenos Aires">Buenos Aires</option><option value="Córdoba">Córdoba</option><option value="Santa Fe">Santa Fe</option><option value="Mendoza">Mendoza</option>
-            </select>
+            <label>Especialidad</label>
+            <div className="filter-chips-new">
+              {specialtyFilters.map(({ name }) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={`filter-chip-new ${filters.especialidad === name ? 'selected' : ''}`}
+                  onClick={() => setFilters({ ...filters, especialidad: filters.especialidad === name ? '' : name })}
+                  aria-pressed={filters.especialidad === name}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="filter-group-new">
-            <label htmlFor="filtro-localidad">Localidad</label>
-            <select id="filtro-localidad" value={filters.localidad} onChange={(e) => setFilters({ ...filters, localidad: e.target.value })}>
-              <option value="">Todas</option><option value="CABA">CABA</option><option value="Rosario">Rosario</option><option value="Córdoba">Córdoba</option><option value="Mendoza">Mendoza</option>
-            </select>
+            <label>Modalidad de atención</label>
+            <div className="filter-chips-new">
+              {[['presencial', 'Presencial'], ['virtual', 'Online'], ['ambas', 'Ambas']].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={`filter-chip-new ${filters.modalidad === value ? 'selected' : ''}`}
+                  onClick={() => setFilters({ ...filters, modalidad: filters.modalidad === value ? '' : value })}
+                  aria-pressed={filters.modalidad === value}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="filter-group-new">
-            <label htmlFor="filtro-especialidad">Especialidad</label>
-            <select id="filtro-especialidad" value={filters.especialidad} onChange={(e) => setFilters({ ...filters, especialidad: e.target.value })}>
-              <option value="">Todas</option>{specialtyFilters.map(({ name }) => <option key={name} value={name}>{name}</option>)}
-            </select>
-          </div>
-          <div className="filter-group-new">
-            <label htmlFor="filtro-modalidad">Modalidad de atención</label>
-            <select id="filtro-modalidad" value={filters.modalidad} onChange={(e) => setFilters({ ...filters, modalidad: e.target.value })}>
-              <option value="">Todas</option><option value="presencial">Presencial</option><option value="virtual">Online</option><option value="ambas">Ambas</option>
-            </select>
-          </div>
-          <div className="filter-group-new">
-            <label htmlFor="filtro-obra-social">Obra social</label>
-            <select id="filtro-obra-social" value={filters.obraSocial} onChange={(e) => setFilters({ ...filters, obraSocial: e.target.value })}>
-              <option value="">Todas</option><option value="particular">Particular</option><option value="prepaga">Prepaga</option><option value="osde">OSDE</option><option value="galeno">Galeno</option>
-            </select>
+            <label>Disponibilidad</label>
+            <div className="filter-chips-new">
+              {[['semana', 'Lunes a viernes'], ['finde', 'Fines de semana']].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={`filter-chip-new ${filters.disponibilidad === value ? 'selected' : ''}`}
+                  onClick={() => setFilters({ ...filters, disponibilidad: filters.disponibilidad === value ? '' : value })}
+                  aria-pressed={filters.disponibilidad === value}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="filter-group-new">
             <label>Valoración mínima</label>
@@ -202,16 +224,47 @@ const Profesionales = () => {
             <p className="filter-hint-new">{filters.valoracionMin ? `${filters.valoracionMin}+ estrellas` : 'Todas las valoraciones'}</p>
           </div>
           <div className="filter-group-new">
-            <label>Disponibilidad</label>
-            <div className="checkbox-group-new">
-              <label className="checkbox-item-new"><input type="checkbox" checked={filters.disponibilidad === 'semana'} onChange={(e) => setFilters({ ...filters, disponibilidad: e.target.checked ? 'semana' : '' })} /><span>Lunes a viernes</span></label>
-              <label className="checkbox-item-new"><input type="checkbox" checked={filters.disponibilidad === 'finde'} onChange={(e) => setFilters({ ...filters, disponibilidad: e.target.checked ? 'finde' : '' })} /><span>Fines de semana</span></label>
+            <label>Obra social</label>
+            <div className="filter-chips-new">
+              {[['particular', 'Particular'], ['prepaga', 'Prepaga'], ['osde', 'OSDE'], ['galeno', 'Galeno']].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={`filter-chip-new ${filters.obraSocial === value ? 'selected' : ''}`}
+                  onClick={() => setFilters({ ...filters, obraSocial: filters.obraSocial === value ? '' : value })}
+                  aria-pressed={filters.obraSocial === value}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
           <div className="filter-group-new">
-            <label htmlFor="filtro-precio">Rango de honorarios</label>
-            <select id="filtro-precio" value={filters.rangoPrecio} onChange={(e) => setFilters({ ...filters, rangoPrecio: e.target.value })}>
-              <option value="">Todos</option><option value="0-3000">Hasta $3.000</option><option value="3000-5000">$3.000 - $5.000</option><option value="5000-8000">$5.000 - $8.000</option><option value="8000+">Más de $8.000</option>
+            <label>Rango de honorarios</label>
+            <div className="filter-chips-new">
+              {[['', 'Todos'], ['0-3000', 'Hasta $3.000'], ['3000-5000', '$3.000 - $5.000'], ['5000-8000', '$5.000 - $8.000'], ['8000+', 'Más de $8.000']].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value || 'todos'}
+                  className={`filter-chip-new ${filters.rangoPrecio === value ? 'selected' : ''}`}
+                  onClick={() => setFilters({ ...filters, rangoPrecio: value })}
+                  aria-pressed={filters.rangoPrecio === value}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="filter-group-new">
+            <label htmlFor="filtro-provincia">Provincia</label>
+            <select id="filtro-provincia" value={filters.provincia} onChange={(e) => setFilters({ ...filters, provincia: e.target.value })}>
+              <option value="">Todas</option><option value="CABA">CABA</option><option value="Buenos Aires">Buenos Aires</option><option value="Córdoba">Córdoba</option><option value="Santa Fe">Santa Fe</option><option value="Mendoza">Mendoza</option>
+            </select>
+          </div>
+          <div className="filter-group-new">
+            <label htmlFor="filtro-localidad">Localidad</label>
+            <select id="filtro-localidad" value={filters.localidad} onChange={(e) => setFilters({ ...filters, localidad: e.target.value })}>
+              <option value="">Todas</option><option value="CABA">CABA</option><option value="Rosario">Rosario</option><option value="Córdoba">Córdoba</option><option value="Mendoza">Mendoza</option>
             </select>
           </div>
           <div className="filters-actions-new">
@@ -222,12 +275,17 @@ const Profesionales = () => {
           )}
 
           <section className="specialties-section-new" id="especialidades-profesionales" aria-label="Especialidades">
-            <div className="specialties-heading-new">
-              <span className="specialties-eyebrow-new">ESPECIALIDADES</span>
-              <h2>Encontrá el acompañamiento ideal</h2>
-              <p>Explorá las especialidades y filtrá los profesionales que mejor se adapten a lo que necesitás.</p>
-            </div>
             <div className="specialties-row-new">
+              <button
+                type="button"
+                className={`specialty-chip-new ${!filters.especialidad ? 'selected' : ''}`}
+                style={{ '--specialty-color': '#43A1F2', '--specialty-bg': '#EAF5FF', '--specialty-border': '#C6E4FF' }}
+                onClick={() => setFilters({ ...filters, especialidad: '' })}
+                aria-pressed={!filters.especialidad}
+              >
+                <span className="specialty-chip-icon-wrap"><Sparkles size={15} strokeWidth={1.8} /></span>
+                <span className="specialty-chip-label">Todas</span>
+              </button>
               {specialtyFilters.map(({ name, icon: Icon, color, background, border }) => (
                 <button
                   type="button"
@@ -247,7 +305,6 @@ const Profesionales = () => {
           </section>
 
           <section className="professional-guidance-wide-new">
-            <div className="guidance-icon-new"><Heart size={19} /></div>
             <div className="guidance-copy-new">
               <h2>¿No sabés qué buscar?</h2>
               <p>Explorá nuestras especialidades y encontrá el acompañamiento ideal.</p>

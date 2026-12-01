@@ -42,9 +42,19 @@
   text-transform: uppercase;
 }
 
+.autisi-plus-includes-label {
+  display: block;
+  margin: 4px 0 10px;
+  color: #6B7280;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
 .autisi-plus-heading h1 {
   margin: 10px 0 8px;
-  color: #444443;
+  color: var(--color-brand);
   font-size: var(--font-size-h1);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-title);
@@ -204,9 +214,9 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 22px 0 6px;
+  margin: 5px 0 6px;
   color: var(--color-brand);
-  font-size: 27px;
+  font-size: 20px;
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
 }
@@ -614,6 +624,6 @@
   }
 
   .autisi-plus-price {
-    font-size: 24px;
+    font-size: 20px;
   }
 }

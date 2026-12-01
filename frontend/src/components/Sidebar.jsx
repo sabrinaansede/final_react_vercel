@@ -17,13 +17,16 @@ const Sidebar = () => {
     navigate("/login", { replace: true });
   };
 
-  const regularNavItems = [
+  const regularMainItems = [
     { id: 'home', label: 'Inicio', icon: Home, path: '/' },
     { id: 'mapa', label: 'Mapa', icon: MapPin, path: '/mapa' },
     { id: 'comunidad', label: 'Comunidad', icon: MessageCircle, path: '/comunidad' },
     { id: 'informacion', label: 'Información', icon: Info, path: '/informacion-autismo' },
     { id: 'tecnicas', label: 'Técnicas', icon: Lightbulb, path: '/tecnicas' },
     { id: 'autisi-plus', label: 'AutiSi Plus', icon: Star, path: '/autisi-plus' },
+  ];
+
+  const regularToolItems = [
     { id: 'checklist', label: 'Checklist', icon: CheckSquare, path: '/checklist' },
     { id: 'profesionales', label: 'Profesionales', icon: Users, path: '/profesionales' },
   ];
@@ -45,7 +48,22 @@ const Sidebar = () => {
     { id: 'settings', label: 'Configuración', icon: Settings, path: '/configuracion' },
   ];
 
-  const navItems = isParent ? parentNavItems : regularNavItems;
+  const navItems = isParent ? parentNavItems : [...regularMainItems, ...regularToolItems];
+
+  const renderNavLink = (item) => {
+    const Icon = item.icon;
+    return (
+      <NavLink
+        key={item.id}
+        to={item.path}
+        end={item.path === '/'}
+        className={({ isActive }) => `sidebar-link${isNavItemActive(item, isActive) ? ' active' : ''}`}
+      >
+        <Icon size={20} className="sidebar-link-icon" />
+        <span>{item.label}</span>
+      </NavLink>
+    );
+  };
 
   const isNavItemActive = (item, isRouteActive) => {
     if (!isParent) return isRouteActive;
@@ -74,20 +92,15 @@ const Sidebar = () => {
 
       <nav className={`sidebar-nav${isParent ? ' sidebar-nav-parent' : ''}`} aria-label="Navegación principal">
         {isParent && <span className="sidebar-section-label">Principal</span>}
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.id}
-              to={item.path}
-              end={item.path === '/'}
-              className={({ isActive }) => `sidebar-link${isNavItemActive(item, isActive) ? ' active' : ''}`}
-            >
-              <Icon size={20} className="sidebar-link-icon" />
-              <span>{item.label}</span>
-            </NavLink>
-          );
-        })}
+        {isParent
+          ? navItems.map(renderNavLink)
+          : (
+            <>
+              {regularMainItems.map(renderNavLink)}
+              <div className="sidebar-divider" role="separator" />
+              {regularToolItems.map(renderNavLink)}
+            </>
+          )}
 
         {isParent && (
           <div className="sidebar-secondary-group">
@@ -117,15 +130,18 @@ const Sidebar = () => {
 
         {user && !isParent ? (
           <>
-            <NavLink to="/notificaciones" className="sidebar-link">
-              <Bell size={20} className="sidebar-link-icon" />
-              <span>Notificaciones</span>
-            </NavLink>
-            <NavLink to="/perfil" className="sidebar-link">
-              <User size={20} className="sidebar-link-icon" />
-              <span>Perfil</span>
-            </NavLink>
-            <button onClick={handleLogout} className="sidebar-link sidebar-link-logout">
+            <div className="sidebar-bottom-group">
+              <div className="sidebar-divider" role="separator" />
+              <NavLink to="/notificaciones" className="sidebar-link">
+                <Bell size={20} className="sidebar-link-icon" />
+                <span>Notificaciones</span>
+              </NavLink>
+              <NavLink to="/perfil" className="sidebar-link">
+                <User size={20} className="sidebar-link-icon" />
+                <span>Perfil</span>
+              </NavLink>
+            </div>
+            <button onClick={handleLogout} className="sidebar-link sidebar-link-logout sidebar-logout-bottom">
               <LogOut size={20} className="sidebar-link-icon" />
               <span>Salir</span>
             </button>

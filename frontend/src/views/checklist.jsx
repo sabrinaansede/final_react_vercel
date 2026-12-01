@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate, useLocation } from "react-router-dom";
 import { CheckSquare, Check, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
 import "../styles/checklist.css";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -106,6 +107,8 @@ const getItemId = (item) => item?.id || item?._id;
 
 const ChecklistPersonalizado = () => {
   const { user, token } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [checklists, setChecklists] = useState([]);
   const [selectedChecklist, setSelectedChecklist] = useState(null);
   const [showChecklistForm, setShowChecklistForm] = useState(false);
@@ -202,6 +205,17 @@ const ChecklistPersonalizado = () => {
   useEffect(() => {
     loadChecklists();
   }, [user?._id, user?.id]);
+
+  useEffect(() => {
+    const guideId = location.state?.openGuideId;
+    if (!guideId || loading) return;
+    const target = checklists.find((c) => String(getChecklistId(c)) === String(guideId));
+    if (target) {
+      openChecklist(target);
+      navigate(location.pathname, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checklists, loading, location.state]);
 
   const handleCreateChecklist = async (e) => {
     e.preventDefault();
@@ -346,6 +360,25 @@ const ChecklistPersonalizado = () => {
     }
   };
 
+  const handleResetChecklist = async () => {
+    try {
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = (selectedChecklist.items || []).map((item) => ({
+        ...item,
+        completado: false,
+      }));
+      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
+      setChecklists((prev) =>
+        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
+      );
+      setSelectedChecklist(response.data);
+      persistActiveChecklist(response.data);
+    } catch (error) {
+      console.error("Error al reiniciar checklist:", error);
+      setErrorMsg(error.response?.data?.message || "Error al reiniciar la guía.");
+    }
+  };
+
   const handleEditTask = (item) => {
     setTaskToEdit(item);
     setItemFormData({
@@ -468,8 +501,6 @@ const ChecklistPersonalizado = () => {
   const getStyleForChecklist = (checklist) =>
     CATEGORY_STYLES[checklist.categoria] || CATEGORY_STYLES.personal;
 
-  const getColorForChecklist = (checklist) => getStyleForChecklist(checklist).colorIcono;
-
   const openChecklist = (checklist) => {
     setSelectedChecklist(checklist);
     persistActiveChecklist(checklist);
@@ -522,7 +553,7 @@ const ChecklistPersonalizado = () => {
                         <div className="categoria-content-checklist">
                           <h2 className="categoria-title-checklist" style={{ color: style.colorIcono }}>{checklist.nombre}</h2>
                           <p className="categoria-description-checklist">
-                            {style.label} · {items.length} {items.length === 1 ? "paso" : "pasos"}
+                            {items.length} {items.length === 1 ? "paso" : "pasos"}
                           </p>
 
                           <div className="categoria-progress-checklist">
@@ -552,7 +583,6 @@ const ChecklistPersonalizado = () => {
                             <span className="status-dot"></span>
                             {getStatusLabel(checklist)}
                           </div>
-                          <ChevronRight size={18} className="categoria-arrow-checklist" aria-hidden="true" />
                         </div>
                       </button>
 
@@ -640,8 +670,8 @@ const ChecklistPersonalizado = () => {
             <div className="checklist-progress-section-mobile">
               <div className="checklist-progress-info-mobile">
                 <span className="checklist-progress-text-mobile">
-                  {(selectedChecklist.items || []).filter((i) => i.completado).length}/
-                  {(selectedChecklist.items || []).length} completados
+                  {(selectedChecklist.items || []).filter((i) => i.completado).length} de{" "}
+                  {(selectedChecklist.items || []).length} pasos listos
                 </span>
                 <span className="checklist-progress-percentage-mobile">
                   {getCompletionPercentage(selectedChecklist)}%
@@ -667,7 +697,6 @@ const ChecklistPersonalizado = () => {
                 </div>
               ) : (
                 (selectedChecklist.items || []).map((item) => {
-                  const checklistColor = getColorForChecklist(selectedChecklist);
                   const itemId = getItemId(item);
                   return (
                     <div
@@ -678,26 +707,33 @@ const ChecklistPersonalizado = () => {
                         className="checklist-task-main"
                         onClick={() => handleToggleItem(itemId)}
                       >
-                        <div className="checklist-task-checkbox-mobile">
-                          <div
-                            className={`checkbox-circle ${item.completado ? "checked" : ""}`}
-                            style={{
-                              borderColor: item.completado ? checklistColor : "#D1D5DB",
-                              backgroundColor: item.completado ? checklistColor : "transparent",
-                            }}
-                          >
-                            {item.completado && <Check size={14} strokeWidth={3} style={{ color: "white" }} aria-hidden="true" />}
-                          </div>
-                        </div>
-                        <div className="checklist-task-content-mobile">
-                          <h3 className={`checklist-task-title-mobile ${item.completado ? "completed" : ""}`}>
+                        <span className="checklist-task-pictogram" aria-hidden="true">
+                          {item.pictogramUrl ? (
+                            <img src={item.pictogramUrl} alt="" className="checklist-task-pictogram-img" />
+                          ) : (
+                            <Plus size={18} className="checklist-task-pictogram-plus" />
+                          )}
+                        </span>
+                        <span className="checklist-task-content-mobile">
+                          <span className={`checklist-task-title-mobile ${item.completado ? "completed" : ""}`}>
                             {item.nombre}
-                          </h3>
-                          <p className={`checklist-task-description-mobile ${item.completado ? "completed" : ""}`}>
-                            {item.descripcion || "Tarea del checklist"}
-                          </p>
-                        </div>
+                          </span>
+                          {item.descripcion ? (
+                            <span className={`checklist-task-description-mobile ${item.completado ? "completed" : ""}`}>
+                              {item.descripcion}
+                            </span>
+                          ) : null}
+                        </span>
                       </div>
+                      <button
+                        type="button"
+                        className={`checklist-task-check ${item.completado ? "checked" : ""}`}
+                        onClick={() => handleToggleItem(itemId)}
+                        aria-pressed={Boolean(item.completado)}
+                        aria-label={item.completado ? `Desmarcar ${item.nombre}` : `Marcar ${item.nombre} como completado`}
+                      >
+                        {item.completado && <Check size={16} strokeWidth={3} aria-hidden="true" />}
+                      </button>
                       <div className="checklist-task-actions">
                         <button
                           className="task-menu-btn"
@@ -743,11 +779,16 @@ const ChecklistPersonalizado = () => {
                 <div className="completion-icon-mobile">
                   <CheckSquare size={48} aria-hidden="true" />
                 </div>
-                <h3 className="completion-title-mobile">¡Checklist completada!</h3>
-                <p className="completion-message-mobile">Completaste todos los pasos.</p>
-                <button className="back-to-checklists-btn-mobile" onClick={() => setSelectedChecklist(null)}>
-                  Volver a Mis Checklists
-                </button>
+                <h3 className="completion-title-mobile">¡Guía completada!</h3>
+                <p className="completion-message-mobile">Todo listo por ahora.</p>
+                <div className="completion-actions-mobile">
+                  <button className="back-to-checklists-btn-mobile" onClick={() => navigate('/')}>
+                    Volver al inicio
+                  </button>
+                  <button className="completion-restart-btn-mobile" onClick={handleResetChecklist}>
+                    Reiniciar guía
+                  </button>
+                </div>
               </div>
             )}
 

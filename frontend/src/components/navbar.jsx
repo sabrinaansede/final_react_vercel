@@ -122,6 +122,14 @@ const Navbar = () => {
             <div className="mobile-drawer-brand">
               <img src={logo} alt="AutiSi" className="mobile-drawer-logo" />
             </div>
+            <button
+              type="button"
+              className="mobile-drawer-close"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Cerrar menú de navegación"
+            >
+              <X size={22} aria-hidden="true" />
+            </button>
           </div>
           {isAdmin && (
             <NavLink to="/admin" className="nav-link mobile-nav-item mobile-nav-item--admin" onClick={() => setMobileMenuOpen(false)} aria-label="Panel de administración">
@@ -153,6 +161,7 @@ const Navbar = () => {
             <Star size={20} aria-hidden="true" />
             <span>AutiSi Plus</span>
           </NavLink>
+          <div className="mobile-drawer-divider" role="separator" />
           <NavLink to="/checklist" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Checklist personalizado">
             <CheckSquare size={20} aria-hidden="true" />
             <span>Checklist</span>
@@ -167,7 +176,8 @@ const Navbar = () => {
                 <User size={20} aria-hidden="true" />
                 <span>Perfil</span>
               </NavLink>
-              <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="nav-button danger" aria-label="Cerrar sesión">
+              <div className="mobile-drawer-divider" role="separator" />
+              <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="nav-button danger mobile-drawer-logout" aria-label="Cerrar sesión">
                 Salir
               </button>
             </>

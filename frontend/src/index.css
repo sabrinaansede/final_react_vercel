@@ -107,9 +107,9 @@
   /* Tipografía — Inter y escala semántica (móvil primero) */
   --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  --font-size-h1: 26px;          /* Título de página */
-  --font-size-h2: 20px;          /* Título de sección */
-  --font-size-h3: 17px;          /* Título de tarjeta o subsección */
+  --font-size-h1: 24px;          /* Título de página */
+  --font-size-h2: 18px;          /* Título de sección */
+  --font-size-h3: 16px;          /* Título de tarjeta o subsección */
   --font-size-subtitle: 16px;    /* Subtítulos y textos destacados */
   --font-size-body: 15px;        /* Texto principal */
   --font-size-meta: 13px;        /* Descripciones y metadatos */
@@ -172,9 +172,9 @@
 @media (min-width: 768px) {
   :root {
     --font-size-h1: 30px;
-    --font-size-h2: 23px;
-    --font-size-h3: 19px;
-    --font-size-subtitle: 17px;
+    --font-size-h2: 20px;
+    --font-size-h3: 18px;
+    --font-size-subtitle: 16px;
     --font-size-body: 16px;
     --font-size-meta: 14px;
     --font-size-label: 13px;
@@ -254,21 +254,24 @@ body {
   line-height: var(--line-height-text);
 }
 
-/* Escala de encabezados uniforme en todas las vistas de la aplicación. */
-#root h1 {
-  font-size: var(--font-size-h1);
-  line-height: var(--line-height-title);
-}
+/* Escala de encabezados uniforme en todas las vistas de la aplicación.
+   Va en @layer base para que las clases de componente puedan sobreescribirla. */
+@layer base {
+  #root h1 {
+    font-size: var(--font-size-h1);
+    line-height: var(--line-height-title);
+  }
 
-#root h2 {
-  font-size: var(--font-size-h2);
-  line-height: var(--line-height-section);
-}
+  #root h2 {
+    font-size: var(--font-size-h2);
+    line-height: var(--line-height-section);
+  }
 
-#root h3,
-#root h4 {
-  font-size: var(--font-size-h3);
-  line-height: var(--line-height-card-title);
+  #root h3,
+  #root h4 {
+    font-size: var(--font-size-h3);
+    line-height: var(--line-height-card-title);
+  }
 }
 
 a { color: var(--color-brand); text-decoration: none; }
@@ -333,8 +336,8 @@ a:hover { text-decoration: underline; }
 /* Layout con sidebar en desktop */
 .app-main--with-sidebar {
   padding-top: 0;
-  margin-left: 260px;
-  width: calc(100% - 260px);
+  margin-left: 240px;
+  width: calc(100% - 240px);
 }
 
 /* Ajustar max-width de contenedores cuando hay sidebar */
@@ -934,7 +937,7 @@ body {
     position: fixed;
     inset: 0;
     background: rgba(11, 22, 38, 0.35);
-    z-index: 999;
+    z-index: 1100;
   }
 
   .nav-links.mobile-open {
@@ -943,21 +946,63 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    bottom: 0;
-    width: 320px;
+    height: 100dvh;
+    width: 280px;
     max-width: 100vw;
     background: #fff;
     box-sizing: border-box;
-    padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom));
+    padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom));
     box-shadow: 10px 0 30px rgba(0, 0, 0, 0.12);
-    border-radius: 0 0 12px 0;
-    gap: 8px;
+    gap: 4px;
     overflow-y: auto;
     overscroll-behavior: contain;
     animation: slideLeft 0.28s ease;
-    z-index: 1000;
+    z-index: 1200;
   }
-  .mobile-drawer-header{ display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid #eef2f7;margin-bottom:4px;padding-left:0; flex: 0 0 auto; }
+
+  .mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 4px 14px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #EEF2F7;
+    flex: 0 0 auto;
+  }
+
+  .mobile-drawer-brand { display: flex; align-items: center; min-width: 0; }
+
+  .mobile-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #E4EDF3;
+    border-radius: 10px;
+    background: #fff;
+    color: #647C99;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background .18s ease, color .18s ease;
+  }
+
+  .mobile-drawer-close:hover { background: #F0F7FE; color: #43A1F2; }
+
+  .mobile-drawer-divider {
+    height: 1px;
+    margin: 6px 6px;
+    background: #EEF2F7;
+    flex: 0 0 auto;
+  }
+
+  .mobile-drawer-logout {
+    margin-top: auto;
+    width: 100%;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
 
   /* Force left alignment for drawer text */
   .nav-links.mobile-open,
@@ -967,46 +1012,53 @@ body {
     text-align: left;
   }
 
-  .mobile-drawer-header{ justify-content: flex-start; }
-
-  .mobile-drawer-header{
-    display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #eef2f7;margin-bottom:12px
-  }
-
-  .mobile-drawer-logo{height:84px;width:auto;max-width:220px;object-fit:contain;display:block}
+  .mobile-drawer-logo{height:76px;width:auto;max-width:200px;object-fit:contain;display:block}
 
   .mobile-user-name{font-weight:800;color:var(--color-ink);font-size:16px}
 
   .mobile-user-actions{display:flex;flex-direction:column;gap:6px}
 
   /* Mobile drawer items: left-aligned with icons */
-  .nav-links.mobile-open { align-items: flex-start; padding-left: 8px }
+  .nav-links.mobile-open { align-items: stretch; }
   .nav-links.mobile-open .mobile-nav-item {
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 12px;
+    gap: 10px;
     min-height: 44px;
-    padding: 8px 10px;
+    padding: 9px 12px;
     color: #0f172a;
+    font-size: 14px;
     text-align: left;
-    border-radius: 8px;
+    border-radius: 12px;
     width: 100%;
     box-sizing: border-box;
   }
 
+  .nav-links.mobile-open .nav-link { font-size: 14px; border-radius: 12px; }
+
   .nav-links.mobile-open .mobile-nav-item svg {
     color: var(--color-ink);
     flex-shrink: 0;
-    width: 22px;
-    height: 22px;
-    margin-left: 4px;
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
   }
+
+  .nav-links.mobile-open .mobile-nav-item.active,
+  .nav-links.mobile-open .nav-link.active {
+    background: #EAF5FF;
+    color: #2E7BB8;
+    font-weight: 600;
+  }
+
+  .nav-links.mobile-open .mobile-nav-item.active svg,
+  .nav-links.mobile-open .nav-link.active svg { color: #2E7BB8; }
 
   .nav-links.mobile-open .mobile-nav-item span { flex: 1; display: block }
 
-  .nav-links.mobile-open .mobile-nav-item:hover { background: #f8fafc }
+  .nav-links.mobile-open .mobile-nav-item:hover { background: #F5F9FD; }
 
   .nav-links.mobile-open .mobile-nav-item--admin {
     margin-bottom: 4px;
@@ -1014,13 +1066,6 @@ body {
     background: rgba(67, 161, 242, 0.07);
     color: #267cc3;
     font-weight: 600;
-  }
-
-  .nav-links.mobile-open > .nav-button {
-    flex: 0 0 auto;
-    min-height: 44px;
-    margin-top: 0;
-    padding: 8px 10px;
   }
 
   @media (max-height: 620px) {
@@ -1230,3 +1275,10 @@ body {
 .menu-item.active { background: #eaf4ff; border-color: #d9ecff; color: var(--color-brand); }
 .menu-row { display: grid; gap: 6px; margin: 6px 0; }
 .menu-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+/* Mobile: logo a la izquierda y hamburguesa a la derecha */
+@media (max-width: 768px) {
+  .navbar-inner { justify-content: space-between; }
+  .navbar-brand { order: 0; margin: 0; }
+  .mobile-menu-button { order: 1; margin-left: auto; }
+}

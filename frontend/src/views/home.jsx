@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLanding from "../components/AuthLanding.jsx";
-import EmergencyMode from "../components/EmergencyMode";
-import { AlertTriangle, MapPin, Wind, User, ArrowRight, BookOpen, Stethoscope, Frown, Meh, Smile, Laugh, MessageSquare, ClipboardCheck, CalendarDays } from "lucide-react";
+import { MapPin, Wind, User, ArrowRight, BookOpen, Stethoscope, ImagePlus, MessageSquare, ClipboardCheck, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
   getTipoUsuario,
@@ -19,10 +18,11 @@ import "../styles/home.css";
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
 const MOODS = [
-  { id: "muy-mal", icon: Frown, label: "Mal" },
-  { id: "asi-asi", icon: Meh, label: "Más o menos" },
-  { id: "bien", icon: Smile, label: "Bien" },
-  { id: "genial", icon: Laugh, label: "Genial" },
+  { id: "sobrecargado", label: "Sobrecargado/a", bg: "#FFE4E6", accent: "#FB7185" },
+  { id: "cansado", label: "Cansado/a", bg: "#E0E7FF", accent: "#818CF8" },
+  { id: "tranquilo", label: "Tranquilo/a", bg: "#D1FAE5", accent: "#34D399" },
+  { id: "bien", label: "Bien", bg: "#E0F2FE", accent: "#38BDF8" },
+  { id: "energia", label: "Con energía", bg: "#FEF3C7", accent: "#FBBF24" },
 ];
 
 const QUICK_ACTIONS = [
@@ -75,11 +75,16 @@ const Home = () => {
   const [usuario, setUsuario] = useState(null);
   const [activeChecklist, setActiveChecklist] = useState(null);
   const [estadoAnimo, setEstadoAnimo] = useState(null);
-  const [emergencyModeOpen, setEmergencyModeOpen] = useState(false);
   const [personasACargo] = useState([]);
   const [personaSeleccionada, setPersonaSeleccionada] = useState("");
   const [moodError, setMoodError] = useState("");
   const [moodSaving, setMoodSaving] = useState(false);
+  const [selectedDayIndex, setSelectedDayIndex] = useState(() => new Date().getDay());
+  const [dayPlans, setDayPlans] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("homeDayPlans") || "{}"); } catch { return {}; }
+  });
+  const [showDayPicker, setShowDayPicker] = useState(false);
+  const [availableGuides, setAvailableGuides] = useState(null);
 
   // Generar días de la semana
   const getWeekDays = () => {
@@ -94,6 +99,7 @@ const Home = () => {
       const date = new Date(startOfWeek);
       date.setDate(startOfWeek.getDate() + i);
       days.push({
+        index: i,
         dayName: dayNames[i],
         dayNumber: date.getDate(),
         isToday: date.toDateString() === today.toDateString(),
@@ -140,7 +146,6 @@ const Home = () => {
 
   const checklistItems = Array.isArray(activeChecklist?.items) ? activeChecklist.items : [];
   const checklistCompleted = checklistItems.filter((item) => item.completado).length;
-  const checklistProgress = checklistItems.length ? Math.round((checklistCompleted / checklistItems.length) * 100) : 0;
   const hasChecklistInProgress = checklistItems.length > 0 && checklistCompleted < checklistItems.length;
   const isGuest = Boolean(guestMode);
   const isSignedIn = Boolean(usuario) && !guestMode;
@@ -156,6 +161,42 @@ const Home = () => {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
+
+  const persistDayPlans = (plans) => {
+    setDayPlans(plans);
+    try { localStorage.setItem("homeDayPlans", JSON.stringify(plans)); } catch {}
+  };
+
+  const openDayPicker = async () => {
+    setShowDayPicker(true);
+    if (availableGuides !== null) return;
+    try {
+      const uid = user?._id || user?.id || usuario?._id || usuario?.id;
+      if (uid && token) {
+        const res = await axios.get(`${API_URL}/api/checklists/usuario/${uid}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setAvailableGuides(Array.isArray(res.data) ? res.data : []);
+      } else {
+        setAvailableGuides([]);
+      }
+    } catch {
+      setAvailableGuides([]);
+    }
+  };
+
+  const assignGuideToDay = (guide) => {
+    const guideId = String(guide._id || guide.id);
+    const plans = { ...dayPlans };
+    const list = plans[selectedDayIndex] || [];
+    if (!list.some((g) => String(g.id) === guideId)) {
+      plans[selectedDayIndex] = [...list, { id: guideId, nombre: guide.nombre }];
+      persistDayPlans(plans);
+    }
+    setShowDayPicker(false);
+  };
+
+  const selectedDayGuides = dayPlans[selectedDayIndex] || [];
 
   useEffect(() => {
     const loadBienestar = async () => {
@@ -283,20 +324,56 @@ const Home = () => {
           </div>
         </section>
 
-        {hasChecklistInProgress && (
-          <section className="home-checklist-resume" aria-labelledby="home-checklist-resume-title">
-            <div className="home-checklist-resume-icon"><ClipboardCheck size={21} /></div>
-            <div className="home-checklist-resume-content">
-              <span className="home-secondary-eyebrow">Continuá con tu actividad</span>
-              <h2 id="home-checklist-resume-title">{activeChecklist.nombre || 'Tu checklist'}</h2>
-              <p>{checklistCompleted} de {checklistItems.length} tareas completadas · {checklistItems.length - checklistCompleted} pendientes</p>
-              <div className="home-checklist-progress" role="progressbar" aria-valuenow={checklistProgress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progreso: ${checklistProgress}%`}>
-                <span style={{ width: `${checklistProgress}%` }} />
+        {hasChecklistInProgress && (() => {
+          const pendingSteps = checklistItems.filter((item) => !item.completado);
+          const currentStep = pendingSteps[0];
+          const futureSteps = pendingSteps.slice(1, 3);
+          return (
+            <section className="home-guide-card" aria-labelledby="home-checklist-resume-title">
+              <div className="home-guide-context">
+                <span className="home-guide-eyebrow">Guía en curso</span>
+                <h2 id="home-checklist-resume-title" className="home-guide-title">
+                  {activeChecklist.nombre || 'Tu checklist'}
+                </h2>
+                <p className="home-guide-status">
+                  {checklistCompleted} de {checklistItems.length} pasos listos
+                </p>
+                <p className="home-guide-next">
+                  Próximo paso: <strong>{currentStep?.nombre || '—'}</strong>
+                </p>
               </div>
-            </div>
-            <button type="button" className="home-checklist-resume-action" onClick={() => navigate('/checklist')}>Continuar <ArrowRight size={16} /></button>
-          </section>
-        )}
+
+              <div className="home-guide-timeline" aria-hidden="true">
+                {currentStep && (
+                  <>
+                    <div className="home-guide-step-current">
+                      <span className="home-guide-now-chip">¡AHORA!</span>
+                      <span className="home-guide-slot home-guide-slot-current">
+                        <Plus size={22} />
+                      </span>
+                      <span className="home-guide-step-name">{currentStep.nombre || 'Paso'}</span>
+                    </div>
+                    {futureSteps.map((step, index) => (
+                      <React.Fragment key={step.id || step._id || index}>
+                        <span className="home-guide-arrow">→</span>
+                        <div className="home-guide-step-future">
+                          <span className="home-guide-slot home-guide-slot-future">
+                            <Plus size={20} />
+                          </span>
+                          <span className="home-guide-step-future-name">{step.nombre || 'Paso'}</span>
+                        </div>
+                      </React.Fragment>
+                    ))}
+                  </>
+                )}
+              </div>
+
+              <button type="button" className="home-guide-action" onClick={() => navigate('/checklist')}>
+                Ver guía completa <ArrowRight size={18} />
+              </button>
+            </section>
+          );
+        })()}
 
         {/* 3. Bienestar emocional según el perfil */}
         {showMoodPanel && (
@@ -347,24 +424,33 @@ const Home = () => {
               </p>
             )}
             {(showPersonalMood || personasACargo.length > 0) && (
-              <div className="home-mood-row" role="radiogroup" aria-labelledby="home-mood-title">
+              <div className="home-mood-grid" role="radiogroup" aria-labelledby="home-mood-title">
                 {MOODS.map((mood) => {
-                  const MoodIcon = mood.icon;
+                  const isActive = estadoAnimo?.id === mood.id;
                   return (
                     <button
                       key={mood.id}
                       type="button"
-                      className={`home-mood-btn ${estadoAnimo?.id === mood.id ? "is-active" : ""}`}
+                      className={`home-mood-card${isActive ? " is-active" : ""}`}
+                      style={{ "--mood-bg": mood.bg, "--mood-accent": mood.accent }}
                       onClick={() => guardarEstadoAnimo(mood)}
                       disabled={moodSaving}
-                      aria-pressed={estadoAnimo?.id === mood.id}
+                      aria-pressed={isActive}
                       aria-label={`Estado de ánimo: ${mood.label}`}
                     >
-                      <MoodIcon size={24} aria-hidden="true" />
-                      <span>{mood.label}</span>
+                      <span className="home-mood-card-dot" aria-hidden="true" />
+                      <span className="home-mood-card-media" aria-hidden="true">
+                        <ImagePlus size={22} />
+                      </span>
+                      <span className="home-mood-card-label">{mood.label}</span>
                     </button>
                   );
                 })}
+              </div>
+            )}
+            {estadoAnimo && (
+              <div className="home-mood-response" data-mood={estadoAnimo.id} role="status" aria-live="polite">
+                {/* Slot: mensaje empático según el estado seleccionado */}
               </div>
             )}
             {moodError && <p className="home-mood-error">{moodError}</p>}
@@ -384,29 +470,103 @@ const Home = () => {
 
         {/* 4. Mi día */}
         <section className="home-my-day-section" aria-labelledby="my-day-title">
-          <div className="section-header-new">
+          <div className="section-header-new home-my-day-header">
             <h2 id="my-day-title">Mi día</h2>
             <p className="section-subtitle-new">Una mirada rápida a tu semana</p>
           </div>
           <div className="home-my-day-card">
-            <div className="home-calendar-days compact" role="list" aria-label="Calendario semanal">
-              {weekDays.map((day) => (
-                <div
-                  key={day.dayName}
-                  className={`home-calendar-day ${day.isToday ? 'is-today' : ''}`}
-                  role="listitem"
-                  aria-label={`${day.dayName} ${day.dayNumber}${day.isToday ? ', hoy' : ''}`}
-                >
-                  <span className="home-calendar-day-name">{day.dayName}</span>
-                  <span className="home-calendar-day-number">{day.dayNumber}</span>
-                </div>
-              ))}
+            <div className="home-week-strip" role="list" aria-label="Días de la semana">
+              {weekDays.map((day) => {
+                const hasGuides = (dayPlans[day.index] || []).length > 0;
+                const isSelected = day.index === selectedDayIndex;
+                return (
+                  <button
+                    key={day.dayName}
+                    type="button"
+                    role="listitem"
+                    className={`home-week-day ${isSelected ? 'is-selected' : ''} ${day.isToday ? 'is-today' : ''}`}
+                    onClick={() => { setSelectedDayIndex(day.index); setShowDayPicker(false); }}
+                    aria-pressed={isSelected}
+                    aria-label={`${day.dayName} ${day.dayNumber}${day.isToday ? ', hoy' : ''}`}
+                  >
+                    <span className="home-week-day-name">{day.dayName}</span>
+                    <span className="home-week-day-number">{day.dayNumber}</span>
+                    <span className={`home-week-day-dot${hasGuides ? ' has-guides' : ''}`} aria-hidden="true" />
+                  </button>
+                );
+              })}
             </div>
-            <div className="home-day-empty">
-              <span className="home-day-empty-icon"><CalendarDays size={18} aria-hidden="true" /></span>
-              <p>Todavía no hay rutinas programadas.</p>
-              <span>Si vas a salir, podés preparar una checklist para organizarte.</span>
-              <button type="button" className="home-day-checklist-link" onClick={() => navigate('/checklist')}>Preparar una actividad <ArrowRight size={15} /></button>
+
+            <div className="home-day-panel">
+              {showDayPicker ? (
+                <div className="home-day-picker">
+                  <p className="home-day-picker-title">Elegí una guía para este día</p>
+                  {availableGuides === null ? (
+                    <p className="home-day-picker-empty">Cargando guías…</p>
+                  ) : availableGuides.length === 0 ? (
+                    <p className="home-day-picker-empty">Todavía no tenés guías creadas.</p>
+                  ) : (
+                    <div className="home-day-picker-list">
+                      {availableGuides.map((guide) => (
+                        <button
+                          key={guide._id || guide.id}
+                          type="button"
+                          className="home-day-picker-item"
+                          onClick={() => assignGuideToDay(guide)}
+                        >
+                          <span className="home-day-guide-slot"><Plus size={18} /></span>
+                          <span className="home-day-guide-info">
+                            <strong>{guide.nombre}</strong>
+                            <small>{(guide.items || []).length} pasos</small>
+                          </span>
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="home-day-picker-actions">
+                    <button type="button" className="home-day-picker-create" onClick={() => navigate('/checklist')}>
+                      <Plus size={15} aria-hidden="true" /> Crear nueva guía
+                    </button>
+                    <button type="button" className="home-day-picker-cancel" onClick={() => setShowDayPicker(false)}>
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              ) : selectedDayGuides.length > 0 ? (
+                <div className="home-day-guides">
+                  {selectedDayGuides.map((guide) => (
+                    <div key={guide.id} className="home-day-guide-card">
+                      <span className="home-day-guide-slot"><Plus size={20} /></span>
+                      <span className="home-day-guide-info">
+                        <strong>{guide.nombre}</strong>
+                        <small>Guía visual de anticipación</small>
+                      </span>
+                      <button
+                        type="button"
+                        className="home-day-guide-open"
+                        onClick={() => navigate('/checklist', { state: { openGuideId: guide.id } })}
+                      >
+                        Abrir guía →
+                      </button>
+                    </div>
+                  ))}
+                  <button type="button" className="home-day-add-more" onClick={openDayPicker}>
+                    <Plus size={15} aria-hidden="true" /> Agregar otra guía
+                  </button>
+                </div>
+              ) : (
+                <div className="home-day-empty-card">
+                  <span className="home-day-empty-slot"><Plus size={16} /></span>
+                  <div className="home-day-empty-copy">
+                    <h3>Tu día está despejado por ahora</h3>
+                    <p>Si vas a salir o tenés una actividad, podés anticiparla paso a paso.</p>
+                  </div>
+                  <button type="button" className="home-day-prepare-btn" onClick={openDayPicker}>
+                    + Preparar actividad
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -440,26 +600,21 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Secondary Section - Emergency */}
-        {isSignedIn && (
-          <button
-            type="button"
-            className="home-emergency-btn"
-            onClick={() => setEmergencyModeOpen(true)}
-            aria-label="Necesito ayuda - Acceder al modo de emergencia"
-          >
-            <AlertTriangle size={22} aria-hidden="true" />
-            <span>
-              <strong>Modo de emergencia</strong>
-              <small>Acceso rápido si necesitás ayuda</small>
-            </span>
-          </button>
-        )}
+        {/* Banner Espacio de Calma */}
+        <button
+          type="button"
+          className="home-calm-banner"
+          onClick={() => navigate('/espacio-calma')}
+          aria-label="Ir a Espacio de Calma"
+        >
+          <span className="home-calm-slot" aria-hidden="true"><Plus size={18} /></span>
+          <span className="home-calm-copy">
+            <strong>Espacio de Calma</strong>
+            <small>Herramientas suaves para acompañarte cuando lo necesites.</small>
+          </span>
+          <span className="home-calm-action">Ir a Espacio de Calma →</span>
+        </button>
       </div>
-
-      {!isGuest && (
-        <EmergencyMode isOpen={emergencyModeOpen} onClose={() => setEmergencyModeOpen(false)} />
-      )}
     </div>
   );
 };

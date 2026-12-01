@@ -2513,7 +2513,7 @@
   box-shadow: 0 24px 70px rgba(15, 23, 42, .24);
 }
 .map-review-delete-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.map-review-delete-heading h2 { margin: 0; color: #334155; font-size: 19px; font-weight: 700; }
+.map-review-delete-heading h2 { margin: 0; color: #334155; font-size: var(--font-size-h3); font-weight: 700; }
 .map-review-delete-heading p { margin: 9px 0 0; color: #64748B; font-size: 14px; line-height: 1.55; }
 .map-review-delete-heading strong { color: #334155; }
 .map-review-delete-close { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; color: #64748B; cursor: pointer; }
@@ -3324,3 +3324,194 @@
 .mpd-sensory-card--iluminacion .mpd-sensory-tags em { background: #FBF2E1; color: #A96E12; }
 .mpd-sensory-card--afluencia .mpd-sensory-tags em { background: #FDF0EC; color: #B95B3E; }
 .mpd-sensory-card--accesibilidad .mpd-sensory-tags em { background: #E7F5F3; color: #2FA8A0; }
+
+/* ===== Rediseño cálido: pins pastel ===== */
+.marker-circle {
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(15, 35, 60, 0.16);
+}
+.marker-circle svg { width: 20px; height: 20px; }
+.marker-professional { background: #EAF4FC; }
+.marker-professional svg { color: #2E7BB8; }
+.marker-space { background: #E7F5F3; }
+.marker-space svg { color: #2FA8A0; }
+.marker-activity { background: #FBF2E1; }
+.marker-activity svg { color: #A96E12; }
+.marker-service { background: #FDF0EC; }
+.marker-service svg { color: #B95B3E; }
+.marker-default { background: #F1F5F9; }
+.marker-default svg { color: #64748B; }
+.leaflet-marker-icon.selected .marker-circle {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px rgba(67, 161, 242, 0.35), 0 4px 12px rgba(15, 35, 60, 0.18);
+}
+
+/* ===== Filtros sensoriales rápidos ===== */
+.map-sensory-chips {
+  position: absolute;
+  z-index: 1000;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.map-sensory-chips::-webkit-scrollbar { display: none; }
+.map-sensory-chip {
+  flex: 0 0 auto;
+  border: 1px solid #DCE7F2;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  padding: 7px 14px;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.map-sensory-chip:hover { transform: translateY(-1px); border-color: #9CC8F2; }
+
+.map-sensory-chip--silencioso.active { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+.map-sensory-chip--luz-tenue.active { background: #FFFBEB; border-color: #FDE68A; color: #B45309; }
+.map-sensory-chip--poca-gente.active { background: #EEF2FF; border-color: #C7D2FE; color: #4338CA; }
+.map-sensory-chip--espacio-calma.active { background: #FFF1F2; border-color: #FECDD3; color: #BE123C; }
+.map-sensory-chip--accesible.active { background: #EAF5FF; border-color: #9CC8F2; color: #2E7BB8; }
+
+@media (min-width: 768px) {
+  .map-sensory-chips {
+    top: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(620px, calc(100% - 48px));
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .map-sensory-chips {
+    top: calc(var(--nav-h, 94px) + 70px);
+    left: 16px;
+    right: 16px;
+  }
+}
+
+/* ===== Detalle del lugar: tarjeta flotante (desktop) ===== */
+@media (min-width: 768px) {
+  .map-place-details-overlay {
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 0;
+    background: transparent;
+    pointer-events: none;
+  }
+  .map-place-details-dialog {
+    width: min(430px, 100%);
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    margin: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.7);
+    border-left: 1px solid rgba(226, 232, 240, 0.7);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    pointer-events: auto;
+  }
+  .map-place-details-photo { border-radius: 16px; }
+  .map-place-details-photo-wrap { padding: 16px 18px 0; }
+}
+
+/* ===== Detalle del lugar: bottom sheet (mobile) ===== */
+.mpd-sheet-handle { display: none; }
+
+@media (max-width: 767px) {
+  .map-place-details-overlay {
+    align-items: flex-end;
+    justify-content: stretch;
+    padding: 0;
+    background: rgba(15, 23, 42, 0.35);
+    pointer-events: auto;
+  }
+  .map-place-details-dialog {
+    width: 100%;
+    height: 88dvh;
+    max-height: 88dvh;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid #E6EDF3;
+    border-radius: 24px 24px 0 0;
+    background: #FFFFFF;
+    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.2);
+  }
+  .mpd-sheet-handle {
+    display: block;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 5px;
+    margin: 10px auto 2px;
+    border-radius: 999px;
+    background: #D8E0EA;
+  }
+  .map-place-details-header { padding-top: 4px; }
+}
+
+/* ===== Tarjetas sensoriales cálidas con slot ===== */
+.mpd-sensory-card {
+  border: 0;
+  border-radius: 16px;
+  padding: 14px;
+}
+.mpd-sensory-card--ruido { background: #EAF4FC; }
+.mpd-sensory-card--iluminacion { background: #FBF2E1; }
+.mpd-sensory-card--afluencia { background: #FDF0EC; }
+.mpd-sensory-card--accesibilidad { background: #E7F5F3; }
+
+.mpd-sensory-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 2px dashed #C9D6E2;
+  background: rgba(255, 255, 255, 0.8);
+}
+.mpd-sensory-card--ruido .mpd-sensory-slot { color: #2E7BB8; }
+.mpd-sensory-card--iluminacion .mpd-sensory-slot { color: #A96E12; }
+.mpd-sensory-card--afluencia .mpd-sensory-slot { color: #B95B3E; }
+.mpd-sensory-card--accesibilidad .mpd-sensory-slot { color: #2FA8A0; }
+
+.mpd-sensory-note {
+  color: #7C93AC;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ===== Botón Anticipar salida ===== */
+.mpd-anticipate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #EAF5FF;
+  color: #2E7BB8;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.mpd-anticipate-btn:hover { background: #D8ECFC; transform: translateY(-1px); }
+.mpd-anticipate-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }

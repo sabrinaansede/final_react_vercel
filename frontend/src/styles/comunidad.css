@@ -1953,7 +1953,7 @@
 
 .comunidad-profile-posts { margin-top: 20px; padding: 22px; }
 .comunidad-profile-posts-heading { justify-content: flex-start; margin-bottom: 16px; }
-.comunidad-profile-posts-heading h2 { margin: 0; color: #19365b; font-size: 19px; }
+.comunidad-profile-posts-heading h2 { margin: 0; color: #19365b; font-size: var(--font-size-h2); }
 
 .comunidad-profile-posts-heading > span {
   display: inline-grid;

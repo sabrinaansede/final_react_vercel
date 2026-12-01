@@ -5,11 +5,11 @@ import { useAuth } from '../context/AuthContext.jsx';
 import './AutiSiPlus.css';
 
 const currentFeatures = [
-  'Buscar lugares inclusivos',
-  'Calificar y compartir lugares',
-  'Filtros personalizados',
-  'Rutas adaptadas',
-  'Acceso a profesionales capacitados',
+  'Acceso al contenido informativo',
+  'Técnicas de autorregulación',
+  'Checklists básicas',
+  'Exploración de lugares',
+  'Recursos y herramientas esenciales',
 ];
 
 const allianceOptions = [
@@ -28,7 +28,7 @@ const AutiSiPlus = () => {
       <main className="autisi-plus-main">
         <header className="autisi-plus-heading">
           <span className="autisi-plus-eyebrow"><Star size={15} /> AUTISI PLUS</span>
-          <h1>Elegí tu plan de AutiSi</h1>
+          <h1>Encontrá tu plan ideal</h1>
           <p>Conocé el estado actual de los planes y las condiciones que faltan definir antes de habilitar una suscripción.</p>
         </header>
 
@@ -49,12 +49,13 @@ const AutiSiPlus = () => {
             <div className="autisi-plus-card-heading">
               <div>
                 <span className="autisi-plus-plan-kicker">Para empezar</span>
-                <h2>Gratis</h2>
+                <h2>Gratuito</h2>
               </div>
-              {isSignedIn && <span className="autisi-plus-plan-badge">Plan actual</span>}
+              {isSignedIn && <span className="autisi-plus-plan-badge">Activo</span>}
             </div>
-            <p className="autisi-plus-price">Sin cargo</p>
-            <p className="autisi-plus-card-description">Las funciones que AutiSi ofrece actualmente:</p>
+            <p className="autisi-plus-price">$0 <span>/ siempre</span></p>
+            <p className="autisi-plus-card-description">Accedé a las herramientas esenciales de AutiSi.</p>
+            <span className="autisi-plus-includes-label">Incluye</span>
             <ul className="autisi-plus-feature-list">
               {currentFeatures.map((feature) => (
                 <li key={feature}><Check size={17} /> {feature}</li>

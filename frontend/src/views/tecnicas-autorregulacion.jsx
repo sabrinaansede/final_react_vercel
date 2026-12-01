@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Star, Wind, Volume2, Brain, Activity, Smile, Hand, ArrowRight, ArrowLeft, ArrowUpRight, Lightbulb, Sparkles, Moon, Sun, Play, Pause, X, Search, CircleHelp } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Heart, Star, Wind, Volume2, Brain, Activity, Hand, ArrowRight, ArrowLeft, X, Search, CircleHelp, Play, Pause, Sparkles, Moon } from 'lucide-react';
 import axios from 'axios';
 import '../styles/tecnicas-autorregulacion.css';
 import respiracionImg from '../assets/tecnicas/respiracion-467.png';
@@ -70,69 +71,6 @@ const opcionesAyuda = [
   }
 ];
 
-const recursosAutorregulacion = [
-  {
-    id: 'sensorial',
-    titulo: 'Estrategias sensoriales',
-    descripcion: 'Entender cómo los sonidos, las luces, los olores y las texturas pueden sentirse de manera diferente.',
-    icon: Volume2,
-    accent: '#43A1F2',
-    surface: '#EAF5FC',
-    url: 'https://www.autismcentral.nhs.uk/guidance/sensory-differences',
-    fuente: 'Autism Central · NHS'
-  },
-  {
-    id: 'emociones',
-    titulo: 'Emociones y sensaciones',
-    descripcion: 'Observar preferencias y señales propias puede ayudar a reconocer qué se necesita en cada momento.',
-    icon: Smile,
-    accent: '#EC7054',
-    surface: '#FDF0EC',
-    url: 'https://www.autism.org.uk/advice-and-guidance/about-autism/sensory-processing',
-    fuente: 'National Autistic Society'
-  },
-  {
-    id: 'movimiento',
-    titulo: 'Necesidades de movimiento',
-    descripcion: 'Las opciones de actividad y descanso pueden adaptarse a las preferencias y sensibilidades de cada persona.',
-    icon: Activity,
-    accent: '#59C2BA',
-    surface: '#EAF7F5',
-    url: 'https://www.nice.org.uk/guidance/cg142/chapter/Recommendations',
-    fuente: 'NICE · Recomendaciones para personas adultas'
-  },
-  {
-    id: 'herramientas',
-    titulo: 'Herramientas para regularse',
-    descripcion: 'Conocer distintos recursos permite elegir los que resulten cómodos y útiles para cada quien.',
-    icon: Hand,
-    accent: '#43A1F2',
-    surface: '#EAF5FC',
-    url: 'https://www.autism.org.uk/advice-and-guidance/about-autism/sensory-processing',
-    fuente: 'National Autistic Society'
-  },
-  {
-    id: 'acompanar',
-    titulo: 'Cómo acompañar',
-    descripcion: 'Escuchar las preferencias de la persona y ofrecer apoyos respetuosos ayuda a evitar imponer una única respuesta.',
-    icon: Heart,
-    accent: '#8E7CC0',
-    surface: '#F2EDF9',
-    url: 'https://www.nhs.uk/conditions/autism/supporting-a-child/',
-    fuente: 'NHS · Acompañar a una persona autista'
-  },
-  {
-    id: 'entorno',
-    titulo: 'Adaptaciones del entorno',
-    descripcion: 'Ajustes en la iluminación, el ruido y el espacio pueden reducir barreras sensoriales.',
-    icon: Sun,
-    accent: '#EC7054',
-    surface: '#FDF0EC',
-    url: 'https://www.nice.org.uk/guidance/cg142/chapter/Recommendations',
-    fuente: 'NICE · Recomendaciones para personas adultas'
-  },
-];
-
 const DEFAULT_TECHNIQUE_IMAGE = respiracionImg;
 const TECHNIQUE_IMAGES = {
   respiracion: respiracionImg,
@@ -188,6 +126,7 @@ const IconForTechnique = ({ technique }) => {
 };
 
 const TecnicasAutorregulacion = () => {
+  const navigate = useNavigate();
   const [tecnicas, setTecnicas] = useState([]);
   const [favs, setFavs] = useState(() => {
     try {
@@ -250,7 +189,7 @@ const TecnicasAutorregulacion = () => {
       'estimulos': 'sensorial',
       'concentrarme': 'enfoque',
       'moverme': 'movimiento',
-      'relajarme': 'relajación',
+      'descansar': 'relajación',
       'sentidos': 'sensorial'
     };
     setFiltroActivo(needToCategory[need] || 'todas');
@@ -283,7 +222,44 @@ const TecnicasAutorregulacion = () => {
     return categoriaMatch && matchesSearch;
   });
 
-  const tecnicasFavoritas = tecnicas.filter((technique) => favs.has(technique._id));
+  const getTechniqueFormat = (categoria = '') => {
+    const normalized = categoria.toLocaleLowerCase('es');
+    if (normalized.includes('respir')) return '3 min · Audio + Guía visual';
+    if (normalized.includes('sensor')) return '3 min · Audio suave';
+    if (normalized.includes('relaj')) return '5 min · Audio + Guía visual';
+    if (normalized.includes('enfo')) return '2 min · Visual';
+    if (normalized.includes('mov')) return '5 min · Sin pantalla';
+    return '3 min · Guía visual';
+  };
+
+  const getCategorySoft = (categoria = '') => {
+    const normalized = categoria.toLocaleLowerCase('es');
+    if (normalized.includes('sensor')) {
+      return { pillBg: '#F0FDFA', pillFg: '#0F766E', slotBg: 'rgba(240,253,250,.7)', slotBorder: '#99F6E4', slotFg: '#0D9488' };
+    }
+    if (normalized.includes('relaj')) {
+      return { pillBg: '#FAF5FF', pillFg: '#6D28D9', slotBg: 'rgba(250,245,255,.7)', slotBorder: '#E9D5FF', slotFg: '#8B5CF6' };
+    }
+    if (normalized.includes('enfo')) {
+      return { pillBg: '#FFFBEB', pillFg: '#B45309', slotBg: 'rgba(255,251,235,.7)', slotBorder: '#FDE68A', slotFg: '#D97706' };
+    }
+    if (normalized.includes('mov')) {
+      return { pillBg: '#FFF7ED', pillFg: '#C2410C', slotBg: 'rgba(255,247,237,.7)', slotBorder: '#FED7AA', slotFg: '#EA580C' };
+    }
+    return { pillBg: '#F0F9FF', pillFg: '#0369A1', slotBg: 'rgba(240,249,255,.7)', slotBorder: '#BFDBFE', slotFg: '#3B9DF8' };
+  };
+
+  const getIdealWhen = (categoria = '') => {
+    const normalized = categoria.toLocaleLowerCase('es');
+    if (normalized.includes('respir')) return 'Ideal cuando necesitás bajar el ritmo y respirar profundo.';
+    if (normalized.includes('sensor')) return 'Ideal cuando los estímulos te resultan intensos.';
+    if (normalized.includes('relaj')) return 'Ideal cuando tu cuerpo pide una pausa.';
+    if (normalized.includes('enfo')) return 'Ideal cuando te cuesta concentrarte.';
+    if (normalized.includes('mov')) return 'Ideal cuando tenés energía acumulada.';
+    return 'Ideal para volver al momento presente.';
+  };
+
+  const tecnicasDestacadas = tecnicas.slice(0, 6);
 
   return (
     <div className="tecnicas-page-new">
@@ -323,136 +299,127 @@ const TecnicasAutorregulacion = () => {
           </div>
         )}
 
-        <header className="tech-page-header">
+        <header className="tech-landing-header">
           <h1>Técnicas</h1>
+          <p className="tech-landing-subtitle">¿Qué necesitás en este momento? Elegí una herramienta para acompañarte.</p>
+          <form className="tech-landing-search" onSubmit={(event) => { event.preventDefault(); setShowFavs(false); setFiltroActivo('todas'); setShowCatalog(true); }}>
+            <div className="tech-landing-search-field">
+              <Search size={18} aria-hidden="true" />
+              <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar una técnica por nombre (ej: 4-7-8, peso profundo)..." aria-label="Buscar técnicas por nombre" />
+            </div>
+            <button type="submit" className="tech-landing-search-btn">Buscar</button>
+          </form>
         </header>
 
         {!showCatalog ? (
           <div className="tech-discovery">
             {/* Necesidades del momento */}
-            <section className="tech-section tech-needs" aria-labelledby="needs-title">
-              <div className="tech-section-head">
-                <span className="tech-eyebrow">ELEGÍ POR DÓNDE EMPEZAR</span>
-                <h2 id="needs-title">¿Qué necesitás en este momento?</h2>
-                <p className="tech-needs-mobile-desc">Elegí una opción para encontrar una herramienta que te acompañe.</p>
-              </div>
-              <div className="need-orb-grid">
-                {opcionesAyuda.map((opcion) => {
-                  const Icon = opcion.icon;
-                  return (
-                    <button
-                      key={opcion.id}
-                      type="button"
-                      className="need-orb"
-                      onClick={() => handleNeedFilter(opcion.id)}
-                      style={{ '--need-accent': opcion.iconColor, '--need-surface': opcion.surface }}
-                    >
-                      <span className="need-orb-icon"><Icon size={22} strokeWidth={1.8} /></span>
-                      <strong>{opcion.titulo}</strong>
-                      <span className="need-orb-desc">{opcion.descripcion}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Acceso a la biblioteca */}
-            <section className="tech-section tech-library-entry" aria-labelledby="library-title">
-              <div className="tech-section-head">
-                <span className="tech-eyebrow">BIBLIOTECA</span>
-                <h2 id="library-title">Explorar todas las técnicas</h2>
-                <p>Buscá por nombre o recorré el catálogo por categoría.</p>
-              </div>
-              <form className="tech-search-wrapper" onSubmit={(event) => { event.preventDefault(); setShowFavs(false); setFiltroActivo('todas'); setShowCatalog(true); }}>
-                <div className="library-search-entry">
-                  <Search size={18} aria-hidden="true" />
-                  <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Buscar una técnica por nombre..." aria-label="Buscar técnicas por nombre" />
-                </div>
-                <button type="submit" className="tech-search-btn"><Search size={16} aria-hidden="true" />Buscar</button>
-              </form>
-            </section>
-
-            {/* Favoritas */}
-            <section className="tech-section tech-favorites" aria-labelledby="favorites-title">
-              <div className="tech-section-head tech-section-head-row">
-                <div>
-                  <span className="tech-eyebrow">ACCESO RÁPIDO</span>
-                  <h2 id="favorites-title">Mis técnicas favoritas</h2>
-                </div>
-                {tecnicasFavoritas.length > 0 && (
-                  <button type="button" className="tech-text-link" onClick={() => { setShowFavs(true); setShowCatalog(true); setSearchTerm(''); }}>
-                    Ver todas <ArrowRight size={15} />
+            <section className="tech-landing-needs" aria-label="¿Qué necesitás en este momento?">
+              <div className="tech-landing-needs-grid">
+                {opcionesAyuda.map((opcion) => (
+                  <button
+                    key={opcion.id}
+                    type="button"
+                    className={`tech-need-card tech-need-card--${opcion.id} ${opcion.id === 'calmarme' ? 'is-active' : ''}`}
+                    onClick={() => handleNeedFilter(opcion.id)}
+                  >
+                    <span className="tech-need-slot" aria-hidden="true" />
+                    <span className="tech-need-copy">
+                      <strong className="tech-need-title">{opcion.titulo}</strong>
+                      <span className="tech-need-desc">{opcion.descripcion}</span>
+                    </span>
                   </button>
-                )}
+                ))}
+              </div>
+            </section>
+
+            {/* Acompañamiento del momento */}
+            <aside className="tech-featured-card">
+              <div className="tech-featured-main">
+                <span className="tech-featured-slot" aria-hidden="true" />
+                <div className="tech-featured-copy">
+                  <span className="tech-featured-badge">Recomendada para calmarme · 3 min</span>
+                  <strong className="tech-featured-title">Respiración guiada 4-7-8 a tu propio ritmo</strong>
+                  <p className="tech-featured-desc">Sin cronómetros estrictos ni presión: seguí la guía visual suave para bajar revoluciones cuando lo necesites.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="tech-featured-btn"
+                onClick={() => { setShowFavs(false); setFiltroActivo('respiración'); setSearchTerm(''); setShowCatalog(true); }}
+              >
+                Empezar ahora <ArrowRight size={15} />
+              </button>
+            </aside>
+
+            {/* Herramientas prácticas para probar */}
+            <section className="tech-tools" aria-labelledby="tools-title">
+              <div className="tech-tools-head">
+                <div className="tech-tools-heading">
+                  <h2 id="tools-title">Explorá a tu ritmo</h2>
+                  <p className="tech-tools-sub">Todas las técnicas incluyen guía visual paso a paso y audio opcional.</p>
+                </div>
+                <button type="button" className="tech-text-link" onClick={() => { setShowFavs(false); setFiltroActivo('todas'); setShowCatalog(true); }}>
+                  Explorar biblioteca <ArrowRight size={15} />
+                </button>
               </div>
               {loading ? (
-                <div className="favorites-empty-state" role="status">Cargando técnicas favoritas…</div>
-              ) : tecnicasFavoritas.length > 0 ? (
-                <div className="favorite-chip-list">
-                  {tecnicasFavoritas.map((technique) => {
-                    const Icon = getCategoryIcon(technique.categoria);
+                <p className="tech-tools-status" role="status">Cargando herramientas…</p>
+              ) : tecnicasDestacadas.length ? (
+                <ul className="tech-tools-grid">
+                  {tecnicasDestacadas.map((t) => {
+                    const isFav = favs.has(t._id);
+                    const soft = getCategorySoft(t.categoria);
+                    const cardStyle = {
+                      '--tool-accent': getCategoryColor(t.categoria),
+                      '--tool-pill-bg': soft.pillBg,
+                      '--tool-pill-fg': soft.pillFg,
+                      '--tool-slot-bg': soft.slotBg,
+                      '--tool-slot-border': soft.slotBorder,
+                      '--tool-slot-fg': soft.slotFg,
+                    };
                     return (
-                      <div className="favorite-chip" key={technique._id} style={{ '--technique-accent': getCategoryColor(technique.categoria), '--technique-surface': getCategorySurface(technique.categoria) }}>
-                        <button type="button" className="favorite-chip-open" onClick={() => handleTechniqueSelect(technique)}>
-                          <span className="favorite-chip-icon"><Icon size={16} /></span>
-                          <span className="favorite-chip-copy">
-                            <strong>{technique.titulo}</strong>
-                            <small>{technique.categoria || 'Técnica'}</small>
-                          </span>
+                      <li key={t._id} className="tech-tool-card" style={cardStyle}>
+                        <div className="tech-tool-top">
+                          <span className="tech-tool-slot" aria-hidden="true" />
+                          <span className="tech-tool-pill">{getTechniqueFormat(t.categoria)}</span>
+                          <button
+                            type="button"
+                            className={`tech-tool-fav ${isFav ? 'is-fav' : ''}`}
+                            onClick={() => toggleFav(t._id)}
+                            aria-label={isFav ? `Quitar ${t.titulo} de favoritas` : `Guardar ${t.titulo} en favoritas`}
+                            aria-pressed={isFav}
+                          >
+                            <Heart size={16} fill={isFav ? '#EC7054' : 'none'} stroke={isFav ? '#EC7054' : 'currentColor'} strokeWidth={2} />
+                          </button>
+                        </div>
+                        <button type="button" className="tech-tool-body" onClick={() => handleTechniqueSelect(t)}>
+                          <strong>{t.titulo}</strong>
+                          <span>{t.desc}</span>
+                          <small className="tech-tool-ideal">{getIdealWhen(t.categoria)}</small>
                         </button>
-                        <button type="button" className="favorite-chip-remove" onClick={() => toggleFav(technique._id)} aria-label={`Quitar ${technique.titulo} de favoritas`}>
-                          <Heart size={15} fill="currentColor" />
+                        <button type="button" className="tech-tool-link" onClick={() => handleTechniqueSelect(t)}>
+                          Comenzar técnica <ArrowRight size={14} />
                         </button>
-                      </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               ) : (
-                <div className="favorites-empty-state">
-                  <span className="favorites-empty-icon"><Heart size={18} /></span>
-                  <div><strong>Todavía no guardaste técnicas</strong><p>Cuando encuentres una que te sirva, guardala para volver a ella fácilmente.</p></div>
-                  <button type="button" className="tech-text-link" onClick={() => { setShowFavs(false); setShowCatalog(true); setSearchTerm(''); }}>
-                    Explorar <ArrowRight size={15} />
-                  </button>
-                </div>
+                <p className="tech-tools-status">Todavía no hay herramientas cargadas.</p>
               )}
             </section>
 
-            {/* Aprender más */}
-            <section className="tech-section tech-learning" aria-labelledby="learning-title">
-              <div className="tech-section-head">
-                <span className="tech-eyebrow">LECTURAS Y RECURSOS</span>
-                <h2 id="learning-title">Aprendé más sobre autorregulación</h2>
+            {/* Cierre: espacio de calma */}
+            <aside className="tech-calm-card">
+              <div className="tech-calm-copy">
+                <strong>¿Necesitás pausar todo ahora?</strong>
+                <p>Entrá a un ambiente sin estímulos con sonidos suaves y respiración guiada.</p>
               </div>
-              <details className="regulation-guide-disclosure">
-                <summary>¿Qué es la autorregulación?</summary>
-                <div className="regulation-guide-compact-grid">
-                  <div><h3>Reconocer lo que necesitás</h3><p>Las experiencias sensoriales y emocionales son individuales y pueden cambiar según el momento.</p></div>
-                  <div><h3>Encontrar apoyos propios</h3><p>Observar qué situaciones resultan cómodas y qué ayuda puede orientar la búsqueda de apoyos. No hay una única estrategia para todas las personas.</p></div>
-                  <div><h3>Preparar el entorno</h3><p>Cuando sea posible, se pueden probar ajustes en la luz, el ruido, el espacio personal o las pausas.</p></div>
-                  <div><h3>Acompañar con respeto</h3><p>Preguntar, escuchar y ofrecer opciones permite acompañar sin imponer una única forma de regularse.</p></div>
-                </div>
-              </details>
-              <ol className="resource-index-list">
-                {recursosAutorregulacion.map((recurso, index) => {
-                  const Icon = recurso.icon;
-                  return (
-                    <li key={recurso.id}>
-                      <a className="resource-index-row" href={recurso.url} target="_blank" rel="noreferrer" style={{ '--resource-accent': recurso.accent, '--resource-surface': recurso.surface }}>
-                        <span className="resource-index-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="resource-index-icon"><Icon size={18} /></span>
-                        <span className="resource-index-copy">
-                          <strong>{recurso.titulo}</strong>
-                          <span>{recurso.descripcion}</span>
-                          <small>{recurso.fuente}</small>
-                        </span>
-                        <ArrowUpRight size={17} className="resource-index-arrow" />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
+              <button type="button" className="tech-calm-btn" onClick={() => navigate('/espacio-calma')}>
+                Ir a Espacio de Calma <ArrowRight size={15} />
+              </button>
+            </aside>
 
           </div>
         ) : (
@@ -560,15 +527,6 @@ const TecnicasAutorregulacion = () => {
           </>
         )}
 
-        {/* Nota final */}
-        <div className="tech-note">
-          <div className="tech-note-icon">
-            <Lightbulb size={20} />
-          </div>
-          <p>
-            <strong>Recordá:</strong> No hay una única forma de regularte. Probá las técnicas que se adapten mejor a vos y a lo que necesites en cada momento.
-          </p>
-        </div>
       </div>
     </div>
   );

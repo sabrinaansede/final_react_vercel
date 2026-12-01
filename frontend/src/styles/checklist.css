@@ -222,15 +222,15 @@
 }
 
 .categoria-title-checklist {
-  font-size: var(--font-size-h3);
+  font-size: 16px;
   font-weight: var(--font-weight-semibold);
   color: #19365B;
-  margin: 0 0 4px 0;
-  line-height: var(--line-height-card-title);
+  margin: 0 0 3px 0;
+  line-height: 1.3;
 }
 
 .categoria-description-checklist {
-  font-size: var(--font-size-meta);
+  font-size: 13px;
   color: #5A6E84;
   margin: 0 0 8px 0;
   line-height: 1.3;
@@ -423,14 +423,15 @@
   }
 
   .categorias-checklist-section {
-    gap: 14px;
+    gap: 10px;
   }
 
   .categoria-checklist-card {
-    height: 112px;
-    min-height: 112px;
-    padding: 14px 16px;
-    gap: 14px;
+    height: auto;
+    min-height: 76px;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 12px;
     flex-direction: row;
     align-items: center;
   }
@@ -443,13 +444,13 @@
   }
 
   .categoria-icon-square {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
   }
 
   .categoria-icon-square svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   .categoria-content-checklist {
@@ -458,17 +459,18 @@
   }
 
   .categoria-title-checklist {
-    font-size: var(--font-size-h3);
-    margin: 0 0 5px 0;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 3px 0;
   }
 
   .categoria-description-checklist {
-    font-size: 14px;
-    margin: 0 0 10px 0;
-    line-height: 1.4;
+    font-size: 12px;
+    margin: 0 0 8px 0;
+    line-height: 1.35;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -476,28 +478,28 @@
   .categoria-progress-checklist {
     flex-direction: row;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
   }
 
   .progress-bar-container {
-    height: 10px;
+    height: 8px;
   }
 
   .progress-text {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .categoria-status-checklist {
     flex-direction: column;
     align-items: flex-end;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
 
   .status-pill {
-    font-size: 11px;
-    padding: 5px 10px;
+    font-size: 10px;
+    padding: 4px 8px;
   }
 
   .categoria-arrow-checklist {
@@ -732,7 +734,7 @@
 }
 
 .checklist-detail-title-mobile {
-  font-size: var(--font-size-h2);
+  font-size: var(--font-size-h1);
   font-weight: var(--font-weight-bold);
   color: #43A1F2;
   margin: 0 0 8px 0;
@@ -801,15 +803,14 @@
 
 .checklist-task-card-mobile {
   background: white;
-  border-radius: 16px;
-  padding: 14px 16px;
+  border-radius: 24px;
+  padding: 16px;
   min-height: 64px;
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0;
+  gap: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -822,26 +823,53 @@
   border-color: rgba(0, 0, 0, 0.1);
 }
 
-.checklist-task-checkbox-mobile {
+.checklist-task-check {
   flex-shrink: 0;
-  margin-right: 14px;
-}
-
-.checkbox-circle {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid #D1D5DB;
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #FFFFFF;
+  cursor: pointer;
   transition: all 0.2s ease;
-  color: white;
+  padding: 0;
 }
 
-.checkbox-circle.checked {
-  background: #43A1F2;
-  border-color: #43A1F2;
+.checklist-task-check:hover {
+  border-color: #34D399;
+}
+
+.checklist-task-check.checked {
+  background: #34D399;
+  border-color: #34D399;
+}
+
+.checklist-task-pictogram {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  border: 2px dashed #CBD5E1;
+  background: rgba(248, 250, 252, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.checklist-task-pictogram-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+}
+
+.checklist-task-pictogram-plus {
+  color: #CBD5E1;
 }
 
 .checklist-task-content-mobile {
@@ -855,9 +883,9 @@
 }
 
 .checklist-task-title-mobile {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: var(--font-weight-semibold);
-  color: #1B2A4A;
+  color: #1E293B;
   margin: 0 0 4px 0;
   line-height: 1.3;
   transition: all 0.2s ease;
@@ -870,10 +898,16 @@
 
 .checklist-task-description-mobile {
   font-size: 14px;
-  color: #6B7280;
+  color: #64748B;
   margin: 0;
   line-height: 1.3;
   transition: all 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .checklist-task-title-mobile {
+    font-size: 18px;
+  }
 }
 
 .checklist-task-description-mobile.completed {
@@ -886,8 +920,9 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
+  cursor: pointer;
 }
 
 .checklist-task-actions {
@@ -996,12 +1031,12 @@
 
 /* Completion State Mobile */
 .checklist-completion-state-mobile {
-  background: linear-gradient(135deg, rgba(67, 161, 242, 0.1) 0%, rgba(89, 194, 186, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(253, 230, 138, 0.35) 0%, rgba(253, 164, 175, 0.25) 100%);
   border-radius: 20px;
   padding: 32px 24px;
   text-align: center;
   margin-bottom: 24px;
-  border: 1px solid rgba(67, 161, 242, 0.2);
+  border: 1px solid rgba(251, 191, 36, 0.3);
 }
 
 .completion-icon-mobile {
@@ -1036,6 +1071,29 @@
 
 .back-to-checklists-btn-mobile:hover {
   background: #3A8FE0;
+}
+
+.completion-actions-mobile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.completion-restart-btn-mobile {
+  background: #FFFFFF;
+  color: #2E7BB8;
+  border: 1px solid #C6E4FF;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.completion-restart-btn-mobile:hover {
+  background: #EAF5FF;
 }
 
 /* Add Task Button Mobile */
@@ -1807,8 +1865,8 @@
 /* Responsive - Desktop (≥1200px) */
 @media (min-width: 1200px) {
   .checklist-container {
-    max-width: 1400px;
-    padding: 32px 48px var(--page-padding-bottom-desktop);
+    max-width: none;
+    padding: 32px var(--page-padding-horizontal-2xl) var(--page-padding-bottom-desktop);
   }
 
   .checklist-create-btn-solid {
@@ -2063,9 +2121,10 @@
   }
 
   .categoria-checklist-card {
-    min-height: 120px;
-    padding: 12px 14px;
-    gap: 12px;
+    min-height: 76px;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 12px;
   }
 
   .categoria-icon-square {

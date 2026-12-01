@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { guardarLugaresGuardados, leerLugaresGuardados } from "../utils/lugaresGuardados.js";
 import apadeaIcon from "../assets/apadea.png";
-import { MapPin, Star, Check, Search, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Sun, Users, Bookmark, Share2, Accessibility, ArrowLeft } from 'lucide-react';
+import { MapPin, Star, Check, Search, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Sun, Users, Bookmark, Share2, Accessibility, ArrowLeft, Compass } from 'lucide-react';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 const getReviewComment = (review) => review?.comentario ?? review?.texto ?? "";
@@ -108,6 +108,14 @@ const CATEGORIAS_TIPO = [
   { id: "compras", label: "Compras", matches: /(shopping|compra|tienda|comercio|mercado|local|supermercado)/ },
   { id: "salud", label: "Salud y bienestar", matches: /(salud|terap|clinica|hospital|consultorio|bienestar|medic)/ },
   { id: "educacion", label: "Educación", matches: /(escuela|educ|colegio|jardin|instituto|universidad|formacion)/ },
+];
+
+const QUICK_SENSORY_CHIPS = [
+  { id: "silencioso", label: "Silencioso", pattern: /silencio|silencioso|tranquilo|poco ruido|bajo ruido/ },
+  { id: "luz-tenue", label: "Luz tenue", pattern: /luz tenue|tenue|penumbra|iluminacion baja|poca luz|baja luz/ },
+  { id: "poca-gente", label: "Poca gente", pattern: /poca gente|afluencia baja|pocos|tranquilo|espacio amplio|sin multitudes/ },
+  { id: "espacio-calma", label: "Espacio de calma", pattern: /calma|relaj|descanso|silencio|zen/ },
+  { id: "accesible", label: "Accesible", pattern: /accesib|silla|movilidad|rampa|ascensor|bano adaptado|baño/ },
 ];
 
 const calcularDistanciaKm = (origen, destino) => {
@@ -217,6 +225,80 @@ export default function MapaLugares() {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [entornoResena, setEntornoResena] = useState([]);
   const [enviandoResena, setEnviandoResena] = useState(false);
+  const [sensoryChips, setSensoryChips] = useState([]);
+  const [anticipandoSalida, setAnticipandoSalida] = useState(false);
+
+  const toggleSensoryChip = (chipId) => {
+    setSensoryChips((prev) =>
+      prev.includes(chipId) ? prev.filter((id) => id !== chipId) : [...prev, chipId]
+    );
+  };
+
+  const handleAnticiparSalida = async () => {
+    if (!detalleLugar || anticipandoSalida) return;
+    const lugarNombre = detalleLugar.nombre || "este lugar";
+    const nombreGuia = `Salida a ${lugarNombre}`;
+    const token = authToken || localStorage.getItem("token");
+    const headers = {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    };
+
+    try {
+      // Si ya existe una guía de salida para este lugar, la abrimos
+      if (usuario?._id) {
+        const resLista = await fetch(`${API_URL}/api/checklists/usuario/${usuario._id}`, { headers });
+        if (resLista.ok) {
+          const dataLista = await resLista.json();
+          const lista = Array.isArray(dataLista) ? dataLista : (dataLista?.data || []);
+          const existente = lista.find((c) =>
+            (c.nombre || "").toLowerCase().includes("salida") &&
+            (c.descripcion || "").includes(String(detalleLugar._id))
+          );
+          const existenteId = existente?._id || existente?.id;
+          if (existenteId) {
+            navigate("/checklist", { state: { openGuideId: existenteId } });
+            return;
+          }
+        }
+      }
+
+      if (!usuario?._id || !token) {
+        navigate("/checklist");
+        return;
+      }
+
+      setAnticipandoSalida(true);
+      const base = Date.now();
+      const items = [
+        { id: `salida-${base}-1`, nombre: "Revisar cómo está el lugar antes de salir", descripcion: "Mirá las reseñas y datos sensoriales de este lugar.", completado: false },
+        { id: `salida-${base}-2`, nombre: "Preparar lo que te ayuda a regularte", descripcion: "Auriculares, manta, agua o lo que uses para sostener la salida.", completado: false },
+        { id: `salida-${base}-3`, nombre: "Anticipar el recorrido de ida y vuelta", descripcion: "Sabé cómo llegar, cuánto tarda y cómo volver.", completado: false },
+        { id: `salida-${base}-4`, nombre: "Tener un plan de salida", descripcion: `Si ${lugarNombre} se vuelve muy cargado, podés irte cuando lo necesites.`, completado: false },
+      ];
+      const res = await fetch(`${API_URL}/api/checklists`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          nombre: nombreGuia,
+          descripcion: `Guía de anticipación para visitar ${lugarNombre}${detalleLugar.direccion ? ` — ${detalleLugar.direccion}` : ""} (lugar:${detalleLugar._id})`,
+          categoria: "comunidad",
+          items,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const nuevoId = data?._id || data?.data?._id;
+      if (nuevoId) {
+        navigate("/checklist", { state: { openGuideId: nuevoId } });
+      } else {
+        navigate("/checklist");
+      }
+    } catch {
+      navigate("/checklist");
+    } finally {
+      setAnticipandoSalida(false);
+    }
+  };
 
   const cerrarDetalle = () => {
     console.log('Cerrando modal de detalles');
@@ -910,6 +992,15 @@ export default function MapaLugares() {
       if (filtros.ruido && !etiquetasNormalizadas.includes(normalizarTexto(filtros.ruido))) return false;
       if (filtros.iluminacion && !etiquetasNormalizadas.includes(normalizarTexto(filtros.iluminacion))) return false;
       if (filtros.intensidad && !etiquetasNormalizadas.includes(normalizarTexto(filtros.intensidad))) return false;
+      if (sensoryChips.length > 0) {
+        const textoLugar = [l.nombre, l.tipo, l.descripcion].map(normalizarTexto).join(" ");
+        const coincideChip = sensoryChips.some((chipId) => {
+          const chip = QUICK_SENSORY_CHIPS.find((item) => item.id === chipId);
+          if (!chip) return false;
+          return etiquetasNormalizadas.some((etiqueta) => chip.pattern.test(etiqueta)) || chip.pattern.test(textoLugar);
+        });
+        if (!coincideChip) return false;
+      }
       if (filtros.distancia && ubicacionUsuario) {
         if (!hasValidCoords(l)) return false;
         if (calcularDistanciaKm(ubicacionUsuario, l) > Number(filtros.distancia)) return false;
@@ -925,7 +1016,7 @@ export default function MapaLugares() {
     console.log('Lugares filtrados:', filtrados);
     console.log('Total lugares:', filtrados.length);
     return filtrados;
-  }, [lugares, filtros, ratingPorLugar, soloGuardados, favLugares, ubicacionUsuario, categoriasDisponibles]);
+  }, [lugares, filtros, ratingPorLugar, soloGuardados, favLugares, ubicacionUsuario, categoriasDisponibles, sensoryChips]);
 
   // Lista ordenada para el panel lateral
   const listaOrdenada = useMemo(() => {
@@ -982,6 +1073,7 @@ export default function MapaLugares() {
                 {lugares.length > 0 && lugaresFiltrados.length === 0 && (
                   <button type="button" onClick={() => {
                     setFiltros({ q: "", tipo: "", provincia: "", certificado: "", distancia: "", minRating: 0, inicial: "", ruido: "", iluminacion: "", intensidad: "" });
+                    setSensoryChips([]);
                     setSoloGuardados(false);
                     setEstadoUbicacion("");
                   }}>Limpiar filtros</button>
@@ -1026,6 +1118,20 @@ export default function MapaLugares() {
               >
                 <Settings size={20} aria-hidden="true" />
               </button>
+            </div>
+
+            <div className={`map-sensory-chips ${detalleLugar || showAddForm ? 'hidden' : ''}`} role="group" aria-label="Filtros sensoriales rápidos">
+              {QUICK_SENSORY_CHIPS.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  className={`map-sensory-chip map-sensory-chip--${chip.id} ${sensoryChips.includes(chip.id) ? 'active' : ''}`}
+                  aria-pressed={sensoryChips.includes(chip.id)}
+                  onClick={() => toggleSensoryChip(chip.id)}
+                >
+                  {chip.label}
+                </button>
+              ))}
             </div>
 
             <div className={`map-controls-desktop-group ${detalleLugar || showAddForm ? 'hidden' : ''}`}>
@@ -1290,6 +1396,7 @@ export default function MapaLugares() {
               className="filters-button-secondary"
               onClick={() => {
                 setFiltros({ q: "", tipo: "", provincia: "", certificado: "", distancia: "", minRating: 0, inicial: "", ruido: "", iluminacion: "", intensidad: "" });
+                setSensoryChips([]);
                 setSoloGuardados(false);
                 setEstadoUbicacion("");
               }}
@@ -1787,6 +1894,7 @@ export default function MapaLugares() {
             aria-modal="true"
             aria-labelledby="map-place-details-title"
           >
+            <div className="mpd-sheet-handle" aria-hidden="true" />
             <header className="map-place-details-header">
               <span className="map-place-details-header-label">Detalle del lugar</span>
               <button type="button" className="map-place-details-close" onClick={cerrarDetalle} aria-label="Cerrar detalles">
@@ -2034,7 +2142,7 @@ export default function MapaLugares() {
                           const Icon = SENSORY_ICONS[group.key];
                           return (
                             <div key={group.key} className={`mpd-sensory-card mpd-sensory-card--${group.key}`}>
-                              <span className="mpd-sensory-icon"><Icon size={17} /></span>
+                              <span className="mpd-sensory-slot"><Icon size={15} /></span>
                               <div className="mpd-sensory-copy">
                                 <strong>{group.label}</strong>
                                 {group.tags.length > 0 ? (
@@ -2052,7 +2160,7 @@ export default function MapaLugares() {
                         })}
                       </div>
                       {!hasAny && (
-                        <p className="mpd-sensory-note">Todavía no hay datos sensoriales registrados para este lugar.</p>
+                        <p className="mpd-sensory-note">¿Conocés este lugar? Ayudá a otros compartiendo cómo se siente el ruido o la luz.</p>
                       )}
                     </section>
                   );
@@ -2205,6 +2313,16 @@ export default function MapaLugares() {
                       </button>
                     );
                   })()}
+
+                  <button
+                    type="button"
+                    className="mpd-anticipate-btn"
+                    onClick={handleAnticiparSalida}
+                    disabled={anticipandoSalida}
+                  >
+                    <Compass size={16} aria-hidden="true" />
+                    {anticipandoSalida ? 'Preparando guía…' : 'Anticipar salida a este lugar →'}
+                  </button>
                 </div>
 
                 {/* Ubicación */}

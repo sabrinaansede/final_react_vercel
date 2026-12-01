@@ -83,16 +83,17 @@ export function puedeGestionarPersonasACargo(user) {
 }
 
 export const MOOD_TO_EMOCION = {
-  genial: "😊 Muy bien",
+  sobrecargado: "� Muy mal",
+  cansado: "� Mal",
+  tranquilo: "😐 Regular",
   bien: "🙂 Bien",
-  "asi-asi": "😐 Regular",
-  "muy-mal": "😞 Muy mal",
+  energia: "� Muy bien",
 };
 
 export const EMOCION_TO_MOOD = {
-  "😊 Muy bien": "genial",
+  "😊 Muy bien": "energia",
   "🙂 Bien": "bien",
-  "😐 Regular": "asi-asi",
-  "😕 Mal": "muy-mal",
-  "😞 Muy mal": "muy-mal",
+  "😐 Regular": "tranquilo",
+  "😕 Mal": "cansado",
+  "😞 Muy mal": "sobrecargado",
 };

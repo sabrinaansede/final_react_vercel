@@ -3,7 +3,7 @@
 .tecnicas-page-new {
   min-height: 100vh;
   min-height: 100svh;
-  background: #F6F8FB;
+  background: #F8FAFC;
   width: 100%;
   min-width: 0;
   overflow-x: clip;
@@ -1344,17 +1344,26 @@
 
 .tecnicas-container-new {
   padding-top: 16px;
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 768px) {
   .tecnicas-container-new {
     padding-top: 32px;
+    padding-bottom: var(--page-padding-bottom-desktop);
   }
+}
+
+.tech-landing-head-banner {
+  padding: 18px 20px;
+  border: 1px solid rgba(67, 161, 242, 0.22);
+  border-radius: 20px;
+  background: rgba(67, 161, 242, 0.1);
 }
 
 .tech-landing-header h1 {
   margin: 0 0 4px;
-  color: #3B9DF8;
+  color: #43A1F2;
   font-size: 24px;
   font-weight: 800;
   letter-spacing: -.02em;
@@ -1363,7 +1372,7 @@
 
 .tech-landing-subtitle {
   margin: 0;
-  color: #64748B;
+  color: #334155;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -1412,7 +1421,7 @@
   padding: 0 20px;
   border: 0;
   border-radius: 999px;
-  background: #3B9DF8;
+  background: #43A1F2;
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
@@ -1647,8 +1656,8 @@
 
 @media (min-width: 768px) {
   .tech-tools-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
     margin-top: 20px;
   }
 
@@ -1657,23 +1666,15 @@
   }
 }
 
-@media (min-width: 1024px) {
-  .tech-tools-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
+
 
 .tech-tool-card {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 190px;
   padding: 16px;
-  border: 1px solid rgba(226, 232, 240, .7);
-  border-radius: 24px;
-  background: #FFFFFF;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  background: var(--tool-card-bg, #FFFFFF);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
   transition: transform .18s ease, box-shadow .18s ease;
 }
 
@@ -1688,17 +1689,25 @@
   }
 }
 
-.tech-tool-top {
+.tech-tool-main {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
 }
 
-.tech-tool-meta {
-  margin-left: auto;
+.tech-tool-content {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  gap: 8px;
+}
+
+.tech-tool-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
@@ -1899,10 +1908,11 @@
   width: 100%;
   margin-top: 16px;
   padding: 20px;
-  border-radius: 24px;
-  background: #3B9DF8;
-  color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(59, 157, 248, .25);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 20px;
+  background: rgba(37, 99, 235, 0.12);
+  color: #0F172A;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
 }
 
 .tech-featured-main {
@@ -1914,24 +1924,14 @@
 
 .tech-featured-slot {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  border: 2px dashed rgba(255, 255, 255, .6);
-  background: rgba(255, 255, 255, .15);
-}
-
-.tech-featured-slot::after {
-  content: "+";
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: rgba(255, 255, 255, .8);
-  font-size: 20px;
-  font-weight: 300;
-  line-height: 1;
+  background: rgba(255, 255, 255, .75);
+  color: #2563EB;
 }
 
 .tech-featured-copy {
@@ -1943,8 +1943,8 @@
   margin-bottom: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .2);
-  color: #FFFFFF;
+  background: rgba(37, 99, 235, 0.14);
+  color: #1D4ED8;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.6;
@@ -1952,7 +1952,7 @@
 
 .tech-featured-title {
   display: block;
-  color: #FFFFFF;
+  color: #0F172A;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
@@ -1960,7 +1960,7 @@
 
 .tech-featured-desc {
   margin: 4px 0 0;
-  color: rgba(255, 255, 255, .9);
+  color: #334155;
   font-size: 13px;
   line-height: 1.5;
 }
@@ -1973,8 +1973,8 @@
   padding: 10px 20px;
   border: 0;
   border-radius: 999px;
-  background: #FFFFFF;
-  color: #2B8AE2;
+  background: #3B9DF8;
+  color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
   font-family: inherit;
@@ -1983,7 +1983,7 @@
 }
 
 .tech-featured-btn:hover {
-  background: #F0F9FF;
+  background: #2E7BB8;
 }
 
 @media (min-width: 768px) {
@@ -2014,4 +2014,77 @@
   color: #64748B;
   font-size: 13px;
   line-height: 1.45;
+}
+
+/* ── Chips de filtro por necesidad ──────────────── */
+
+.tech-filter-chips {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  padding-right: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tech-filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.tech-filter-chip {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border: 1px solid rgba(226, 232, 240, .9);
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.tech-filter-chip:hover {
+  border-color: rgba(67, 161, 242, .5);
+  color: #2E7BB8;
+}
+
+.tech-filter-chip.active {
+  border-color: #43A1F2;
+  background: #43A1F2;
+  color: #FFFFFF;
+}
+
+@media (min-width: 768px) {
+  .tech-filter-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-right: 0;
+  }
+}
+
+/* ── Badge de icono en tarjetas de técnica ──────── */
+
+.tech-tool-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--tool-slot-bg, rgba(240, 249, 255, .7));
+  color: var(--tool-slot-fg, #3B9DF8);
+}
+
+@media (min-width: 1024px) {
+  .tech-tool-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+  }
 }

@@ -1541,9 +1541,10 @@
   align-items: center;
   margin-bottom: 24px;
   padding: 26px 28px;
+  border: 1px solid rgba(67, 161, 242, 0.22);
   border-radius: 20px;
-  background: #43A1F2;
-  box-shadow: 0 10px 28px rgba(67, 161, 242, 0.22);
+  background: rgba(67, 161, 242, 0.1);
+  box-shadow: 0 4px 14px rgba(67, 161, 242, 0.1);
 }
 
 .home-welcome .home-header-content {
@@ -1553,22 +1554,22 @@
 }
 
 .home-welcome .home-header-content h1 {
-  color: #FFFFFF;
+  color: #0F172A;
   font-size: var(--font-size-h1);
   font-weight: var(--font-weight-bold);
   margin-bottom: 6px;
 }
 
 .home-welcome .home-header-subtitle {
-  color: rgba(255, 255, 255, 0.92);
+  color: #2E7BB8;
   font-size: var(--font-size-subtitle);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-bold);
   margin-bottom: 4px;
 }
 
 .home-welcome-description {
   margin: 0;
-  color: rgba(255, 255, 255, 0.78);
+  color: #475569;
   font-size: var(--font-size-meta);
   line-height: 1.55;
   max-width: 560px;
@@ -1583,7 +1584,7 @@
 .home-welcome-blob {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(67, 161, 242, 0.08);
 }
 
 .home-welcome-blob--1 {
@@ -1598,7 +1599,7 @@
   height: 130px;
   bottom: -55px;
   right: 120px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(67, 161, 242, 0.06);
 }
 
 .home-welcome-sparkle {

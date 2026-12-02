@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Search, Plus, X } from "lucide-react";
+import { ArrowLeft, Search, BookOpen, X } from "lucide-react";
 import {
   INFORMATION_CATEGORIES,
   FEATURED_GUIDE,
@@ -187,17 +187,6 @@ const InformacionAutismo = () => {
 
   const normalizedQuery = query.trim().toLowerCase();
 
-  const showFeatured = useMemo(() => {
-    const matchesPill =
-      activeFilter === "Todos" || FEATURED_GUIDE.tags.includes(activeFilter);
-    const matchesQuery =
-      !normalizedQuery ||
-      FEATURED_GUIDE.title.toLowerCase().includes(normalizedQuery) ||
-      FEATURED_GUIDE.description.toLowerCase().includes(normalizedQuery) ||
-      FEATURED_GUIDE.badge.toLowerCase().includes(normalizedQuery);
-    return matchesPill && matchesQuery;
-  }, [activeFilter, normalizedQuery]);
-
   const filteredCategories = useMemo(() => {
     return INFORMATION_CATEGORIES.filter((item) => {
       const matchesPill =
@@ -235,7 +224,7 @@ const InformacionAutismo = () => {
                 style={{ borderColor: detail.slotBorder }}
                 aria-hidden="true"
               >
-                <Plus size={22} style={{ color: detail.slotColor }} />
+                <BookOpen size={22} style={{ color: detail.slotColor }} />
               </div>
               <div className="info-detail-hero-copy">
                 <span className="info-detail-badge">{detail.badge}</span>
@@ -252,7 +241,7 @@ const InformacionAutismo = () => {
                     style={{ borderColor: detail.slotBorder }}
                     aria-hidden="true"
                   >
-                    <Plus size={18} style={{ color: detail.slotColor }} />
+                    <BookOpen size={18} style={{ color: detail.slotColor }} />
                   </div>
                   <h2 className="info-block-title">{block.title}</h2>
                   <p className="info-block-text">{block.text}</p>
@@ -341,57 +330,35 @@ const InformacionAutismo = () => {
               </div>
             </div>
 
-            {/* 2. Tarjeta Destacada Superior ("Lectura recomendada de hoy") */}
-            {showFeatured && (
-              <section className="info-featured" aria-label="Lectura recomendada de hoy">
-                <div className="info-featured-card">
-                  <div className="info-featured-slot" aria-hidden="true">
-                    <Plus size={16} />
-                  </div>
-
-                  <div className="info-featured-head">
-                    <span className="info-featured-badge">{FEATURED_GUIDE.badge}</span>
-                    <h2 className="info-featured-title">{FEATURED_GUIDE.title}</h2>
-                  </div>
-
-                  <p className="info-featured-desc">{FEATURED_GUIDE.description}</p>
-
-                  <button
-                    type="button"
-                    onClick={() => handleOpenTopic(FEATURED_GUIDE)}
-                    className="info-featured-btn"
-                  >
-                    {FEATURED_GUIDE.ctaLabel}
-                  </button>
-                </div>
-              </section>
-            )}
-
-            {/* 3. Grilla Visual de 3 Columnas */}
+            {/* 3. Grilla Visual de Categorías */}
             <section className="info-grid-section" aria-label="Temas sobre autismo">
               {filteredCategories.length > 0 ? (
                 <div className="info-grid">
-                  {filteredCategories.map((category) => (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => handleOpenTopic(category)}
-                      className={`info-card info-card--${category.id}`}
-                      style={{ backgroundColor: category.cardColor }}
-                    >
-                      <div className="info-card-slot" aria-hidden="true">
-                        <Plus size={16} />
-                      </div>
-                      <div className="info-card-body">
+                  {filteredCategories.map((category) => {
+                    const CategoryIcon = category.icon;
+                    return (
+                      <button
+                        key={category.id}
+                        type="button"
+                        onClick={() => handleOpenTopic(category)}
+                        className={`info-card info-card--${category.id}`}
+                        style={{ backgroundColor: category.cardColor, borderColor: category.borderColor }}
+                      >
                         <h3 className="info-card-title">{category.title}</h3>
+                        <span
+                          className="info-card-icon"
+                          style={{ color: category.accentColor }}
+                          aria-hidden="true"
+                        >
+                          {CategoryIcon ? <CategoryIcon size={20} strokeWidth={1.8} /> : null}
+                        </span>
                         <p className="info-card-desc">{category.description}</p>
-                        <span className="info-card-link">{category.guidesCountLabel}</span>
-                      </div>
-                    </button>
-                  ))}
+                        <span className="info-card-count">{category.guideCount} guías</span>
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
-                !showFeatured && (
                   <div className="info-empty">
                     <p className="info-empty-text">
                       No encontramos guías para tu búsqueda actual.
@@ -408,7 +375,6 @@ const InformacionAutismo = () => {
                       Mostrar todos los temas
                     </button>
                   </div>
-                )
               )}
             </section>
 

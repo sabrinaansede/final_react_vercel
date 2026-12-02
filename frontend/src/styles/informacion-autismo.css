@@ -3,7 +3,7 @@
 .informacion-autismo-page {
   min-height: 100vh;
   min-height: 100dvh;
-  background: #F5F7FA;
+  background: #F8FAFC;
   color: #1E293B;
   font-family: Inter, var(--font-family-sans, sans-serif);
 }
@@ -23,7 +23,13 @@
 }
 
 /* ---------- Cabecera ---------- */
-.info-head { margin-bottom: 16px; }
+.info-head {
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px solid rgba(67, 161, 242, 0.22);
+  border-radius: 20px;
+  background: rgba(67, 161, 242, 0.1);
+}
 
 .info-title {
   margin: 0;
@@ -148,10 +154,20 @@
   gap: 8px;
   margin-top: 12px;
   padding-bottom: 4px;
+  padding-right: 16px;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+@media (min-width: 768px) {
+  .info-pills {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-right: 0;
+    white-space: normal;
+  }
 }
 
 .info-pills::-webkit-scrollbar { display: none; }
@@ -195,19 +211,19 @@
   gap: 12px;
   width: 100%;
   padding: 16px;
-  border-radius: 24px;
-  background: #43A1F2;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 20px;
+  background: rgba(37, 99, 235, 0.12);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .info-featured-slot {
   flex: 0 0 auto;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  border: 2px dashed rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.15);
-  color: #FFFFFF;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #2563EB;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,8 +239,8 @@
   align-items: center;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #FFFFFF;
+  background: rgba(37, 99, 235, 0.14);
+  color: #1D4ED8;
   font-size: 11px;
   font-weight: 600;
   margin-bottom: 4px;
@@ -234,7 +250,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: #0F172A;
   line-height: 1.3;
 }
 
@@ -242,7 +258,7 @@
   flex: 0 0 100%;
   margin: 0;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #334155;
   line-height: 1.45;
   display: -webkit-box;
   line-clamp: 2;
@@ -258,8 +274,8 @@
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: #FFFFFF;
-  color: #2B8AE2;
+  background: #3B9DF8;
+  color: #FFFFFF;
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -268,7 +284,7 @@
   transition: background .18s ease, transform .18s ease;
 }
 
-.info-featured-btn:hover { background: #F0F9FF; transform: translateY(-1px); }
+.info-featured-btn:hover { background: #2E7BB8; transform: translateY(-1px); }
 
 @media (min-width: 768px) {
   .info-featured-card {
@@ -303,29 +319,31 @@
 /* ---------- Grilla de categorías ---------- */
 .info-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
   margin-top: 24px;
 }
 
-@media (min-width: 640px) {
-  .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  .info-grid { gap: 16px; }
 }
 
 @media (min-width: 1024px) {
-  .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 .info-card {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: 16px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  text-align: left;
+  min-height: 132px;
+  padding: 14px 12px;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  text-align: center;
   font: inherit;
   cursor: pointer;
   transition: transform .18s ease, box-shadow .18s ease;
@@ -336,37 +354,36 @@
   box-shadow: 0 6px 16px rgba(15, 35, 60, 0.1);
 }
 
-@media (min-width: 640px) {
-  .info-card { align-items: center; }
-}
-
 @media (min-width: 768px) {
   .info-card {
-    gap: 16px;
-    min-height: 125px;
-    padding: 24px;
+    min-height: 140px;
+    padding: 18px 14px;
   }
-  .info-card-slot { width: 56px; height: 56px; }
 }
 
-.info-card-body { flex: 1; min-width: 0; }
-
-.info-card-slot {
+.info-card-icon {
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 2px dashed rgba(148, 163, 184, 0.8);
-  background: rgba(255, 255, 255, 0.85);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #94A3B8;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.info-card-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748B;
+  white-space: nowrap;
 }
 
 .info-card-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   color: #1E293B;
   line-height: 1.3;
@@ -378,34 +395,15 @@
 }
 
 .info-card-desc {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: #64748B;
+  margin: 0;
+  font-size: 11px;
+  color: #475569;
   line-height: 1.45;
   display: -webkit-box;
   line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.info-card-link {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* Colores de acento por categoría */
-.info-card--que-es .info-card-link { color: #0369A1; }
-.info-card--senales .info-card-link { color: #0F766E; }
-.info-card--apoyar .info-card-link { color: #BE123C; }
-.info-card--familias .info-card-link { color: #047857; }
-.info-card--tecnicas .info-card-link { color: #B45309; }
-.info-card--comunidad .info-card-link { color: #7E22CE; }
-
-@media (min-width: 768px) {
-  .info-card-title { font-size: 16px; }
 }
 
 /* ---------- Estado vacío ---------- */
@@ -541,8 +539,8 @@
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  border: 2px dashed #7DD3FC;
-  background: rgba(255, 255, 255, 0.8);
+  border: 0;
+  background: rgba(255, 255, 255, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;

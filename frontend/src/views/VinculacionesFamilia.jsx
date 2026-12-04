@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { Check, Link2, LoaderCircle, RefreshCw, ShieldCheck, Unlink } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Link2, LoaderCircle, RefreshCw, ShieldCheck, Unlink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './VinculacionesFamilia.css';
 
@@ -22,6 +22,7 @@ const VinculacionesFamilia = ({ token, people }) => {
   const [busyId, setBusyId] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [inviteFormOpen, setInviteFormOpen] = useState(false);
 
   const loadActive = useCallback(async () => {
     setLoading(true);
@@ -36,6 +37,10 @@ const VinculacionesFamilia = ({ token, people }) => {
   }, [token]);
 
   useEffect(() => { loadActive(); }, [loadActive]);
+
+  useEffect(() => {
+    if (!loading && active.length === 0) setInviteFormOpen(true);
+  }, [active.length, loading]);
 
   const verifyInvitation = async () => {
     setError('');
@@ -110,10 +115,14 @@ const VinculacionesFamilia = ({ token, people }) => {
     <section className="family-linking-section" aria-labelledby="family-linking-title">
       <div className="family-linking-heading">
         <span className="family-linking-icon"><Link2 size={22} aria-hidden="true" /></span>
-        <div><span className="family-page-eyebrow">Con autorización</span><h2 id="family-linking-title">Cuentas vinculadas</h2><p>El email guardado en el perfil permite comprobar a qué cuenta Persona corresponde el código. No se envía ningún correo.</p></div>
+        <div className="family-linking-title-copy"><span className="family-page-eyebrow">Con autorización</span><h2 id="family-linking-title">Cuentas vinculadas</h2><p>El email guardado en el perfil permite comprobar a qué cuenta Persona corresponde el código. No se envía ningún correo.</p></div>
+        <button type="button" className="family-linking-toggle" aria-expanded={inviteFormOpen} aria-controls="family-linking-form" onClick={() => setInviteFormOpen((open) => !open)}>
+          {inviteFormOpen ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}
+          {inviteFormOpen ? 'Cerrar formulario' : 'Vincular otra cuenta'}
+        </button>
       </div>
 
-      <form className="family-linking-form" onSubmit={submitRequest}>
+      {inviteFormOpen && <form id="family-linking-form" className="family-linking-form" onSubmit={submitRequest}>
         <label htmlFor="vincular-codigo" className="family-linking-code-label">Código de invitación
           <input id="vincular-codigo" value={code} onChange={(event) => { setCode(event.target.value); setVerifiedCode(''); setEmailMatch(false); setNotice(''); }} autoComplete="off" required placeholder="Pegá el código que recibiste" />
         </label>
@@ -135,7 +144,7 @@ const VinculacionesFamilia = ({ token, people }) => {
         </div>
         <p className="family-linking-step-hint">Primero comprobá el perfil. Enviar solicitud se habilita cuando el email coincide con la cuenta que generó el código.</p>
         {!people.length && <p className="family-linking-hint">Primero agregá un perfil de acompañamiento en Mi familia.</p>}
-      </form>
+      </form>}
 
       {notice && <p className="family-linking-feedback is-success" role="status">{notice}</p>}
       {error && <p className="family-linking-feedback is-error" role="alert">{error}</p>}
@@ -153,7 +162,7 @@ const VinculacionesFamilia = ({ token, people }) => {
           ))}</div>
         ) : <p className="family-linking-muted">Todavía no hay vínculos activos.</p>}
       </div>
-      <p className="family-linking-privacy"><Check size={16} />El vínculo solo queda activo después de que la persona lo autorice. Esta etapa no habilita acceso a registros emocionales ni checklists.</p>
+      <p className="family-linking-privacy"><Check size={16} />Con el vínculo activo, podés gestionar sus checklists y consultar sus registros emocionales, que son de solo lectura.</p>
     </section>
   );
 };

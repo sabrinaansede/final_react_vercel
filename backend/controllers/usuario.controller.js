@@ -161,7 +161,7 @@ const obtenerPerfilComunidad = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ message: 'El perfil solicitado no es válido.' });
     }
-    const usuario = await Usuario.findById(id).select('_id nombre createdAt');
+    const usuario = await Usuario.findById(id).select('_id nombre createdAt tipoUsuario');
     if (!usuario) return res.status(404).json({ message: 'No encontramos este perfil.' });
     return res.json({ data: usuario });
   } catch (error) {

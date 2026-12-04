@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { ArrowLeft, CalendarDays, CheckCircle2, Circle, HeartPulse, ListChecks, LoaderCircle, MapPin, ShieldCheck, UserRound } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, CalendarDays, HeartPulse, LoaderCircle, MapPin, MoreVertical, Plus, ShieldCheck, UserRound } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getTipoUsuario } from '../utils/userRoles.js';
 import './AcompanamientoFamiliar.css';
@@ -12,7 +12,17 @@ const formatDate = (value, withTime = false) => value
   ? new Intl.DateTimeFormat('es-AR', withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(new Date(value))
   : 'Fecha no disponible';
 const initials = (name) => String(name || 'P').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('es-AR')).join('') || 'P';
-const CATEGORY_LABELS = { casa: 'Casa', escuela: 'Escuela', comunidad: 'Comunidad', personal: 'Personal' };
+const CATEGORY_LABELS = { casa: 'Casa', escuela: 'Escuela', comunidad: 'Comunidad', personal: 'Personal', trabajo: 'Trabajo', salud: 'Salud', hobbies: 'Hobbies', compras: 'Compras' };
+const CATEGORY_COLORS = {
+  casa: { fondo: '#F0FAF8', borde: '#D2ECE7', color: '#59C2BA' },
+  escuela: { fondo: '#F1F8FE', borde: '#D4E9FA', color: '#43A1F2' },
+  comunidad: { fondo: '#FFF4F1', borde: '#F6DDD6', color: '#EC7054' },
+  personal: { fondo: '#FFF6F1', borde: '#F8D7C8', color: '#EC7054' },
+  trabajo: { fondo: '#E8F5E9', borde: '#C8E6C9', color: '#4CAF50' },
+  salud: { fondo: '#F3E5F5', borde: '#E1BEE7', color: '#9C27B0' },
+  hobbies: { fondo: '#FFF9C4', borde: '#FFF59D', color: '#FBC02D' },
+  compras: { fondo: '#E0F2F1', borde: '#B2DFDB', color: '#009688' },
+};
 const EMOTIONS = ['😊 Muy bien', '🙂 Bien', '😐 Regular', '😕 Mal', '😞 Muy mal'];
 
 const AcompanamientoFamiliar = () => {
@@ -28,6 +38,7 @@ const AcompanamientoFamiliar = () => {
   const [error, setError] = useState('');
   const [recordsError, setRecordsError] = useState('');
   const [checklistsError, setChecklistsError] = useState('');
+  const [checklistMenu, setChecklistMenu] = useState(null);
   const fullLink = API_LINK(vinculacionId);
 
   useEffect(() => {
@@ -69,7 +80,7 @@ const AcompanamientoFamiliar = () => {
         setRecordsStatus(recordsResult.reason.response?.status === 404 ? 'not-found' : 'error');
       }
       if (checklistsResult.status === 'fulfilled') {
-        setChecklists(Array.isArray(checklistsResult.value.data?.data) ? checklistsResult.value.data.data : []);
+        setChecklists((Array.isArray(checklistsResult.value.data?.data) ? checklistsResult.value.data.data : []).map((checklist) => ({ ...checklist, vinculacionId })));
         setChecklistsStatus('ready');
       } else {
         setChecklistsError(checklistsResult.reason.response?.data?.message || 'No pudimos cargar las checklists.');
@@ -133,17 +144,20 @@ const AcompanamientoFamiliar = () => {
             </section>
 
             <section className="companion-section" aria-labelledby="companion-checklists-title">
-              <div className="companion-section-heading"><span>Consulta de solo lectura</span><h2 id="companion-checklists-title">Checklists</h2></div>
+              <div className="companion-section-heading"><span>Listas de preparación</span><h2 id="companion-checklists-title">Checklists</h2><p>Listas compartidas de {profile.persona.nombre}.</p><Link className="companion-checklists-manage" to="/checklist" state={{ createChecklistForLink: { linkId: vinculacionId, personName: profile.persona.nombre, returnTo: `/mi-familia/vinculacion/${vinculacionId}` } }}><Plus size={16} />Crear checklist</Link></div>
               {checklistsStatus === 'loading' ? <div className="companion-state" role="status"><LoaderCircle className="companion-spinner" size={20} />Cargando checklists…</div>
                 : checklistsStatus === 'error' || checklistsStatus === 'not-found' ? <p className="companion-inline-error" role="alert">{checklistsError}</p>
                   : checklists.length === 0 ? <p className="companion-empty">Esta cuenta todavía no tiene checklists guardadas.</p>
-                    : <div className="companion-checklist-grid">{checklists.map((checklist, index) => (
-                      <article className="companion-checklist-card" key={`${checklist.nombre}-${checklist.fechaCreacion || index}`}>
-                        <div className="companion-checklist-heading"><span className="companion-checklist-icon"><ListChecks size={20} /></span><div><h3>{checklist.nombre}</h3><span>{CATEGORY_LABELS[checklist.categoria] || 'Personal'}</span></div></div>
-                        {checklist.descripcion && <p className="companion-checklist-description">{checklist.descripcion}</p>}
-                        <ul>{checklist.items.map((item, itemIndex) => <li key={`${item.nombre}-${itemIndex}`}>{item.completado ? <CheckCircle2 size={17} className="is-complete" /> : <Circle size={17} />}<span className={item.completado ? 'is-complete' : ''}>{item.nombre}{item.descripcion && <small>{item.descripcion}</small>}</span></li>)}</ul>
-                      </article>
-                    ))}</div>}
+                    : <div className="companion-shared-checklist-grid">{checklists.map((checklist, index) => {
+                      const items = checklist.items || [];
+                      const completed = items.filter((item) => item.completado).length;
+                      const colors = CATEGORY_COLORS[checklist.categoria] || CATEGORY_COLORS.personal;
+                      return <article className="companion-shared-checklist-card" key={`${checklist.nombre}-${checklist.fechaCreacion || index}`} style={{ backgroundColor: colors.fondo, borderColor: colors.borde }}>
+                        <div className="companion-shared-checklist-copy"><h3>{checklist.nombre}</h3><span>{CATEGORY_LABELS[checklist.categoria] || 'Personal'}</span></div>
+                        <span className="companion-shared-checklist-progress" style={{ backgroundColor: `color-mix(in srgb, ${colors.color} 20%, white)`, color: colors.color }}>{completed}/{items.length}</span>
+                        <div className="companion-shared-checklist-actions"><Link className="companion-shared-checklist-open" style={{ backgroundColor: `color-mix(in srgb, ${colors.color} 20%, white)`, borderColor: colors.borde, color: colors.color }} to="/checklist" state={{ openLinkedChecklist: { linkId: vinculacionId, checklistId: checklist._id || checklist.id, returnTo: `/mi-familia/vinculacion/${vinculacionId}` } }}>Abrir y gestionar</Link><button type="button" className="companion-shared-checklist-menu" aria-label={`Opciones de ${checklist.nombre}`} aria-expanded={checklistMenu === index} onClick={() => setChecklistMenu(checklistMenu === index ? null : index)}><MoreVertical size={19} /></button>{checklistMenu === index && <div className="companion-shared-checklist-dropdown"><button type="button" onClick={() => navigate('/checklist', { state: { editLinkedChecklist: { linkId: vinculacionId, checklistId: checklist._id || checklist.id, returnTo: `/mi-familia/vinculacion/${vinculacionId}` } } })}>Editar checklist</button><button type="button" className="is-danger" onClick={() => navigate('/checklist', { state: { deleteLinkedChecklist: { linkId: vinculacionId, checklistId: checklist._id || checklist.id, returnTo: `/mi-familia/vinculacion/${vinculacionId}` } } })}>Eliminar checklist</button></div>}</div>
+                      </article>;
+                    })}</div>}
             </section>
             <aside className="companion-preferences-note">Las preferencias de onboarding y los filtros del mapa todavía no se sincronizan con la cuenta, por eso no aparecen en este panel.</aside>
           </>

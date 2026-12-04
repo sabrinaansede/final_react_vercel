@@ -6,6 +6,7 @@ import L from "leaflet";
 import "./mapalugares.css";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
+import { esLocal } from "../utils/userRoles.js";
 import { guardarLugaresGuardados, leerLugaresGuardados } from "../utils/lugaresGuardados.js";
 import apadeaIcon from "../assets/apadea.png";
 import { MapPin, Star, Check, Search, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Sun, Users, Bookmark, Share2, Accessibility, ArrowLeft, Compass } from 'lucide-react';
@@ -373,6 +374,7 @@ export default function MapaLugares() {
   const [tagInput, setTagInput] = useState("");
   const [showConfirmacionPropuesta, setShowConfirmacionPropuesta] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isLocalAccount = esLocal(usuario);
   const submitLockRef = useRef(false);
   const getCert = (l) => (l.certificacion || l.certificadoPor || "Comunidad");
 
@@ -562,6 +564,13 @@ export default function MapaLugares() {
   const abrirPanelAgregar = () => {
     setShowAddForm(true);
   };
+
+  useEffect(() => {
+    const alta = new URLSearchParams(location.search).get("alta");
+    if (alta !== "establecimiento") return;
+    setShowAddForm(true);
+    navigate("/mapa", { replace: true });
+  }, [location.search, navigate]);
 
   const cerrarPanel = () => {
     setSheetExpanded(false);
@@ -1470,7 +1479,7 @@ export default function MapaLugares() {
                   fontWeight: 600,
                   color: '#1B2A4A'
                 }}>
-                  Agregar nuevo lugar
+                  {isLocalAccount ? 'Agregar mi establecimiento al mapa' : 'Agregar nuevo lugar'}
                 </div>
               </div>
               <button
@@ -1507,7 +1516,9 @@ export default function MapaLugares() {
                 marginBottom: '16px',
                 lineHeight: 1.5
               }}>
-                Podés escribir la dirección real y el sistema la geocodificará automáticamente.
+                {isLocalAccount
+                  ? 'Completá los datos de tu establecimiento. El equipo de AutiSi revisará la información antes de publicarlo en el mapa.'
+                  : 'Podés escribir la dirección real y el sistema la geocodificará automáticamente.'}
               </p>
 
               <div style={{
@@ -1711,7 +1722,7 @@ export default function MapaLugares() {
                   flex: windowWidth <= 480 ? 1 : 'auto'
                 }}
               >
-                {isSubmitting ? 'Enviando...' : 'Agregar lugar'}
+                {isSubmitting ? 'Enviando...' : isLocalAccount ? 'Enviar para revisión' : 'Agregar lugar'}
               </button>
             </div>
           </div>
@@ -1742,11 +1753,13 @@ export default function MapaLugares() {
             
             <div className="add-place-header">
               <MapPin size={20} className="add-place-icon" />
-              <div className="add-place-title">Agregar nuevo lugar</div>
+              <div className="add-place-title">{isLocalAccount ? 'Agregar mi establecimiento al mapa' : 'Agregar nuevo lugar'}</div>
             </div>
             
             <p className="add-place-description">
-              Podés escribir la dirección real y el sistema la geocodificará automáticamente.
+              {isLocalAccount
+                ? 'Completá los datos de tu establecimiento. El equipo de AutiSi revisará la información antes de publicarlo en el mapa.'
+                : 'Podés escribir la dirección real y el sistema la geocodificará automáticamente.'}
             </p>
             
             <div className="add-place-coords">
@@ -1869,7 +1882,7 @@ export default function MapaLugares() {
                   className="add-place-button-primary"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Enviando...' : 'Agregar lugar'}
+                  {isSubmitting ? 'Enviando...' : isLocalAccount ? 'Enviar para revisión' : 'Agregar lugar'}
                 </button>
               </div>
 
@@ -2367,155 +2380,42 @@ export default function MapaLugares() {
       {/* Modal de confirmación de propuesta */}
       {showConfirmacionPropuesta && createPortal(
         <div
+          className="proposal-confirmation-overlay"
           onClick={() => setShowConfirmacionPropuesta(false)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            width: '100vw',
-            height: '100vh',
-            background: 'rgba(15, 35, 60, 0.5)',
-            zIndex: 9999999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px'
-          }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{
-              background: 'white',
-              borderRadius: '16px',
-              maxWidth: '480px',
-              width: '100%',
-              padding: '32px',
-              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-              fontFamily: 'Inter, sans-serif'
-            }}
+            className="proposal-confirmation-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="proposal-confirmation-title"
           >
-            {/* Pin con confirmación integrada */}
-            <div style={{
-              position: 'relative',
-              width: '64px',
-              height: '64px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 24px'
-            }}>
-              <MapPin size={60} strokeWidth={1.8} style={{ color: '#43A1F2' }} />
-              <span style={{
-                position: 'absolute',
-                top: '13px',
-                left: '23px',
-                width: '18px',
-                height: '18px',
-                borderRadius: '50%',
-                background: '#59C2BA',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                <Check size={13} strokeWidth={3} style={{ color: 'white' }} />
-              </span>
-            </div>
-
-            {/* Título */}
-            <h2 style={{
-              fontSize: '24px',
-              fontWeight: 700,
-              color: '#1F2937',
-              textAlign: 'center',
-              margin: '0 0 12px'
-            }}>
-              ¡Propuesta recibida!
-            </h2>
-
-            {/* Descripción */}
-            <p style={{
-              fontSize: '16px',
-              color: '#6B7280',
-              textAlign: 'center',
-              margin: '0 0 20px',
-              lineHeight: 1.5
-            }}>
-              Gracias por ayudarnos a construir un mapa más inclusivo.
-            </p>
-
-            {/* Estado destacado */}
-            <div style={{
-              background: '#FEF3C7',
-              border: '1px solid #FCD34D',
-              borderRadius: '8px',
-              padding: '12px 16px',
-              marginBottom: '20px'
-            }}>
-              <p style={{
-                fontSize: '14px',
-                fontWeight: 600,
-                color: '#92400E',
-                textAlign: 'center',
-                margin: 0
-              }}>
-                Pendiente de aprobación
+            <div className="proposal-confirmation-content">
+              <div className="proposal-confirmation-icon" aria-hidden="true">
+                <MapPin className="proposal-confirmation-pin" size={60} strokeWidth={1.8} />
+                <span className="proposal-confirmation-check"><Check size={13} strokeWidth={3} /></span>
+              </div>
+              <h2 id="proposal-confirmation-title">{isLocalAccount ? '¡Establecimiento enviado!' : '¡Propuesta recibida!'}</h2>
+              <p className="proposal-confirmation-intro">{isLocalAccount ? 'Gracias por sumar tu espacio al mapa inclusivo de AutiSi.' : 'Gracias por ayudarnos a construir un mapa más inclusivo.'}</p>
+              <div className="proposal-confirmation-status"><p>Pendiente de aprobación</p></div>
+              <p className="proposal-confirmation-description">
+                {isLocalAccount
+                  ? 'El equipo de AutiSi revisará la información. Si se aprueba, tu establecimiento aparecerá en el mapa.'
+                  : 'Nuestro equipo revisará la información antes de publicar este lugar en el mapa de AutiSi.'}
               </p>
+              <div className="proposal-confirmation-steps">
+                <ul>
+                  <li>✓ Revisamos tu propuesta</li>
+                  <li>✓ Si se aprueba, aparecerá en el mapa</li>
+                  <li>✓ Si necesitamos algún cambio, podremos informártelo</li>
+                </ul>
+              </div>
             </div>
-
-            {/* Explicación */}
-            <p style={{
-              fontSize: '14px',
-              color: '#6B7280',
-              textAlign: 'center',
-              margin: '0 0 16px',
-              lineHeight: 1.6
-            }}>
-              Nuestro equipo revisará la información antes de publicar este lugar en el mapa de AutiSi.
-            </p>
-
-            {/* Lista de pasos */}
-            <div style={{
-              background: '#F9FAFB',
-              borderRadius: '8px',
-              padding: '16px',
-              marginBottom: '24px'
-            }}>
-              <ul style={{
-                margin: 0,
-                padding: 0,
-                listStyle: 'none',
-                fontSize: '14px',
-                color: '#4B5563',
-                lineHeight: 1.8
-              }}>
-                <li style={{ marginBottom: '8px' }}>✓ Revisamos tu propuesta</li>
-                <li style={{ marginBottom: '8px' }}>✓ Si se aprueba, aparecerá en el mapa</li>
-                <li>✓ Si necesitamos algún cambio, podremos informártelo</li>
-              </ul>
-            </div>
-
-            {/* Botón */}
-            <button
-              onClick={() => setShowConfirmacionPropuesta(false)}
-              style={{
-                width: '100%',
-                padding: '14px 24px',
-                background: '#43A1F2',
-                color: 'white',
-                border: 'none',
-                borderRadius: '8px',
-                fontSize: '16px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'background 0.2s'
-              }}
-              onMouseOver={(e) => e.target.style.background = '#2E7BB8'}
-              onMouseOut={(e) => e.target.style.background = '#43A1F2'}
-            >
-              Entendido
-            </button>
+            <footer className="proposal-confirmation-footer">
+              <button type="button" onClick={() => setShowConfirmacionPropuesta(false)}>
+                Entendido
+              </button>
+            </footer>
           </div>
         </div>,
         document.body

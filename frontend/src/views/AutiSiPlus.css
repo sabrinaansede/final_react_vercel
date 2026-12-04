@@ -13,20 +13,24 @@
 .autisi-plus-main {
   width: 100%;
   min-width: 0;
-  padding: var(--page-padding-top-mobile) var(--page-padding-horizontal-mobile) var(--page-padding-bottom-mobile);
+  padding: 16px var(--page-padding-horizontal-mobile) var(--page-padding-bottom-mobile);
   box-sizing: border-box;
 }
 
 @media (min-width: 768px) {
   .autisi-plus-main {
-    padding: var(--page-padding-top-desktop) var(--page-padding-horizontal-xl) var(--page-padding-bottom-desktop);
+    padding: 32px var(--page-padding-horizontal-xl) var(--page-padding-bottom-desktop);
   }
 }
 
 /* Encabezado */
 
 .autisi-plus-heading {
-  margin-bottom: 28px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid rgba(67, 161, 242, 0.22);
+  border-radius: 20px;
+  background: rgba(67, 161, 242, 0.1);
 }
 
 .autisi-plus-eyebrow,
@@ -53,19 +57,23 @@
 }
 
 .autisi-plus-heading h1 {
-  margin: 10px 0 8px;
-  color: var(--color-brand);
-  font-size: var(--font-size-h1);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-title);
+  margin: 0;
+  color: #43A1F2;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .autisi-plus-heading h1 { font-size: 30px; }
 }
 
 .autisi-plus-heading > p {
-  max-width: 62ch;
-  margin: 0;
-  color: #647C99;
-  font-size: var(--font-size-meta);
-  line-height: var(--line-height-text);
+  margin: 4px 0 0;
+  color: #64748B;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 /* Estado actual de la cuenta */

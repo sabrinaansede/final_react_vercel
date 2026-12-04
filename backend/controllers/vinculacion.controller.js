@@ -413,19 +413,85 @@ export const listarChecklistsAcompanamiento = async (req, res) => {
 
     res.set("Cache-Control", "no-store");
     return res.json({ data: checklists.map((checklist) => ({
+      _id: checklist._id,
       nombre: checklist.nombre,
       descripcion: checklist.descripcion || "",
       categoria: checklist.categoria,
       fechaCreacion: checklist.fechaCreacion || checklist.createdAt,
       items: (checklist.items || []).map((item) => ({
+        id: item.id,
         nombre: item.nombre,
         descripcion: item.descripcion || "",
         completado: Boolean(item.completado),
+        pictograma: item.pictograma || "",
       })),
     })) });
   } catch (error) {
     console.error("Error al consultar checklists de acompañamiento:", error);
     return res.status(500).json({ message: "No se pudieron cargar las checklists." });
+  }
+};
+
+export const crearChecklistAcompanamiento = async (req, res) => {
+  try {
+    const autorizado = await obtenerVinculoActivoParaFamiliar(req, res);
+    if (!autorizado) return;
+    const { nombre, descripcion, categoria, items } = req.body;
+    if (!nombre?.trim()) return res.status(400).json({ message: "El nombre es obligatorio." });
+
+    const checklist = await Checklist.create({
+      usuario: autorizado.persona._id,
+      nombre: nombre.trim(),
+      descripcion: descripcion || "",
+      categoria: categoria || "personal",
+      esPlantilla: false,
+      items: Array.isArray(items) ? items : [],
+    });
+    return res.status(201).json(checklist);
+  } catch (error) {
+    console.error("Error al crear checklist de acompañamiento:", error);
+    return res.status(500).json({ message: "No se pudo crear la checklist." });
+  }
+};
+
+export const actualizarChecklistAcompanamiento = async (req, res) => {
+  try {
+    const autorizado = await obtenerVinculoActivoParaFamiliar(req, res);
+    if (!autorizado) return;
+    const { checklistId } = req.params;
+    if (!idValido(checklistId)) return res.status(404).json({ message: "Checklist no encontrada." });
+    const { nombre, descripcion, categoria, items } = req.body;
+    const update = {};
+    if (nombre !== undefined) update.nombre = nombre;
+    if (descripcion !== undefined) update.descripcion = descripcion;
+    if (categoria !== undefined) update.categoria = categoria;
+    if (items !== undefined) update.items = items;
+
+    const checklist = await Checklist.findOneAndUpdate(
+      { _id: checklistId, usuario: autorizado.persona._id },
+      { $set: update },
+      { new: true, runValidators: true },
+    );
+    if (!checklist) return res.status(404).json({ message: "Checklist no encontrada en este vínculo." });
+    return res.json(checklist);
+  } catch (error) {
+    console.error("Error al actualizar checklist de acompañamiento:", error);
+    return res.status(500).json({ message: "No se pudo actualizar la checklist." });
+  }
+};
+
+export const eliminarChecklistAcompanamiento = async (req, res) => {
+  try {
+    const autorizado = await obtenerVinculoActivoParaFamiliar(req, res);
+    if (!autorizado) return;
+    const { checklistId } = req.params;
+    if (!idValido(checklistId)) return res.status(404).json({ message: "Checklist no encontrada." });
+    const deleted = await Checklist.findOneAndDelete({ _id: checklistId, usuario: autorizado.persona._id });
+    if (!deleted) return res.status(404).json({ message: "Checklist no encontrada en este vínculo." });
+    return res.json({ message: "Checklist eliminada." });
+  } catch (error) {
+    console.error("Error al eliminar checklist de acompañamiento:", error);
+    return res.status(500).json({ message: "No se pudo eliminar la checklist." });
   }
 };
 

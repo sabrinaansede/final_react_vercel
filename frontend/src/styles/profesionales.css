@@ -1901,3 +1901,172 @@
     font-size: 15px;
   }
 }
+
+/* =====================================================
+   Profesionales — refinamiento directorio (capa final)
+   ===================================================== */
+
+/* Más aire superior en el encabezado */
+@media (min-width: 768px) {
+  .profesionales-main-new {
+    padding-top: calc(var(--page-padding-top-desktop) + 10px);
+  }
+}
+@media (max-width: 767px) {
+  .profesionales-main-new {
+    padding-top: 16px;
+  }
+}
+.profesionales-header-new {
+  margin-bottom: 22px;
+}
+
+/* Buscador + Filtros + Buscar: fila limpia y alineada */
+.prof-search-wrapper {
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.prof-search-wrapper .search-bar-new {
+  min-height: 50px;
+}
+.prof-search-btn {
+  align-self: center;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.filter-toggle-new {
+  align-self: center;
+  min-height: 38px;
+}
+
+/* Píldoras de especialidad: naturales en PC, scroll en móvil */
+@media (min-width: 768px) {
+  .specialties-row-new {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 2px;
+  }
+  .specialty-chip-new {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 10px 14px;
+  }
+  .specialty-chip-icon-wrap {
+    width: 34px;
+    height: 34px;
+  }
+  .specialty-chip-label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 767px) {
+  .specialties-row-new {
+    flex-wrap: nowrap;
+    padding-right: 16px;
+  }
+}
+
+/* Bloque guía más liviano */
+.professional-guidance-wide-new {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  gap: 12px;
+}
+.professional-guidance-wide-new h2 {
+  font-size: 14px;
+}
+.professional-guidance-wide-new p {
+  font-size: 12px;
+}
+.professional-guidance-wide-new button {
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+/* Tarjetas de profesional: acción medida y elegante */
+.professional-card-new {
+  min-height: 0;
+  padding: 16px;
+}
+.view-profile-btn-new {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #EAF5FF;
+  border: 1px solid #C6E4FF;
+  color: #2E7BB8;
+  font-size: 12.5px;
+}
+.view-profile-btn-new:hover {
+  background: #43A1F2;
+  border-color: #43A1F2;
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+.professional-meta-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.meta-item-new {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+}
+
+@media (max-width: 767px) {
+  .prof-search-wrapper {
+    flex-wrap: wrap;
+  }
+  .prof-search-wrapper .search-bar-new {
+    flex: 1 1 100%;
+  }
+  .prof-search-btn {
+    flex: 1 1 auto;
+  }
+  .professional-card-new {
+    padding: 14px;
+  }
+}
+
+/* Encabezado con banda suave igual que Información */
+.profesionales-header-new {
+  background: rgba(67, 161, 242, .1);
+  border: 1px solid rgba(67, 161, 242, .22);
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 22px;
+}
+.profesionales-header-new h1 {
+  color: #43A1F2;
+  font-weight: var(--font-weight-bold, 700);
+}
+.header-text-new p {
+  color: #334155;
+}
+@media (max-width: 767px) {
+  .profesionales-header-new {
+    padding: 16px;
+    border-radius: 16px;
+  }
+}
+
+/* Igualar tipografía del encabezado con Información */
+.header-text-new h1 {
+  margin-bottom: 0;
+  letter-spacing: -0.01em;
+}
+.header-text-new p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #64748B;
+}

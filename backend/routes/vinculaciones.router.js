@@ -11,6 +11,9 @@ import {
   obtenerPerfilAcompanamiento,
   listarRegistrosAcompanamiento,
   listarChecklistsAcompanamiento,
+  crearChecklistAcompanamiento,
+  actualizarChecklistAcompanamiento,
+  eliminarChecklistAcompanamiento,
   revocarVinculacion,
 } from "../controllers/vinculacion.controller.js";
 
@@ -28,6 +31,9 @@ router.get("/activas", authenticateToken, listarActivas);
 router.get("/:id/acompanamiento/perfil", authenticateToken, obtenerPerfilAcompanamiento);
 router.get("/:id/acompanamiento/registros-emocionales", authenticateToken, listarRegistrosAcompanamiento);
 router.get("/:id/acompanamiento/checklists", authenticateToken, listarChecklistsAcompanamiento);
+router.post("/:id/acompanamiento/checklists", authenticateToken, crearChecklistAcompanamiento);
+router.put("/:id/acompanamiento/checklists/:checklistId", authenticateToken, actualizarChecklistAcompanamiento);
+router.delete("/:id/acompanamiento/checklists/:checklistId", authenticateToken, eliminarChecklistAcompanamiento);
 router.delete("/:id", authenticateToken, revocarVinculacion);
 
 export default router;

@@ -3,21 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
   ArrowRight,
-  Bell,
   BookOpen,
   Check,
-  ChevronRight,
   CircleHelp,
   ClipboardCheck,
   MapPin,
   Star,
   Stethoscope,
-  UserRound,
   UsersRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ETIQUETAS_TIPO } from '../utils/userRoles.js';
-import familiesIllustration from '../assets/autismo/familias.png - Editado.png';
 import './HomePadre.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com';
@@ -25,42 +20,42 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender
 const QUICK_ACTIONS = [
   {
     title: 'Aprender sobre autismo',
-    description: 'Información y recursos para comprender distintas experiencias.',
+    description: 'Recursos para comprender distintas experiencias.',
     to: '/informacion-autismo',
     icon: BookOpen,
     tone: 'family-action-blue',
   },
   {
     title: 'Explorar lugares',
-    description: 'Descubrí espacios inclusivos y conocé sus características.',
+    description: 'Lugares inclusivos cerca tuyo.',
     to: '/mapa',
     icon: MapPin,
     tone: 'family-action-teal',
   },
   {
     title: 'Organizar actividades',
-    description: 'Prepará y anticipá experiencias con herramientas de organización.',
+    description: 'Prepará tus próximas salidas.',
     to: '/checklist',
     icon: ClipboardCheck,
     tone: 'family-action-coral',
   },
   {
     title: 'Comunidad',
-    description: 'Compartí experiencias y conectá con otras personas y familias.',
+    description: 'Conectá con otras familias.',
     to: '/comunidad',
     icon: UsersRound,
     tone: 'family-action-magenta',
   },
   {
     title: 'Profesionales',
-    description: 'Encontrá opciones de acompañamiento profesional.',
+    description: 'Opciones de acompañamiento profesional.',
     to: '/profesionales',
     icon: Stethoscope,
     tone: 'family-action-professional',
   },
   {
     title: 'AutiSi Plus',
-    description: 'Conocé la experiencia Plus y sus novedades.',
+    description: 'Conocé sus novedades.',
     to: '/autisi-plus',
     icon: Star,
     tone: 'family-action-plus',
@@ -79,31 +74,49 @@ const HomePadre = ({ user }) => {
   const { token } = useAuth();
   const [personas, setPersonas] = useState([]);
   const [peopleState, setPeopleState] = useState('loading');
+  const [linkedAccounts, setLinkedAccounts] = useState([]);
+  const [linksState, setLinksState] = useState('loading');
 
   useEffect(() => {
     if (!token) {
       setPeopleState('error');
+      setLinksState('error');
       return undefined;
     }
 
     const controller = new AbortController();
-    const loadPeople = async () => {
+    const loadFamilyData = async () => {
       setPeopleState('loading');
-      try {
-        const response = await axios.get(`${API_URL}/api/usuarios/me/personas-a-cargo`, {
+      setLinksState('loading');
+      const [profilesResult, linksResult] = await Promise.allSettled([
+        axios.get(`${API_URL}/api/usuarios/me/personas-a-cargo`, {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
-        });
-        setPersonas(Array.isArray(response.data?.data) ? response.data.data : []);
+        }),
+        axios.get(`${API_URL}/api/vinculaciones/activas`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal,
+        }),
+      ]);
+      if (controller.signal.aborted) return;
+
+      if (profilesResult.status === 'fulfilled') {
+        setPersonas(Array.isArray(profilesResult.value.data?.data) ? profilesResult.value.data.data : []);
         setPeopleState('ready');
-      } catch (error) {
-        if (error.name === 'CanceledError' || error.name === 'AbortError') return;
-        console.error('Error al cargar los perfiles de acompañamiento:', error);
+      } else {
+        console.error('Error al cargar los perfiles de acompañamiento:', profilesResult.reason);
         setPeopleState('error');
+      }
+      if (linksResult.status === 'fulfilled') {
+        setLinkedAccounts(Array.isArray(linksResult.value.data?.data) ? linksResult.value.data.data : []);
+        setLinksState('ready');
+      } else {
+        console.error('Error al cargar las cuentas vinculadas:', linksResult.reason);
+        setLinksState('error');
       }
     };
 
-    loadPeople();
+    loadFamilyData();
     return () => controller.abort();
   }, [token]);
 
@@ -111,30 +124,35 @@ const HomePadre = ({ user }) => {
   const goToFamily = () => {
     navigate('/mi-familia');
   };
-
+  const linkedProfileIds = new Set(linkedAccounts.map((link) => String(link.perfilAcompanamiento?.id)));
+  const familyEntries = [
+    ...linkedAccounts.map((link) => ({
+      key: `link-${link._id}`,
+      name: link.persona?.nombre || 'Cuenta vinculada',
+      status: `Vínculo activo · ${link.perfilAcompanamiento?.nombre || 'Perfil'}`,
+      action: 'Ver acompañamiento',
+      onSelect: () => navigate(`/mi-familia/vinculacion/${link._id}`),
+      linked: true,
+    })),
+    ...personas
+      .filter((persona) => !linkedProfileIds.has(String(persona._id)))
+      .map((persona) => ({
+        key: persona._id,
+        name: [persona.nombre, persona.apellido].filter(Boolean).join(' '),
+        status: 'Perfil guardado',
+        action: 'Administrar',
+        onSelect: goToFamily,
+        linked: false,
+      })),
+  ];
   return (
     <div className="home-family-page">
       <div className="page-container home-family-container">
         <header className="family-welcome">
           <div className="family-welcome-copy">
-            <span className="family-eyebrow">AutiSi · acompañamiento familiar</span>
             <h1>¡Hola, {firstName}!</h1>
-            <p className="family-welcome-title">Acompañar también es estar presente.</p>
-            <p className="family-welcome-description">Encontrá herramientas, información y recursos para acompañar cada experiencia.</p>
-            <span className="family-account-badge"><UsersRound size={15} aria-hidden="true" /> {ETIQUETAS_TIPO.padre}</span>
-          </div>
-          <div className="family-welcome-art" aria-hidden="true">
-            <span className="family-art-orbit family-art-orbit-one" />
-            <span className="family-art-orbit family-art-orbit-two" />
-            <img src={familiesIllustration} alt="" />
-          </div>
-          <div className="family-welcome-actions" aria-label="Accesos de cuenta">
-            <button type="button" onClick={() => navigate('/notificaciones')} aria-label="Ver notificaciones">
-              <Bell size={19} aria-hidden="true" />
-            </button>
-            <button type="button" onClick={() => navigate('/perfil')} aria-label="Ir a mi perfil">
-              <UserRound size={19} aria-hidden="true" />
-            </button>
+            <p className="family-welcome-title">Herramientas para acompañar a tu familia.</p>
+            <p className="family-welcome-description">Encontrá herramientas, información y espacios pensados para acompañar a tu familia.</p>
           </div>
         </header>
 
@@ -142,45 +160,44 @@ const HomePadre = ({ user }) => {
           <div className="family-section-heading">
             <div>
               <span className="family-section-kicker">Mi familia</span>
-              <h2 id="family-people-title">Personas que acompaño</h2>
-              <p>Administrá los perfiles de acompañamiento asociados a tu cuenta.</p>
+              <h2 id="family-people-title" style={{ color: '#43A1F2' }}>Personas que acompaño</h2>
+              <p>Perfiles guardados y vínculos activos.</p>
             </div>
             <span className="family-section-icon"><UsersRound size={22} aria-hidden="true" /></span>
           </div>
 
-          {peopleState === 'loading' ? (
+          {peopleState === 'loading' || linksState === 'loading' ? (
             <div className="family-people-loading" role="status">Cargando perfiles de acompañamiento…</div>
-          ) : peopleState === 'error' ? (
-            <div className="family-state-card family-state-error" role="status">
-              <span className="family-state-icon"><CircleHelp size={23} aria-hidden="true" /></span>
-              <div>
-                <h3>No pudimos cargar tus perfiles.</h3>
-                <p>Volvé a intentarlo desde Mi familia.</p>
-                <button type="button" className="family-inline-link" onClick={goToFamily}>Ir a Mi familia <ArrowRight size={16} aria-hidden="true" /></button>
-              </div>
-            </div>
-          ) : personas.length > 0 ? (
+          ) : familyEntries.length ? (
             <div className="family-people-grid">
-              {personas.map((persona) => (
-                <article className="family-person-card" key={persona._id}>
-                  <span className="family-person-avatar" aria-hidden="true">{getInitials(persona.nombre)}</span>
+              {familyEntries.map((entry) => (
+                <article className="family-person-card" key={entry.key}>
+                  <span className={`family-person-avatar${entry.linked ? ' is-linked' : ''}`} aria-hidden="true">{getInitials(entry.name)}</span>
                   <div className="family-person-copy">
-                    <h3>{persona.nombre}</h3>
-                    <span className="family-person-status"><Check size={13} aria-hidden="true" /> Perfil guardado en esta cuenta</span>
+                    <h3>{entry.name}</h3>
+                    <span className={`family-person-status${entry.linked ? ' is-linked' : ''}`}><Check size={13} aria-hidden="true" /> {entry.status}</span>
                   </div>
-                  <button type="button" className="family-person-manage" onClick={goToFamily} aria-label={`Administrar el perfil de ${persona.nombre}`}>
-                    Administrar <ChevronRight size={16} aria-hidden="true" />
+                  <button type="button" className="family-person-manage" onClick={entry.onSelect} aria-label={`${entry.action}: ${entry.name}`}>
+                    {entry.action} <ArrowRight size={15} aria-hidden="true" />
                   </button>
                 </article>
               ))}
             </div>
+          ) : peopleState === 'error' || linksState === 'error' ? (
+            <div className="family-state-card family-state-error" role="status">
+              <span className="family-state-icon"><CircleHelp size={23} aria-hidden="true" /></span>
+              <div>
+                <h3>No pudimos cargar esta información.</h3>
+                <button type="button" className="family-inline-link" onClick={goToFamily}>Ver Mi familia <ArrowRight size={16} aria-hidden="true" /></button>
+              </div>
+            </div>
           ) : (
             <div className="family-state-card">
-              <span className="family-state-icon"><UserRound size={23} aria-hidden="true" /></span>
+              <span className="family-state-icon"><UsersRound size={23} aria-hidden="true" /></span>
               <div>
-                <h3>Todavía no agregaste perfiles de acompañamiento.</h3>
-                <p>Podés guardar perfiles en tu cuenta para organizar el acompañamiento. La vinculación con otras cuentas y el acceso a información compartida todavía no están disponibles.</p>
-                <button type="button" className="family-inline-link" onClick={goToFamily}>Administrar personas a cargo <ArrowRight size={16} aria-hidden="true" /></button>
+                <h3>Todavía no hay perfiles ni vínculos activos.</h3>
+                <p>Desde Mi familia podés guardar perfiles y administrar las cuentas vinculadas.</p>
+                <button type="button" className="family-inline-link" onClick={goToFamily}>Administrar perfiles y vínculos <ArrowRight size={16} aria-hidden="true" /></button>
               </div>
             </div>
           )}
@@ -189,7 +206,6 @@ const HomePadre = ({ user }) => {
         <section className="family-actions-section" aria-labelledby="family-actions-title">
           <div className="family-section-heading">
             <div>
-              <span className="family-section-kicker">Elegí por dónde empezar</span>
               <h2 id="family-actions-title">¿Qué necesitás hoy?</h2>
             </div>
           </div>

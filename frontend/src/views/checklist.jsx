@@ -2,8 +2,10 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import { CheckSquare, Check, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
+import { PICTOGRAM_PRESETS, getItemPictogram } from "../data/pictogramas.js";
 import "../styles/checklist.css";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getTipoUsuario } from "../utils/userRoles.js";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
@@ -37,24 +39,24 @@ api.interceptors.response.use(
 const CATEGORY_STYLES = {
   casa: {
     icon: HomeIcon,
-    colorFondo: "#EAF9F7",
-    colorBorde: "#BDEDE8",
+    colorFondo: "#F0FAF8",
+    colorBorde: "#D2ECE7",
     colorIcono: "#59C2BA",
     colorIconoFondo: "#D5F3EF",
     label: "Casa"
   },
   escuela: {
     icon: GraduationCap,
-    colorFondo: "#EDF7FF",
-    colorBorde: "#C6E4FF",
+    colorFondo: "#F1F8FE",
+    colorBorde: "#D4E9FA",
     colorIcono: "#43A1F2",
     colorIconoFondo: "#D9EEFC",
     label: "Escuela"
   },
   comunidad: {
     icon: Users,
-    colorFondo: "#FFF0ED",
-    colorBorde: "#FFD6CC",
+    colorFondo: "#FFF4F1",
+    colorBorde: "#F6DDD6",
     colorIcono: "#EC7054",
     colorIconoFondo: "#FFE8E2",
     label: "Comunidad"
@@ -102,8 +104,16 @@ const CATEGORY_STYLES = {
 };
 
 const getUserId = (user) => user?._id || user?.id;
-const getChecklistId = (checklist) => checklist?._id || checklist?.id;
+const getChecklistId = (checklist) => checklist?._id || checklist?.id || checklist?.checklistId || checklist?.idChecklist;
+const getLinkId = (link) => link?._id || link?.id || link?.vinculacionId || link?.vinculacion?._id;
 const getItemId = (item) => item?.id || item?._id;
+const linkedChecklistEndpoint = (linkId, checklistId) => {
+  if (!linkId || !checklistId) throw new Error("No se pudo identificar el vínculo y la checklist para realizar esta acción.");
+  return `/api/vinculaciones/${linkId}/acompanamiento/checklists/${checklistId}`;
+};
+const getChecklistMenuKey = (checklist) => checklist?.vinculacionId
+  ? `linked:${checklist.vinculacionId}:${getChecklistId(checklist) || checklist.clientKey || checklist.nombre}`
+  : `own:${getChecklistId(checklist) || checklist?.nombre}`;
 
 const ChecklistPersonalizado = () => {
   const { user, token } = useAuth();
@@ -118,6 +128,10 @@ const ChecklistPersonalizado = () => {
   const [loading, setLoading] = useState(true);
   const [savingTask, setSavingTask] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [linkedChecklists, setLinkedChecklists] = useState([]);
+  const [linkedChecklistsStatus, setLinkedChecklistsStatus] = useState('idle');
+  const [creatingChecklistForLink, setCreatingChecklistForLink] = useState(null);
+  const isFamilyAccount = getTipoUsuario(user) === 'padre';
 
   const [checklistFormData, setChecklistFormData] = useState({
     nombre: "",
@@ -132,6 +146,7 @@ const ChecklistPersonalizado = () => {
   });
 
   const [showTaskMenu, setShowTaskMenu] = useState(null);
+  const [pictogramPickerFor, setPictogramPickerFor] = useState(null);
   const [showEditTaskModal, setShowEditTaskModal] = useState(false);
   const [showDeleteTaskModal, setShowDeleteTaskModal] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState(null);
@@ -142,11 +157,29 @@ const ChecklistPersonalizado = () => {
 
   const persistActiveChecklist = (checklist) => {
     try {
-      if (checklist) {
+      if (checklist && !checklist.vinculacionId) {
         localStorage.setItem("activeChecklist", JSON.stringify(checklist));
       }
     } catch {}
   };
+
+  const applyChecklistUpdate = (checklist, linkId = null) => {
+    const updated = linkId ? { ...checklist, vinculacionId: linkId, returnTo: selectedChecklist?.returnTo } : checklist;
+    if (linkId) {
+      setLinkedChecklists((previous) => previous.map((account) => account.linkId === linkId
+        ? { ...account, checklists: account.checklists.map((entry) => String(getChecklistId(entry)) === String(getChecklistId(updated)) ? updated : entry) }
+        : account));
+    } else {
+      setChecklists((previous) => previous.map((entry) => String(getChecklistId(entry)) === String(getChecklistId(updated)) ? updated : entry));
+    }
+    setSelectedChecklist(updated);
+    persistActiveChecklist(updated);
+    return updated;
+  };
+
+  const getSelectedChecklistPath = (checklistId) => selectedChecklist?.vinculacionId
+    ? linkedChecklistEndpoint(selectedChecklist.vinculacionId, checklistId)
+    : `/api/checklists/${checklistId}`;
 
   const loadChecklists = async () => {
     const userId = getUserId(user);
@@ -207,6 +240,91 @@ const ChecklistPersonalizado = () => {
   }, [user?._id, user?.id]);
 
   useEffect(() => {
+    if (!isFamilyAccount || !token) {
+      setLinkedChecklists([]);
+      setLinkedChecklistsStatus('idle');
+      return undefined;
+    }
+    const controller = new AbortController();
+    const loadLinkedChecklists = async () => {
+      setLinkedChecklistsStatus('loading');
+      try {
+        const { data } = await api.get('/api/vinculaciones/activas', { signal: controller.signal });
+        const links = Array.isArray(data?.data) ? data.data : [];
+        const results = await Promise.allSettled(links.map(async (link) => {
+          const linkId = getLinkId(link);
+          if (!linkId) throw new Error('Vínculo sin identificador.');
+          const response = await api.get(`/api/vinculaciones/${linkId}/acompanamiento/checklists`, { signal: controller.signal });
+          return {
+            linkId,
+            personName: link.persona?.nombre || 'Persona vinculada',
+            profileName: link.perfilAcompanamiento?.nombre || 'Perfil',
+            checklists: (Array.isArray(response.data?.data) ? response.data.data : []).map((checklist, index) => ({
+              ...checklist,
+              _id: getChecklistId(checklist),
+              vinculacionId: linkId,
+              ownerLabel: link.persona?.nombre || 'Persona vinculada',
+              clientKey: `${linkId}:${getChecklistId(checklist) || index}:${checklist.nombre}`,
+            })),
+          };
+        }));
+        if (controller.signal.aborted) return;
+        setLinkedChecklists(results.filter((result) => result.status === 'fulfilled').map((result) => result.value));
+        setLinkedChecklistsStatus(results.some((result) => result.status === 'rejected') ? 'partial' : 'ready');
+      } catch (error) {
+        if (error.name === 'CanceledError' || error.name === 'AbortError') return;
+        setLinkedChecklistsStatus('error');
+      }
+    };
+    loadLinkedChecklists();
+    return () => controller.abort();
+  }, [isFamilyAccount, token]);
+
+  useEffect(() => {
+    const createForLink = location.state?.createChecklistForLink;
+    const openLinked = location.state?.openLinkedChecklist;
+    const editLinked = location.state?.editLinkedChecklist;
+    const deleteLinked = location.state?.deleteLinkedChecklist;
+    if ((!createForLink && !openLinked && !editLinked && !deleteLinked) || linkedChecklistsStatus === 'loading' || linkedChecklistsStatus === 'idle') return;
+
+    if (createForLink) {
+      const account = linkedChecklists.find((entry) => String(entry.linkId) === String(createForLink.linkId));
+      if (account) {
+        setEditingChecklist(null);
+        setCreatingChecklistForLink({ linkId: account.linkId, personName: account.personName, returnTo: createForLink.returnTo });
+        setChecklistFormData({ nombre: '', descripcion: '', categoria: 'personal' });
+        setShowChecklistForm(true);
+      } else {
+        setErrorMsg('No encontramos el vínculo activo para crear esta checklist.');
+      }
+      navigate(location.pathname, { replace: true, state: null });
+      return;
+    }
+
+    const linkedAction = openLinked || editLinked || deleteLinked;
+    const account = linkedChecklists.find((entry) => String(entry.linkId) === String(linkedAction.linkId));
+    const target = account?.checklists.find((entry) => String(getChecklistId(entry)) === String(linkedAction.checklistId));
+    if (target) {
+      const selected = { ...target, returnTo: linkedAction.returnTo };
+      if (editLinked) {
+        setEditingChecklist(selected);
+        setChecklistFormData({ nombre: selected.nombre, descripcion: selected.descripcion || '', categoria: selected.categoria || 'personal' });
+        setShowChecklistForm(true);
+      } else if (deleteLinked) {
+        setChecklistToDelete(selected);
+        setShowDeleteChecklistModal(true);
+      } else {
+        openChecklist(selected);
+      }
+      navigate(location.pathname, { replace: true, state: null });
+    } else if (linkedChecklistsStatus === 'ready' || linkedChecklistsStatus === 'partial') {
+      setErrorMsg('No encontramos esa checklist compartida. Actualizá la pantalla e intentá nuevamente.');
+      navigate(location.pathname, { replace: true, state: null });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkedChecklists, linkedChecklistsStatus, location.state]);
+
+  useEffect(() => {
     const guideId = location.state?.openGuideId;
     if (!guideId || loading) return;
     const target = checklists.find((c) => String(getChecklistId(c)) === String(guideId));
@@ -226,14 +344,27 @@ const ChecklistPersonalizado = () => {
     }
 
     try {
-      const response = await api.post("/api/checklists", {
-        usuarioId: userId,
+      const targetPath = creatingChecklistForLink
+        ? `/api/vinculaciones/${creatingChecklistForLink.linkId}/acompanamiento/checklists`
+        : "/api/checklists";
+      const response = await api.post(targetPath, {
+        ...(!creatingChecklistForLink ? { usuarioId: userId } : {}),
         nombre: checklistFormData.nombre,
         descripcion: checklistFormData.descripcion,
         items: [],
         categoria: checklistFormData.categoria,
       });
-      setChecklists((prev) => [response.data, ...prev]);
+      if (creatingChecklistForLink) {
+        const { linkId, personName } = creatingChecklistForLink;
+        const created = { ...response.data, vinculacionId: linkId, ownerLabel: personName, returnTo: creatingChecklistForLink.returnTo };
+        setLinkedChecklists((prev) => prev.map((account) => account.linkId === linkId
+          ? { ...account, checklists: [created, ...account.checklists] }
+          : account));
+        setSelectedChecklist(created);
+        setCreatingChecklistForLink(null);
+      } else {
+        setChecklists((prev) => [response.data, ...prev]);
+      }
       setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
       setShowChecklistForm(false);
       setErrorMsg("");
@@ -247,23 +378,37 @@ const ChecklistPersonalizado = () => {
     e.preventDefault();
     try {
       const checklistId = getChecklistId(editingChecklist);
-      const response = await api.put(`/api/checklists/${checklistId}`, {
+      if (!checklistId) throw new Error("No se pudo identificar la checklist que querés editar. Actualizá la pantalla e intentá de nuevo.");
+      const updatePath = editingChecklist?.vinculacionId
+        ? linkedChecklistEndpoint(editingChecklist.vinculacionId, checklistId)
+        : `/api/checklists/${checklistId}`;
+      const response = await api.put(updatePath, {
         nombre: checklistFormData.nombre,
         descripcion: checklistFormData.descripcion,
         categoria: checklistFormData.categoria,
       });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
+      const linkId = editingChecklist?.vinculacionId || null;
+      const updatedChecklist = linkId
+        ? { ...response.data, vinculacionId: linkId, ownerLabel: editingChecklist.ownerLabel, returnTo: editingChecklist.returnTo || selectedChecklist?.returnTo }
+        : response.data;
+      if (linkId) {
+        setLinkedChecklists((prev) => prev.map((account) => account.linkId === linkId
+          ? { ...account, checklists: account.checklists.map((entry) => String(getChecklistId(entry)) === String(checklistId) ? updatedChecklist : entry) }
+          : account));
+      } else {
+        setChecklists((prev) => prev.map((checklist) => (String(getChecklistId(checklist)) === String(checklistId) ? updatedChecklist : checklist)));
+      }
       if (getChecklistId(selectedChecklist) === checklistId) {
-        setSelectedChecklist(response.data);
+        setSelectedChecklist(updatedChecklist);
       }
       setEditingChecklist(null);
       setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
       setShowChecklistForm(false);
+      setCreatingChecklistForLink(null);
+      if (editingChecklist?.returnTo) navigate(editingChecklist.returnTo);
     } catch (error) {
       console.error("Error al editar checklist:", error);
-      setErrorMsg(error.response?.data?.message || "Error al editar el checklist.");
+      setErrorMsg(error.response?.data?.message || error.message || "Error al editar el checklist.");
     }
   };
 
@@ -288,12 +433,8 @@ const ChecklistPersonalizado = () => {
       };
       const checklistId = getChecklistId(selectedChecklist);
       const updatedItems = [...(selectedChecklist.items || []), newItem];
-      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
-      setSelectedChecklist(response.data);
-      persistActiveChecklist(response.data);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
       setItemFormData({ nombre: "", descripcion: "", completado: false });
       setShowItemForm(false);
       setErrorMsg("");
@@ -324,12 +465,8 @@ const ChecklistPersonalizado = () => {
           ? { ...item, nombre: nombreTrimmed, descripcion: itemFormData.descripcion?.trim() || "" }
           : item
       );
-      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
-      setSelectedChecklist(response.data);
-      persistActiveChecklist(response.data);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
       setEditingItem(null);
       setItemFormData({ nombre: "", descripcion: "", completado: false });
       setShowItemForm(false);
@@ -348,15 +485,26 @@ const ChecklistPersonalizado = () => {
       const updatedItems = (selectedChecklist.items || []).map((item) =>
         getItemId(item) === itemId ? { ...item, completado: !item.completado } : item
       );
-      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
-      setSelectedChecklist(response.data);
-      persistActiveChecklist(response.data);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
     } catch (error) {
       console.error("Error al actualizar tarea:", error);
       setErrorMsg(error.response?.data?.message || "Error al actualizar la tarea.");
+    }
+  };
+
+  const handleSelectPictogram = async (item, pictograma) => {
+    try {
+      const checklistId = getChecklistId(selectedChecklist);
+      const updatedItems = (selectedChecklist.items || []).map((entry) =>
+        getItemId(entry) === getItemId(item) ? { ...entry, pictograma } : entry
+      );
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
+      setPictogramPickerFor(null);
+    } catch (error) {
+      console.error("Error al cambiar pictograma:", error);
+      setErrorMsg(error.response?.data?.message || "Error al cambiar el pictograma.");
     }
   };
 
@@ -367,12 +515,8 @@ const ChecklistPersonalizado = () => {
         ...item,
         completado: false,
       }));
-      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
-      setSelectedChecklist(response.data);
-      persistActiveChecklist(response.data);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
     } catch (error) {
       console.error("Error al reiniciar checklist:", error);
       setErrorMsg(error.response?.data?.message || "Error al reiniciar la guía.");
@@ -412,12 +556,8 @@ const ChecklistPersonalizado = () => {
             }
           : item
       );
-      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
-      setSelectedChecklist(response.data);
-      persistActiveChecklist(response.data);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
       setShowEditTaskModal(false);
       setTaskToEdit(null);
       setItemFormData({ nombre: "", descripcion: "", completado: false });
@@ -445,17 +585,25 @@ const ChecklistPersonalizado = () => {
   const handleConfirmDeleteChecklist = async () => {
     try {
       const checklistId = getChecklistId(checklistToDelete);
-      await api.delete(`/api/checklists/${checklistId}`);
-      setChecklists((prev) => prev.filter((c) => getChecklistId(c) !== checklistId));
+      const linkId = checklistToDelete?.vinculacionId || null;
+      await api.delete(linkId ? linkedChecklistEndpoint(linkId, checklistId) : `/api/checklists/${checklistId}`);
+      if (linkId) {
+        setLinkedChecklists((prev) => prev.map((account) => account.linkId === linkId
+          ? { ...account, checklists: account.checklists.filter((entry) => String(getChecklistId(entry)) !== String(checklistId)) }
+          : account));
+      } else {
+        setChecklists((prev) => prev.filter((c) => getChecklistId(c) !== checklistId));
+      }
 
       if (getChecklistId(selectedChecklist) === checklistId) {
         setSelectedChecklist(null);
-        localStorage.removeItem("activeChecklist");
+        if (!linkId) localStorage.removeItem("activeChecklist");
       }
 
       setShowDeleteChecklistModal(false);
       setChecklistToDelete(null);
       setErrorMsg("");
+      if (checklistToDelete?.returnTo) navigate(checklistToDelete.returnTo);
     } catch (error) {
       console.error("Error al eliminar checklist:", error);
       setErrorMsg(error.response?.data?.message || "Error al eliminar el checklist.");
@@ -468,12 +616,8 @@ const ChecklistPersonalizado = () => {
       const updatedItems = (selectedChecklist.items || []).filter(
         (item) => getItemId(item) !== getItemId(taskToDelete)
       );
-      const response = await api.put(`/api/checklists/${checklistId}`, { items: updatedItems });
-      setChecklists((prev) =>
-        prev.map((checklist) => (getChecklistId(checklist) === checklistId ? response.data : checklist))
-      );
-      setSelectedChecklist(response.data);
-      persistActiveChecklist(response.data);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
       setShowDeleteTaskModal(false);
       setTaskToDelete(null);
     } catch (error) {
@@ -506,15 +650,23 @@ const ChecklistPersonalizado = () => {
     persistActiveChecklist(checklist);
   };
 
+  const closeChecklist = () => {
+    if (selectedChecklist?.returnTo) {
+      navigate(selectedChecklist.returnTo);
+      return;
+    }
+    setSelectedChecklist(null);
+  };
+
   return (
     <div className="checklist-page">
-      <div className="checklist-container">
+      <div className={`checklist-container${isFamilyAccount && !selectedChecklist ? ' checklist-container-family' : ''}`}>
         {!selectedChecklist ? (
           <>
             <div className="checklist-header-new">
               <div>
                 <h1 className="checklist-title-new">Checklist</h1>
-                <p className="checklist-subtitle-new">Herramientas para acompañar el proceso</p>
+                {!isFamilyAccount && <p className="checklist-subtitle-new">Herramientas para acompañar el proceso</p>}
               </div>
             </div>
 
@@ -523,7 +675,9 @@ const ChecklistPersonalizado = () => {
             {loading ? (
               <p className="checklist-subtitle-new">Cargando checklists...</p>
             ) : (
-              <div className="categorias-checklist-section">
+              <section className="checklist-owner-section" aria-labelledby="my-checklists-title">
+                {isFamilyAccount && <div className="checklist-owner-heading"><h2 id="my-checklists-title">Mis checklists</h2><p>Estas listas son tuyas: podés crearlas, editarlas y eliminarlas.</p></div>}
+                <div className="categorias-checklist-section">
                 {checklists.map((checklist) => {
                   const style = getStyleForChecklist(checklist);
                   const Icon = style.icon;
@@ -591,13 +745,14 @@ const ChecklistPersonalizado = () => {
                         aria-label="Menu de opciones"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setShowChecklistMenu(showChecklistMenu === getChecklistId(checklist) ? null : getChecklistId(checklist));
+                          const menuKey = getChecklistMenuKey(checklist);
+                          setShowChecklistMenu(showChecklistMenu === menuKey ? null : menuKey);
                         }}
                       >
                         <MoreVertical size={20} aria-hidden="true" />
                       </button>
 
-                      {showChecklistMenu === getChecklistId(checklist) && (
+                      {showChecklistMenu === getChecklistMenuKey(checklist) && (
                         <div className="checklist-menu-dropdown">
                           <button
                             className="checklist-menu-item"
@@ -609,6 +764,7 @@ const ChecklistPersonalizado = () => {
                                 descripcion: checklist.descripcion || "",
                                 categoria: checklist.categoria || "personal",
                               });
+                              setCreatingChecklistForLink(null);
                               setShowChecklistForm(true);
                               setShowChecklistMenu(null);
                             }}
@@ -629,13 +785,15 @@ const ChecklistPersonalizado = () => {
                     </div>
                   );
                 })}
-              </div>
+                </div>
+              </section>
             )}
 
             <button
-              className="checklist-create-btn-solid"
+              className={`checklist-create-btn-solid${isFamilyAccount ? ' checklist-owner-create-btn' : ''}`}
               onClick={() => {
                 setEditingChecklist(null);
+                setCreatingChecklistForLink(null);
                 setChecklistFormData({ nombre: "", descripcion: "" });
                 setShowChecklistForm(true);
               }}
@@ -652,18 +810,17 @@ const ChecklistPersonalizado = () => {
                 <strong>Recordá:</strong> Completá cada paso a tu ritmo. No hay prisa, cada pequeña acción es un gran avance.
               </p>
             </div>
+
           </>
         ) : (
           <div className="checklist-detail-mobile">
             <div className="checklist-detail-header-mobile">
-              <button className="back-btn-mobile" aria-label="Volver al listado de checklists" onClick={() => setSelectedChecklist(null)}>
+              <button className="back-btn-mobile" aria-label={selectedChecklist.returnTo ? 'Volver al acompañamiento' : 'Volver al listado de checklists'} onClick={closeChecklist}>
                 <ChevronRight size={24} style={{ transform: "rotate(180deg)" }} aria-hidden="true" />
               </button>
               <div className="checklist-detail-title-section">
                 <h1 className="checklist-detail-title-mobile">{selectedChecklist.nombre}</h1>
-                <p className="checklist-detail-description-mobile">
-                  {selectedChecklist.descripcion || "Completá los pasos a tu ritmo."}
-                </p>
+                {selectedChecklist.vinculacionId && <p className="checklist-linked-owner-label">Checklist de {selectedChecklist.ownerLabel || linkedChecklists.find((entry) => entry.linkId === selectedChecklist.vinculacionId)?.personName || 'la persona vinculada'}</p>}
               </div>
             </div>
 
@@ -696,7 +853,11 @@ const ChecklistPersonalizado = () => {
                   </button>
                 </div>
               ) : (
-                (selectedChecklist.items || []).map((item) => {
+                (() => {
+                  const allItems = selectedChecklist.items || [];
+                  const pendingItems = allItems.filter((entry) => !entry.completado);
+                  const doneItems = allItems.filter((entry) => entry.completado);
+                  const renderTaskCard = (item) => {
                   const itemId = getItemId(item);
                   return (
                     <div
@@ -707,22 +868,27 @@ const ChecklistPersonalizado = () => {
                         className="checklist-task-main"
                         onClick={() => handleToggleItem(itemId)}
                       >
-                        <span className="checklist-task-pictogram" aria-hidden="true">
-                          {item.pictogramUrl ? (
-                            <img src={item.pictogramUrl} alt="" className="checklist-task-pictogram-img" />
-                          ) : (
-                            <Plus size={18} className="checklist-task-pictogram-plus" />
-                          )}
-                        </span>
+                        {(() => {
+                          const pictogram = getItemPictogram(item);
+                          const PictogramIcon = pictogram.icon;
+                          return (
+                            <span
+                              className={`checklist-task-pictogram ${item.completado ? "is-done" : ""}`}
+                              style={item.pictogramUrl ? undefined : { backgroundColor: pictogram.bg, borderColor: pictogram.border }}
+                              aria-hidden="true"
+                            >
+                              {item.pictogramUrl ? (
+                                <img src={item.pictogramUrl} alt="" className="checklist-task-pictogram-img" />
+                              ) : (
+                                <PictogramIcon size={26} style={{ color: pictogram.color }} />
+                              )}
+                            </span>
+                          );
+                        })()}
                         <span className="checklist-task-content-mobile">
                           <span className={`checklist-task-title-mobile ${item.completado ? "completed" : ""}`}>
                             {item.nombre}
                           </span>
-                          {item.descripcion ? (
-                            <span className={`checklist-task-description-mobile ${item.completado ? "completed" : ""}`}>
-                              {item.descripcion}
-                            </span>
-                          ) : null}
                         </span>
                       </div>
                       <button
@@ -757,6 +923,16 @@ const ChecklistPersonalizado = () => {
                               Editar tarea
                             </button>
                             <button
+                              className="task-menu-item"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setShowTaskMenu(null);
+                                setPictogramPickerFor(itemId);
+                              }}
+                            >
+                              Cambiar pictograma
+                            </button>
+                            <button
                               className="task-menu-item task-menu-item-danger"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -767,10 +943,57 @@ const ChecklistPersonalizado = () => {
                             </button>
                           </div>
                         )}
+                        {pictogramPickerFor === itemId && (
+                          <div className="task-pictogram-picker" role="dialog" aria-label="Elegir pictograma">
+                            {Object.entries(PICTOGRAM_PRESETS)
+                              .filter(([key]) => key !== 'general')
+                              .map(([key, preset]) => {
+                                const PresetIcon = preset.icon;
+                                return (
+                                  <button
+                                    key={key}
+                                    type="button"
+                                    className="task-pictogram-option"
+                                    style={{ backgroundColor: preset.bg, borderColor: preset.border, color: preset.color }}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleSelectPictogram(item, key);
+                                    }}
+                                    aria-label={`Pictograma ${key}`}
+                                  >
+                                    <PresetIcon size={20} aria-hidden="true" />
+                                  </button>
+                                );
+                              })}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
-                })
+                  };
+                  return (
+                    <div className={`checklist-tasks-groups ${doneItems.length ? "" : "checklist-tasks-groups--solo"}`}>
+                      {pendingItems.length > 0 && (
+                        <section className="checklist-task-group">
+                          <p className="checklist-group-label">Por hacer · {pendingItems.length}</p>
+                          <div className="checklist-task-group-list">
+                            {pendingItems.map(renderTaskCard)}
+                          </div>
+                        </section>
+                      )}
+                      {doneItems.length > 0 && (
+                        <section className="checklist-task-group checklist-task-group--done">
+                          <p className="checklist-group-label checklist-group-label--done">
+                            <Check size={14} aria-hidden="true" /> Completados · {doneItems.length}
+                          </p>
+                          <div className="checklist-task-group-list">
+                            {doneItems.map(renderTaskCard)}
+                          </div>
+                        </section>
+                      )}
+                    </div>
+                  );
+                })()
               )}
             </div>
 
@@ -782,8 +1005,8 @@ const ChecklistPersonalizado = () => {
                 <h3 className="completion-title-mobile">¡Guía completada!</h3>
                 <p className="completion-message-mobile">Todo listo por ahora.</p>
                 <div className="completion-actions-mobile">
-                  <button className="back-to-checklists-btn-mobile" onClick={() => navigate('/')}>
-                    Volver al inicio
+                  <button className="back-to-checklists-btn-mobile" onClick={closeChecklist}>
+                    {selectedChecklist.returnTo ? 'Volver al acompañamiento' : 'Volver al inicio'}
                   </button>
                   <button className="completion-restart-btn-mobile" onClick={handleResetChecklist}>
                     Reiniciar guía
@@ -805,12 +1028,13 @@ const ChecklistPersonalizado = () => {
           <div className="modal-content">
             <div className="modal-header">
               <h2 className="modal-title">
-                {editingChecklist ? "Editar checklist" : "Crear nuevo checklist"}
+                {editingChecklist ? "Editar checklist" : creatingChecklistForLink ? `Crear checklist para ${creatingChecklistForLink.personName}` : "Crear nuevo checklist"}
               </h2>
               <button
                 onClick={() => {
                   setShowChecklistForm(false);
                   setEditingChecklist(null);
+                  setCreatingChecklistForLink(null);
                   setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
                 }}
                 className="modal-close"
@@ -881,6 +1105,7 @@ const ChecklistPersonalizado = () => {
                   onClick={() => {
                     setShowChecklistForm(false);
                     setEditingChecklist(null);
+                    setCreatingChecklistForLink(null);
                     setChecklistFormData({ nombre: "", descripcion: "", categoria: "personal" });
                   }}
                 >
@@ -1091,6 +1316,7 @@ const ChecklistPersonalizado = () => {
               <p>
                 ¿Querés eliminar la checklist{" "}
                 <strong>«{checklistToDelete?.nombre || "Sin título"}»</strong>?
+                {checklistToDelete?.vinculacionId && <> Pertenece a {checklistToDelete.ownerLabel || 'la persona vinculada'}.</>}
               </p>
               <p className="modal-warning">Esta acción no se puede deshacer y se eliminarán todas las tareas del checklist.</p>
             </div>

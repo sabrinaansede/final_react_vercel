@@ -403,13 +403,9 @@
 
 .home-my-day-header h2 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-semibold);
   color: #1E293B;
-}
-
-@media (min-width: 768px) {
-  .home-my-day-header h2 { font-size: 30px; }
 }
 
 .home-my-day-header .section-subtitle-new {
@@ -530,7 +526,7 @@
 .home-day-empty-copy { flex: 1; min-width: 0; }
 .home-day-empty-copy h3 {
   margin: 0 0 4px;
-  font-size: 17px;
+  font-size: var(--font-size-h3);
   font-weight: 700;
   color: #1E293B;
 }
@@ -541,7 +537,6 @@
   line-height: 1.55;
 }
 @media (min-width: 768px) {
-  .home-day-empty-copy h3 { font-size: 18px; }
   .home-day-empty-copy p { font-size: 14px; }
 }
 
@@ -974,6 +969,7 @@
 .home-header-subtitle { max-width: 680px; font-size: var(--font-size-body); }
 .home-primary-heading { margin: 0 0 12px; }
 .home-primary-heading h2 { margin: 0; color: #19365b; font-size: var(--font-size-h2); font-weight: var(--font-weight-semibold); }
+.home-local-actions-description { margin: 5px 0 0; color: #637386; font-size: var(--font-size-meta); line-height: 1.45; }
 .home-quick-actions-section { margin-bottom: 20px; }
 .home-quick-actions-grid { gap: 14px; }
 .home-quick-action-card {
@@ -1067,7 +1063,7 @@
 
 .home-guide-title {
   margin: 0;
-  font-size: 30px;
+  font-size: 22px;
   font-weight: 800;
   color: #1E293B;
   line-height: 1.15;
@@ -1075,7 +1071,7 @@
 
 @media (min-width: 768px) {
   .home-guide-title {
-    font-size: 36px;
+    font-size: 26px;
   }
 }
 
@@ -1137,52 +1133,51 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-width: 130px;
-  padding: 16px 14px;
+  gap: 8px;
+  min-width: 108px;
+  padding: 12px 10px;
   background: #FFFFFF;
   border: 2px solid #43A1F2;
-  border-radius: 24px;
+  border-radius: 18px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 @media (min-width: 768px) {
   .home-guide-step-current {
-    min-width: 150px;
-    transform: scale(1.05);
+    min-width: 124px;
   }
 }
 
 .home-guide-now-chip {
   position: absolute;
-  top: -14px;
+  top: -11px;
   left: 50%;
   transform: translateX(-50%);
   background: #43A1F2;
   color: #FFFFFF;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
   white-space: nowrap;
 }
 
 @media (min-width: 768px) {
-  .home-guide-now-chip { font-size: 12px; }
+  .home-guide-now-chip { font-size: 11px; }
 }
 
 .home-guide-slot-current {
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
   border: 2px solid #9CC8F2;
   background: rgba(234, 245, 255, 0.3);
   color: #43A1F2;
 }
 
 @media (min-width: 768px) {
-  .home-guide-slot-current { width: 96px; height: 96px; }
+  .home-guide-slot-current { width: 68px; height: 68px; }
 }
 
 .home-guide-step-name {
@@ -1203,25 +1198,25 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-width: 110px;
+  gap: 8px;
+  min-width: 96px;
   opacity: 0.75;
 }
 
 @media (min-width: 768px) {
-  .home-guide-step-future { min-width: 130px; }
+  .home-guide-step-future { min-width: 110px; }
 }
 
 .home-guide-slot-future {
-  width: 80px;
-  height: 80px;
+  width: 52px;
+  height: 52px;
   border: 2px dashed #C6E4FF;
   background: rgba(255, 255, 255, 0.5);
   color: #9CC8F2;
 }
 
 @media (min-width: 768px) {
-  .home-guide-slot-future { width: 96px; height: 96px; }
+  .home-guide-slot-future { width: 58px; height: 58px; }
 }
 
 .home-guide-step-future-name {
@@ -1319,12 +1314,19 @@
   .home-header-subtitle { max-width: 30ch; font-size: var(--font-size-meta); }
   .home-quick-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .home-quick-action-card { min-height: 132px; grid-template-columns: 36px minmax(0, 1fr); gap: 9px; padding: 13px 11px; border-radius: 13px; }
+  .home-quick-action-card-local { grid-template-columns: minmax(0, 1fr); grid-template-rows: 36px auto; align-content: start; align-items: start; gap: 8px; min-height: 148px; padding: 12px; text-align: left; }
+  .home-quick-action-card-local .home-quick-action-icon { grid-column: 1; grid-row: 1; }
+  .home-quick-action-card-local .home-quick-action-content { grid-column: 1; grid-row: 2; align-items: flex-start; min-width: 0; width: 100%; padding-right: 0; text-align: left; }
+  .home-quick-action-card-local .home-quick-action-content h3,
+  .home-quick-action-card-local .home-quick-action-content p { width: 100%; text-align: left; }
   .home-quick-action-icon { width: 36px; height: 36px; border-radius: 50%; }
   .home-quick-action-icon-svg { width: 22px; height: 22px; }
   .home-quick-action-content { padding-right: 0; }
   .home-quick-action-content h3 { font-size: var(--font-size-subtitle-mobile); line-height: 1.3; }
   .home-quick-action-content p { font-size: var(--font-size-label); line-height: 1.35; }
   .home-quick-action-arrow { top: 11px; right: 10px; width: 14px; height: 14px; }
+  .home-for-you-section.home-for-you-section-local .section-header-new h2 { font-size: var(--font-size-subtitle-mobile); line-height: 1.3; }
+  .home-for-you-section-local .section-subtitle-new { margin-top: 4px; font-size: var(--font-size-meta); line-height: 1.45; }
   .home-checklist-resume { grid-template-columns: 34px minmax(0, 1fr); gap: 10px; padding: 13px; }
   .home-checklist-resume-icon { width: 34px; height: 34px; }
   .home-checklist-resume-action { grid-column: 2; justify-self: start; min-height: 38px; }
@@ -1344,6 +1346,11 @@
   .home-mood-card-media { width: 64px; height: 64px; border-radius: 16px; }
   .home-discovery-list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .home-day-empty { padding-top: 10px; }
+}
+
+@media (max-width: 380px) {
+  .home-quick-actions-section-local .home-quick-actions-grid { grid-template-columns: 1fr; }
+  .home-quick-actions-section-local .home-quick-action-card { min-height: 124px; }
 }
 
 /* Tablet Responsive */
@@ -1430,10 +1437,9 @@
 }
 
 .home-for-you-section .section-header-new h2 {
-  font-size: var(--font-size-h1);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-ink, #444443);
-  letter-spacing: -0.01em;
 }
 
 .home-for-you-section .section-subtitle-new {
@@ -1561,7 +1567,7 @@
 }
 
 .home-welcome .home-header-subtitle {
-  color: #2E7BB8;
+  color: #43A1F2;
   font-size: var(--font-size-subtitle);
   font-weight: var(--font-weight-bold);
   margin-bottom: 4px;

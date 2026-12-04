@@ -27,7 +27,6 @@ const AutiSiPlus = () => {
     <div className="autisi-plus-page">
       <main className="autisi-plus-main">
         <header className="autisi-plus-heading">
-          <span className="autisi-plus-eyebrow"><Star size={15} /> AUTISI PLUS</span>
           <h1>Encontrá tu plan ideal</h1>
           <p>Conocé el estado actual de los planes y las condiciones que faltan definir antes de habilitar una suscripción.</p>
         </header>

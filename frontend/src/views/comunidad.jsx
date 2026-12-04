@@ -14,12 +14,11 @@ import {
   X,
   Search,
   Bell,
-  Hash,
   Reply,
   ThumbsUp,
   ArrowLeft,
   Share2,
-  Plus,
+  SquarePen,
 } from 'lucide-react';
 import '../styles/comunidad.css';
 
@@ -131,6 +130,7 @@ const Comunidad = () => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(null);
   const [notification, setNotification] = useState(null);
   const [expandedImage, setExpandedImage] = useState(null);
+  const [expandedPosts, setExpandedPosts] = useState({});
   const [isComposerExpanded, setIsComposerExpanded] = useState(false);
   const [loadingComments, setLoadingComments] = useState({});
   const [isPublishing, setIsPublishing] = useState(false);
@@ -728,7 +728,7 @@ const Comunidad = () => {
         {/* Main Feed Section */}
         <section className="comunidad-feed-redesigned">
           {/* Compact Composer Card */}
-          {!detailPostId && !guardadosOnly && <article className="comunidad-composer-compact" ref={composerRef}>
+          {!detailPostId && !guardadosOnly && <article className={`comunidad-composer-compact ${isComposerExpanded ? 'is-expanded' : 'is-collapsed'}`} ref={composerRef}>
             {!isComposerExpanded ? (
               <div
                 className="comunidad-composer-trigger"
@@ -1032,7 +1032,33 @@ const Comunidad = () => {
                     </div>
                   )}
 
-                  <p className="comunidad-post-text">{post.text}</p>
+                  {(() => {
+                    const postId = post._id || post.id;
+                    const text = post.text || '';
+                    const TEXT_LIMIT = 200;
+                    const isExpanded = Boolean(expandedPosts[postId]);
+                    const needsTruncate = !detailPostId && text.length > TEXT_LIMIT;
+                    let displayText = text;
+                    if (needsTruncate && !isExpanded) {
+                      const cutAt = text.lastIndexOf(' ', TEXT_LIMIT);
+                      displayText = `${text.slice(0, cutAt > 0 ? cutAt : TEXT_LIMIT).trimEnd()}…`;
+                    }
+                    return (
+                      <p className="comunidad-post-text">
+                        {displayText}
+                        {needsTruncate && (
+                          <button
+                            type="button"
+                            className="comunidad-read-more"
+                            aria-expanded={isExpanded}
+                            onClick={() => setExpandedPosts((prev) => ({ ...prev, [postId]: !prev[postId] }))}
+                          >
+                            {isExpanded ? 'Ver menos' : 'Ver más'}
+                          </button>
+                        )}
+                      </p>
+                    );
+                  })()}
                   {post.tags && post.tags.length > 0 && (
                     <div className="comunidad-post-tags">
                       {post.tags.map((tag, idx) => (
@@ -1043,17 +1069,6 @@ const Comunidad = () => {
                     </div>
                   )}
 
-                  <div className="comunidad-post-stats">
-                    <span className="comunidad-post-stat">
-                      <Heart size={14} />
-                      {post.likes || 0}
-                    </span>
-                    <span className="comunidad-post-stat">
-                      <MessageCircle size={14} />
-                      {post.commentsCount || 0}
-                    </span>
-                  </div>
-
                   <div className="comunidad-post-actions">
                     <button
                       type="button"
@@ -1061,7 +1076,8 @@ const Comunidad = () => {
                       className={`comunidad-action-btn ${post.liked ? 'liked' : ''}`}
                     >
                       <Heart size={20} fill={post.liked ? 'currentColor' : 'none'} />
-                      Me gusta
+                      <span className="comunidad-action-label">Me gusta</span>
+                      <span className="comunidad-action-count">{post.likes || 0}</span>
                     </button>
                     <button
                       type="button"
@@ -1069,7 +1085,8 @@ const Comunidad = () => {
                       className="comunidad-action-btn"
                     >
                       <MessageCircle size={20} />
-                      Comentar
+                      <span className="comunidad-action-label">Comentar</span>
+                      <span className="comunidad-action-count">{post.commentsCount || 0}</span>
                     </button>
                     <button
                       type="button"
@@ -1077,15 +1094,15 @@ const Comunidad = () => {
                       className="comunidad-action-btn"
                     >
                       <Share2 size={20} />
-                      Compartir
+                      <span className="comunidad-action-label">Compartir</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => toggleSave(post._id || post.id)}
-                      className={`comunidad-action-btn ${post.saved ? 'saved' : ''}`}
+                      className={`comunidad-action-btn comunidad-action-btn--save ${post.saved ? 'saved' : ''}`}
                     >
                       <Bookmark size={20} fill={post.saved ? 'currentColor' : 'none'} />
-                      {post.saved ? 'Guardado' : 'Guardar'}
+                      <span className="comunidad-action-label">{post.saved ? 'Guardado' : 'Guardar'}</span>
                     </button>
                   </div>
 
@@ -1236,35 +1253,6 @@ const Comunidad = () => {
               ))
             )}
           </section>
-
-        {/* Categories Section */}
-        {!detailPostId && activeDiscover !== 'guardados' && (
-          <section className="comunidad-topics-section">
-            <div className="comunidad-topics-header">
-              <Hash size={16} />
-              <span>Explorar temas</span>
-            </div>
-            <div className="comunidad-topics-list">
-              <button
-                type="button"
-                onClick={() => setActiveTag(null)}
-                className={`comunidad-topic-chip ${!activeTag ? 'active' : ''}`}
-              >
-                Todos
-              </button>
-              {TAGS.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setActiveTag(tag)}
-                  className={`comunidad-topic-chip ${activeTag === tag ? 'active' : ''}`}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* Edit Modal */}
         {showEditModal && editingPost && (
@@ -1428,7 +1416,7 @@ const Comunidad = () => {
 
         {!detailPostId && !guardadosOnly && (
           <button type="button" className="comunidad-fab" onClick={handleFabClick}>
-            <Plus size={22} aria-hidden="true" />
+            <SquarePen size={18} aria-hidden="true" />
             Nueva publicación
           </button>
         )}

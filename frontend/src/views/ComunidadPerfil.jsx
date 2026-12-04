@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarDays, LoaderCircle, Pencil, UserRound, X } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ETIQUETAS_TIPO } from '../utils/userRoles.js';
 import '../styles/comunidad.css';
 
 const API_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
@@ -99,6 +100,16 @@ const ComunidadPerfil = () => {
 
   const imageUrl = (image) => image && (/^https?:|^data:/i.test(image) ? image : `${API_URL}${image.startsWith('/') ? '' : '/'}${image}`);
 
+  const totalLikes = posts.reduce((acc, post) => acc + (post.likes || 0), 0);
+  const totalComments = posts.reduce((acc, post) => acc + (post.commentsCount || 0), 0);
+  const postExcerpt = (text = '') => {
+    const LIMIT = 180;
+    if (!text) return 'Publicación con imagen';
+    if (text.length <= LIMIT) return text;
+    const cutAt = text.lastIndexOf(' ', LIMIT);
+    return `${text.slice(0, cutAt > 0 ? cutAt : LIMIT).trimEnd()}…`;
+  };
+
   return (
     <main className="comunidad-profile-page">
       <button type="button" className="comunidad-profile-back" onClick={() => navigate('/comunidad')}>
@@ -133,8 +144,9 @@ const ComunidadPerfil = () => {
                     <h1>{profile.nombre || 'Usuario de AutiSi'}</h1>
                     {isOwnProfile && <button type="button" className="comunidad-profile-edit-button" onClick={() => setEditing(true)}><Pencil size={15} /> Editar perfil</button>}
                   </div>
-                  <p className="comunidad-profile-role"><UserRound size={15} /> Miembro de AutiSi</p>
+                  <p className="comunidad-profile-role"><UserRound size={15} /> {ETIQUETAS_TIPO[profile.tipoUsuario] || 'Miembro de AutiSi'}</p>
                   {profile.createdAt && <p className="comunidad-profile-date"><CalendarDays size={15} /> En AutiSi desde {new Date(profile.createdAt).toLocaleDateString('es-AR')}</p>}
+                  {profile.biografia && <p className="comunidad-profile-bio">{profile.biografia}</p>}
                 </>
               )}
             </div>
@@ -145,18 +157,25 @@ const ComunidadPerfil = () => {
               <h2>{isOwnProfile ? 'Mis publicaciones' : `Publicaciones de ${profile.nombre || 'este usuario'}`}</h2>
               <span>{posts.length}</span>
             </div>
+            {posts.length > 0 && (
+              <p className="comunidad-profile-activity-summary">
+                {posts.length} {posts.length === 1 ? 'publicación' : 'publicaciones'} · {totalLikes} me gusta · {totalComments} comentarios
+              </p>
+            )}
             {postsError ? (
               <p className="comunidad-profile-empty" role="status">{postsError} El perfil sigue disponible.</p>
             ) : posts.length === 0 ? (
               <p className="comunidad-profile-empty">Todavía no hay publicaciones asociadas a este perfil.</p>
             ) : posts.map((post) => (
               <article className="comunidad-profile-post" key={post._id}>
-                <p>{post.text || 'Publicación con imagen'}</p>
+                <p>{postExcerpt(post.text)}</p>
                 {post.imageUrl && <img src={imageUrl(post.imageUrl)} alt="Imagen de la publicación" loading="lazy" />}
                 <div className="comunidad-profile-post-meta">
                   <span>{post.createdAt ? new Date(post.createdAt).toLocaleDateString('es-AR') : ''}</span>
                   {post.postType && <span>{post.postType}</span>}
                   <span>{post.likes || 0} Me gusta</span>
+                  {(post.commentsCount || 0) > 0 && <span>{post.commentsCount} comentarios</span>}
+                  <Link className="comunidad-profile-post-link" to={`/comunidad/publicacion/${post._id}`}>Ver publicación →</Link>
                 </div>
               </article>
             ))}

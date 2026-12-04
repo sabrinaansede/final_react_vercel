@@ -152,9 +152,15 @@
 }
 
 .mlp-filter-btn.active {
-  border-color: #d4eafc;
-  background: #eaf5fe;
-  color: #2878b5;
+  border-color: #43A1F2;
+  background: #43A1F2;
+  color: #ffffff;
+}
+
+.mlp-filter-btn.active:hover {
+  background: #2E7BB8;
+  border-color: #2E7BB8;
+  color: #ffffff;
 }
 
 .mlp-search-container {
@@ -448,14 +454,15 @@
 }
 
 .mlp-btn-map {
-  border-color: #d2e9f9;
-  background: #f5faff;
-  color: #327eaf;
+  border-color: #43A1F2;
+  background: #43A1F2;
+  color: #ffffff;
 }
 
 .mlp-btn-map:hover {
-  border-color: #b8dcf5;
-  background: #eaf5fe;
+  border-color: #2E7BB8;
+  background: #2E7BB8;
+  color: #ffffff;
 }
 
 .mlp-btn-ver-detalles:focus-visible,

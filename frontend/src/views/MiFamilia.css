@@ -208,3 +208,7 @@
 @media (prefers-reduced-motion: reduce) {
   .family-spinner { animation: none; }
 }
+.family-page .family-manage-heading h1 { margin: 0; color: #287fce; font-size: var(--font-size-h1); font-weight: 700; line-height: 1.25; }
+@media (max-width: 767px) {
+  .family-page .family-manage-heading h1 { font-size: var(--font-size-section-header-mobile); }
+}

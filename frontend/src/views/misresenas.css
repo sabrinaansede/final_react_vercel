@@ -17,3 +17,295 @@
   font-size: 15px;
   line-height: 1.6;
 }
+
+/* ===== Mis reseñas — navegación, filtros y estado vacío ===== */
+.mis-resenas-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 14px;
+  padding: 7px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #43A1F2;
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.mis-resenas-back:hover {
+  border-color: rgba(67, 161, 242, .4);
+  background: rgba(67, 161, 242, .08);
+}
+.mis-resenas-back:focus-visible {
+  outline: 2px solid #43A1F2;
+  outline-offset: 2px;
+}
+
+.mis-resenas-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+.mis-resenas-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mis-resenas-filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #647C99;
+}
+.mis-resenas-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mis-resenas-chip {
+  padding: 5px 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.mis-resenas-chip:hover {
+  border-color: rgba(67, 161, 242, .4);
+}
+.mis-resenas-chip.is-active {
+  background: #43A1F2;
+  border-color: #43A1F2;
+  color: #ffffff;
+}
+.mis-resenas-chip:focus-visible,
+.mis-resenas-sort select:focus-visible {
+  outline: 2px solid #43A1F2;
+  outline-offset: 2px;
+}
+.mis-resenas-sort {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mis-resenas-sort select {
+  padding: 7px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0F172A;
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+.mis-resenas-no-results {
+  margin: 16px 0 0;
+  text-align: center;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+}
+
+.mis-resenas-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 20px 40px;
+}
+.mis-resenas-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: rgba(67, 161, 242, .12);
+  border: 1px solid rgba(67, 161, 242, .22);
+  color: #43A1F2;
+}
+.mis-resenas-empty h2 {
+  margin: 0 0 6px;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  color: #0F172A;
+}
+.mis-resenas-empty p {
+  margin: 0 0 18px;
+  max-width: 340px;
+  font-size: var(--font-size-meta);
+  line-height: 1.55;
+  color: #647C99;
+}
+.mis-resenas-empty-cta {
+  padding: 10px 20px;
+  border: 1px solid #43A1F2;
+  border-radius: 999px;
+  background: transparent;
+  color: #43A1F2;
+  font-size: var(--font-size-meta);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.mis-resenas-empty-cta:hover {
+  background: #43A1F2;
+  color: #ffffff;
+}
+.mis-resenas-empty-cta:focus-visible {
+  outline: 2px solid #43A1F2;
+  outline-offset: 2px;
+}
+
+/* ===== Mis reseñas — etiquetas y sin resultados ===== */
+.mis-resenas-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.mis-resenas-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.mis-resenas-tag.is-sensorial {
+  background: rgba(67, 161, 242, .1);
+  border-color: rgba(67, 161, 242, .2);
+  color: #43A1F2;
+}
+.mis-resenas-nomatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  color: #647C99;
+  font-size: var(--font-size-meta);
+}
+.mis-resenas-nomatch p { margin: 0; }
+
+/* ===== Mis reseñas — grilla tipo Información ===== */
+.mis-resenas-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+.mis-resenas-card-footer {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+@media (min-width: 640px) {
+  .mis-resenas-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (min-width: 1100px) {
+  .mis-resenas-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* ===== Mis reseñas — compacto móvil ===== */
+@media (max-width: 767px) {
+  .mis-resenas-list { gap: 10px; margin-top: 12px; }
+  .mis-resenas-list > div {
+    padding: 12px !important;
+    border-radius: 14px;
+  }
+  .mis-resenas-card-head { gap: 8px; }
+  .mis-resenas-card-head .text-xs { font-size: 10.5px; }
+  .mis-resenas-comment {
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+    margin-top: 2px;
+  }
+  .mis-resenas-address {
+    padding: 4px 8px !important;
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .mis-resenas-tags { margin-top: 0; }
+  .mis-resenas-card-footer {
+    padding-top: 8px !important;
+    margin-top: 4px;
+  }
+  .mis-resenas-card-footer > div button,
+  .mis-resenas-view-place {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+    min-height: 0 !important;
+  }
+  .mis-resenas-card-footer .relative button {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+  .mis-resenas-filters { padding: 10px 12px; }
+  .mis-resenas-filter-label { font-size: 10px; }
+  .mis-resenas-chip { padding: 4px 9px; font-size: 11.5px; }
+  .mis-resenas-sort select { padding: 6px 8px; font-size: 12px; }
+  .mis-resenas-back { padding: 6px 10px; font-size: 12px; margin: 16px 0 10px; }
+  .mis-resenas-empty { padding: 32px 16px 28px; }
+}
+@media (max-width: 767px) {
+  .mis-resenas-card-head svg.lucide-star { width: 14px; height: 14px; }
+}
+
+/* ===== Mis reseñas — título de lugar ===== */
+.mis-resenas-place-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  color: #1E293B;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .mis-resenas-place-title { font-size: 16px; }
+}
+
+/* ===== Mis reseñas — acciones compactas ===== */
+.mis-resenas-card-footer > div button,
+.mis-resenas-view-place {
+  padding: 6px 12px;
+  min-height: 32px;
+  height: auto;
+  font-size: var(--font-size-meta);
+  border-radius: 10px;
+}
+.mis-resenas-card-footer > div button svg {
+  width: 15px;
+  height: 15px;
+}
+.mis-resenas-card-footer .relative button {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.mis-resenas-view-place {
+  padding: 6px 10px;
+  font-weight: 600;
+}

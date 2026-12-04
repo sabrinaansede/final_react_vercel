@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, User, Lightbulb, Bell, LogOut, UserPlus, LayoutDashboard, Info, Star, Settings, Stethoscope } from "lucide-react";
-import logo from "../assets/logo.png";
+import { Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, User, Lightbulb, Bell, LogOut, UserPlus, LayoutDashboard, Info, Star, Settings, Stethoscope, Shapes } from "lucide-react";
+import logo from "../assets/logo-horizontal.png";
 import "./Sidebar.css";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getTipoUsuario } from "../utils/userRoles.js";
@@ -11,6 +11,7 @@ const Sidebar = () => {
   const location = useLocation();
   const { user, isAdmin, logout } = useAuth();
   const isParent = getTipoUsuario(user) === "padre";
+  const isLocal = getTipoUsuario(user) === "local";
 
   const handleLogout = () => {
     logout();
@@ -22,6 +23,7 @@ const Sidebar = () => {
     { id: 'mapa', label: 'Mapa', icon: MapPin, path: '/mapa' },
     { id: 'comunidad', label: 'Comunidad', icon: MessageCircle, path: '/comunidad' },
     { id: 'informacion', label: 'Información', icon: Info, path: '/informacion-autismo' },
+    { id: 'pictogramas', label: 'Pictogramas', icon: Shapes, path: '/pictogramas' },
     { id: 'tecnicas', label: 'Técnicas', icon: Lightbulb, path: '/tecnicas' },
     { id: 'autisi-plus', label: 'AutiSi Plus', icon: Star, path: '/autisi-plus' },
   ];
@@ -35,6 +37,7 @@ const Sidebar = () => {
     { id: 'home', label: 'Inicio', icon: Home, path: '/' },
     { id: 'family', label: 'Mi familia', icon: Users, path: '/mi-familia' },
     { id: 'resources', label: 'Recursos', icon: BookOpen, path: '/informacion-autismo' },
+    { id: 'pictogramas', label: 'Pictogramas', icon: Shapes, path: '/pictogramas' },
     { id: 'mapa', label: 'Mapa', icon: MapPin, path: '/mapa' },
     { id: 'comunidad', label: 'Comunidad', icon: MessageCircle, path: '/comunidad' },
     { id: 'checklist', label: 'Checklist', icon: CheckSquare, path: '/checklist' },
@@ -48,7 +51,18 @@ const Sidebar = () => {
     { id: 'settings', label: 'Configuración', icon: Settings, path: '/configuracion' },
   ];
 
-  const navItems = isParent ? parentNavItems : [...regularMainItems, ...regularToolItems];
+  const localNavItems = [
+    { id: 'home', label: 'Inicio', icon: Home, path: '/' },
+    { id: 'mapa', label: 'Mapa', icon: MapPin, path: '/mapa' },
+    { id: 'places', label: 'Mis lugares propuestos', icon: MapPin, path: '/mis-lugares-propuestos' },
+    { id: 'comunidad', label: 'Comunidad', icon: MessageCircle, path: '/comunidad' },
+    { id: 'guide', label: 'Guía de accesibilidad', icon: Info, path: '/establecimiento-inclusivo' },
+    { id: 'profile', label: 'Mi perfil', icon: User, path: '/perfil' },
+  ];
+
+  const navItems = isParent ? parentNavItems : isLocal ? localNavItems : [...regularMainItems, ...regularToolItems];
+  const roleNav = isParent || isLocal;
+  const secondaryItems = isParent || isLocal ? parentSecondaryItems : [];
 
   const renderNavLink = (item) => {
     const Icon = item.icon;
@@ -66,7 +80,7 @@ const Sidebar = () => {
   };
 
   const isNavItemActive = (item, isRouteActive) => {
-    if (!isParent) return isRouteActive;
+    if (!roleNav) return isRouteActive;
     if (item.id === 'home') return location.pathname === '/' && !location.hash;
     if (item.id === 'family') return location.pathname === '/mi-familia';
     if (item.id === 'profile') return location.pathname.startsWith('/perfil');
@@ -90,9 +104,9 @@ const Sidebar = () => {
         </NavLink>
       </div>
 
-      <nav className={`sidebar-nav${isParent ? ' sidebar-nav-parent' : ''}`} aria-label="Navegación principal">
-        {isParent && <span className="sidebar-section-label">Principal</span>}
-        {isParent
+      <nav className={`sidebar-nav${roleNav ? ' sidebar-nav-parent' : ''}`} aria-label="Navegación principal">
+        {roleNav && <span className="sidebar-section-label">Principal</span>}
+        {roleNav
           ? navItems.map(renderNavLink)
           : (
             <>
@@ -102,10 +116,10 @@ const Sidebar = () => {
             </>
           )}
 
-        {isParent && (
+        {roleNav && (
           <div className="sidebar-secondary-group">
             <span className="sidebar-section-label">Cuenta</span>
-            {parentSecondaryItems.map((item) => {
+            {secondaryItems.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
@@ -128,7 +142,7 @@ const Sidebar = () => {
           </NavLink>
         )}
 
-        {user && !isParent ? (
+        {user && !roleNav ? (
           <>
             <div className="sidebar-bottom-group">
               <div className="sidebar-divider" role="separator" />

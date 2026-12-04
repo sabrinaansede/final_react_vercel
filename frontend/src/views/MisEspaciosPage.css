@@ -1,0 +1,48 @@
+.mis-espacio-page {
+  min-height: calc(100vh - 94px);
+  background: #F5F5F5;
+  padding: 20px 16px 48px;
+}
+.mis-espacio-header {
+  margin-bottom: 20px;
+}
+.mis-espacio-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 7px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #43A1F2;
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.mis-espacio-back:hover {
+  border-color: rgba(67, 161, 242, .4);
+  background: rgba(67, 161, 242, .08);
+}
+.mis-espacio-back:focus-visible {
+  outline: 2px solid #43A1F2;
+  outline-offset: 2px;
+}
+.mis-espacio-header h1 {
+  margin: 0 0 6px;
+  color: #444443;
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -.02em;
+  line-height: var(--line-height-title);
+}
+.mis-espacio-header p {
+  margin: 0;
+  color: #647C99;
+  font-size: 15px;
+  line-height: 1.6;
+}
+@media (min-width: 768px) {
+  .mis-espacio-page { padding: 28px 24px 64px; }
+}

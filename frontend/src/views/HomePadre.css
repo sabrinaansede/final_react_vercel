@@ -12,33 +12,23 @@
 
 .family-welcome {
   position: relative;
-  display: grid;
-  min-height: 236px;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+  display: flex;
   align-items: center;
   overflow: hidden;
-  margin-bottom: 30px;
-  padding: 34px 42px;
-  border: 1px solid #e1edf5;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgb(37 68 96 / 5%);
+  margin-bottom: 24px;
+  padding: 20px 28px;
+  border: 1px solid rgba(67, 161, 242, 0.22);
+  border-radius: 20px;
+  background: rgba(67, 161, 242, 0.1);
+  box-shadow: 0 4px 14px rgba(67, 161, 242, 0.1);
 }
 
-.family-welcome-copy { position: relative; z-index: 2; max-width: 650px; padding-right: 18px; }
+.family-welcome-copy { position: relative; z-index: 2; min-width: 0; max-width: 650px; }
 .family-eyebrow, .family-section-kicker { display: block; color: #287f79; font-size: var(--font-size-label); font-weight: 750; letter-spacing: .11em; line-height: 1.45; text-transform: uppercase; }
-.family-welcome h1 { margin: 10px 0 2px; color: #19365b; font-size: var(--font-size-h1); font-weight: 700; line-height: 1.2; }
-.family-welcome-title { margin: 0; color: #19365b; font-size: var(--font-size-h2); font-weight: 600; line-height: 1.3; }
+.family-welcome h1 { margin: 0 0 6px; color: #0F172A; font-size: var(--font-size-h1); font-weight: var(--font-weight-bold); line-height: 1.2; }
+.family-welcome-title { margin: 0; color: #43A1F2; font-size: var(--font-size-subtitle); font-weight: var(--font-weight-bold); line-height: 1.3; }
 .family-welcome-description { max-width: 480px; margin: 10px 0 16px; color: #637386; font-size: var(--font-size-body); line-height: 1.5; }
 .family-account-badge { display: inline-flex; min-height: 31px; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid #d4ebe8; border-radius: 999px; background: #eef9f7; color: #287f79; font-size: var(--font-size-label); font-weight: 650; }
-.family-welcome-art { position: relative; display: grid; min-height: 190px; place-items: center; }
-.family-welcome-art img { position: relative; z-index: 1; width: min(100%, 285px); max-height: 205px; object-fit: contain; }
-.family-art-orbit { position: absolute; border: 1px solid rgb(67 161 242 / 14%); border-radius: 50%; }
-.family-art-orbit-one { width: 205px; height: 205px; }
-.family-art-orbit-two { width: 155px; height: 155px; border-color: rgb(89 194 186 / 24%); }
-.family-welcome-actions { position: absolute; z-index: 3; top: 18px; right: 20px; display: flex; gap: 8px; }
-.family-welcome-actions button { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #e6edf2; border-radius: 13px; background: #fff; color: #53677e; cursor: pointer; transition: border-color .18s ease, color .18s ease, background .18s ease; }
-.family-welcome-actions button:hover { border-color: #b8d9f1; background: #f8fcff; color: #287fce; }
 
 .family-people-section, .family-actions-section { margin-top: 24px; }
 .family-people-section { scroll-margin-top: 105px; }
@@ -72,7 +62,7 @@
 .family-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .family-action-card { position: relative; display: flex; min-width: 0; min-height: 142px; align-items: center; gap: 16px; padding: 22px; border: 1px solid transparent; border-radius: 18px; color: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 16px rgb(37 68 96 / 4%); transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
 .family-action-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(37 68 96 / 9%); }
-.family-action-card:focus-visible, .family-inline-link:focus-visible, .family-welcome-actions button:focus-visible { outline: 3px solid rgb(67 161 242 / 45%); outline-offset: 3px; }
+.family-action-card:focus-visible, .family-inline-link:focus-visible { outline: 3px solid rgb(67 161 242 / 45%); outline-offset: 3px; }
 .family-action-blue-card { border-color: #cfe5f6; background: #eaf5fe; }
 .family-action-teal-card { border-color: #cce9e4; background: #eaf8f6; }
 .family-action-coral-card { border-color: #f2d9d1; background: #fdf0ec; }
@@ -96,7 +86,7 @@
 }
 
 @media (max-width: 1050px) {
-  .family-welcome { padding: 30px; }
+  .family-welcome { padding: 20px 28px; }
   .family-person-card { grid-template-columns: 44px minmax(0, 1fr); }
   .family-person-manage { grid-column: 2; justify-self: start; margin-top: -5px; }
 }
@@ -104,20 +94,13 @@
 @media (max-width: 767px) {
   .home-family-page { min-height: calc(100vh - var(--nav-h, 94px)); }
   .home-family-container { padding-top: 18px; padding-bottom: calc(var(--mobile-nav-h, 68px) + 28px); }
-  .family-welcome { min-height: 0; grid-template-columns: minmax(0, 1fr) 108px; margin-bottom: 25px; padding: 25px 18px 20px; border-radius: 19px; }
+  .family-welcome { min-height: 0; margin-bottom: 20px; padding: 17px 18px; border-radius: 16px; }
   .family-welcome-copy { padding-right: 0; }
   .family-eyebrow, .family-section-kicker { font-size: var(--font-size-label); }
-  .family-welcome h1 { margin-top: 12px; font-size: var(--font-size-h2); }
-  .family-welcome-title { max-width: 340px; margin-top: 4px; font-size: var(--font-size-h3); }
+  .family-welcome h1 { margin-bottom: 6px; font-size: var(--font-size-h2); }
+  .family-welcome-title { font-size: var(--font-size-subtitle-mobile, var(--font-size-subtitle)); }
   .family-welcome-description { max-width: 420px; margin: 9px 0 13px; font-size: var(--font-size-meta); }
   .family-account-badge { min-height: 28px; font-size: var(--font-size-label); }
-  .family-welcome-art { width: 100%; min-height: 120px; align-self: end; margin: 0; }
-  .family-welcome-art img { width: 100%; max-height: 132px; }
-  .family-art-orbit-one { width: 112px; height: 112px; }
-  .family-art-orbit-two { width: 83px; height: 83px; }
-  .family-welcome-actions { top: 12px; right: 12px; gap: 5px; }
-  .family-welcome-actions button { width: 34px; height: 34px; border-radius: 11px; }
-  .family-welcome-actions button svg { width: 17px; height: 17px; }
   .family-people-section, .family-actions-section { margin-top: 24px; }
   .family-section-heading { gap: 10px; margin-bottom: 13px; }
   .family-section-heading h2 { font-size: var(--font-size-section-header-mobile); }
@@ -142,15 +125,13 @@
 }
 
 @media (max-width: 380px) {
-  .family-welcome { grid-template-columns: minmax(0, 1fr) 75px; padding-inline: 14px; }
-  .family-welcome-art img { width: 100%; max-height: 112px; }
-  .family-welcome-title { font-size: var(--font-size-h3); }
+  .family-welcome { padding-inline: 18px; }
   .family-person-card { grid-template-columns: 38px minmax(0, 1fr); }
   .family-person-manage { grid-column: 2; justify-self: start; margin-top: -3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .family-welcome-actions button, .family-action-card { transition: none; }
+  .family-action-card { transition: none; }
 }
 
 /* Typography follows the charcoal and gray palette used across AutiSi. */
@@ -165,13 +146,16 @@
 }
 
 .home-family-page .family-welcome h1,
-.home-family-page .family-welcome-title,
 .home-family-page .family-section-heading h2,
 .home-family-page .family-state-card h3,
 .home-family-page .family-person-copy h3,
 .home-family-page .family-action-copy strong {
   color: var(--family-heading-color);
 }
+
+.home-family-page .family-welcome h1 { color: #0F172A; }
+.home-family-page .family-welcome-title { color: #43A1F2; }
+.home-family-page #family-people-title { color: #43A1F2; }
 
 .home-family-page .family-welcome-description,
 .home-family-page .family-section-heading > div > p,

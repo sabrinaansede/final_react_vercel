@@ -2,8 +2,9 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLanding from "../components/AuthLanding.jsx";
-import { MapPin, Wind, User, ArrowRight, BookOpen, Stethoscope, ImagePlus, MessageSquare, ClipboardCheck, Plus } from "lucide-react";
+import { MapPin, Wind, ArrowRight, BookOpen, Stethoscope, ImagePlus, MessageSquare, ClipboardCheck, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getItemPictogram } from "../data/pictogramas.js";
 import {
   getTipoUsuario,
   puedeUsarBienestarPersonal,
@@ -65,6 +66,25 @@ const QUICK_ACTIONS = [
     iconColor: "#43A1F2",
     iconBg: "#EAF5FF",
     arrowColor: "#43A1F2",
+  },
+];
+
+const LOCAL_QUICK_ACTIONS = [
+  {
+    id: 'mis-lugares', title: 'Mis lugares propuestos', description: 'Consultá el estado de tus propuestas.',
+    to: '/mis-lugares-propuestos', icon: MapPin, iconColor: '#43A1F2', iconBg: '#EAF5FF', arrowColor: '#43A1F2',
+  },
+  {
+    id: 'proponer-lugar', title: 'Agregar mi establecimiento al mapa', description: 'Completá los datos y envialos a revisión.',
+    to: '/mapa?alta=establecimiento', icon: Plus, iconColor: '#59C2BA', iconBg: '#E7F5F3', arrowColor: '#59C2BA',
+  },
+  {
+    id: 'comunidad', title: 'Comunidad', description: 'Compartí novedades de tu establecimiento.',
+    to: '/comunidad', icon: MessageSquare, iconColor: '#8E7CC0', iconBg: '#F2EDF9', arrowColor: '#8E7CC0',
+  },
+  {
+    id: 'guia-establecimiento', title: 'Guía para tu establecimiento', description: 'Ideas para ofrecer una experiencia más amable e inclusiva.',
+    to: '/establecimiento-inclusivo', icon: BookOpen, iconColor: '#43A1F2', iconBg: '#EAF5FF', arrowColor: '#43A1F2',
   },
 ];
 
@@ -150,6 +170,8 @@ const Home = () => {
   const isGuest = Boolean(guestMode);
   const isSignedIn = Boolean(usuario) && !guestMode;
   const usuarioActual = user || usuario;
+  const isLocalAccount = esLocal(usuarioActual);
+  const quickActions = isLocalAccount ? LOCAL_QUICK_ACTIONS : QUICK_ACTIONS;
   const showPersonalMood = isSignedIn && puedeUsarBienestarPersonal(usuarioActual);
   const showAccompaniedMood = isSignedIn && puedeGestionarPersonasACargo(usuarioActual);
   const showMoodPanel = showPersonalMood || showAccompaniedMood;
@@ -276,41 +298,31 @@ const Home = () => {
         <header className="home-header-new home-welcome">
           <div className="home-header-content">
             <h1>¡Hola, {(usuarioActual?.nombre || usuario?.nombre || 'bienvenida').split(' ')[0]}! 👋</h1>
-            <p className="home-header-subtitle">¿Cómo podemos acompañarte hoy?</p>
-            <p className="home-welcome-description">Encontrá herramientas, información y espacios pensados para acompañarte en cada momento.</p>
-          </div>
-          <div className="home-header-actions">
-            {isSignedIn && (
-              <button
-                type="button"
-                className="home-icon-btn"
-                onClick={() => navigate("/perfil")}
-                aria-label="Ir a mi perfil"
-              >
-                <User size={20} aria-hidden="true" />
-              </button>
-            )}
+            <p className="home-header-subtitle">{isLocalAccount ? 'Tu espacio en AutiSi' : '¿Cómo podemos acompañarte hoy?'}</p>
+            <p className="home-welcome-description">{isLocalAccount ? 'Gestioná la presencia de tu establecimiento y acercá información inclusiva a la comunidad.' : 'Encontrá herramientas, información y espacios pensados para acompañarte en cada momento.'}</p>
           </div>
         </header>
 
         {/* 2. Accesos principales */}
-        <section className="home-quick-actions-section" aria-labelledby="quick-actions-title">
+        <section className={`home-quick-actions-section${isLocalAccount ? ' home-quick-actions-section-local' : ''}`} aria-labelledby="quick-actions-title">
           <div className="home-primary-heading">
-            <h2 id="quick-actions-title">¿Qué necesitás hoy?</h2>
+            <h2 id="quick-actions-title">{isLocalAccount ? 'Accesos para tu establecimiento' : '¿Qué necesitás hoy?'}</h2>
+            {isLocalAccount && <p className="home-local-actions-description">Gestioná tus espacios y compartí propuestas inclusivas.</p>}
           </div>
           <div className="home-quick-actions-grid" role="list">
-            {QUICK_ACTIONS.map((action) => {
+            {quickActions.map((action) => {
               const ActionIcon = action.icon;
               return (
                 <button
                   key={action.id}
                   type="button"
-                  className="home-quick-action-card"
+                  className={`home-quick-action-card${isLocalAccount ? ' home-quick-action-card-local' : ''}`}
+                  style={isLocalAccount ? { backgroundColor: action.iconBg, borderColor: `${action.iconColor}45` } : undefined}
                   onClick={() => navigate(action.to)}
                   aria-label={`${action.title}. ${action.description}`}
                   role="listitem"
                 >
-                  <div className="home-quick-action-icon" style={{ color: action.iconColor, backgroundColor: action.iconBg }}>
+                  <div className="home-quick-action-icon" style={{ color: action.iconColor, backgroundColor: isLocalAccount ? 'rgba(255, 255, 255, .82)' : action.iconBg }}>
                     <ActionIcon size={28} className="home-quick-action-icon-svg" aria-hidden="true" />
                   </div>
                   <div className="home-quick-action-content">
@@ -324,7 +336,7 @@ const Home = () => {
           </div>
         </section>
 
-        {hasChecklistInProgress && (() => {
+        {!isLocalAccount && hasChecklistInProgress && (() => {
           const pendingSteps = checklistItems.filter((item) => !item.completado);
           const currentStep = pendingSteps[0];
           const futureSteps = pendingSteps.slice(1, 3);
@@ -348,18 +360,36 @@ const Home = () => {
                   <>
                     <div className="home-guide-step-current">
                       <span className="home-guide-now-chip">¡AHORA!</span>
-                      <span className="home-guide-slot home-guide-slot-current">
-                        <Plus size={22} />
-                      </span>
+                      {(() => {
+                        const pic = getItemPictogram(currentStep);
+                        const StepIcon = pic.icon;
+                        return (
+                          <span
+                            className="home-guide-slot home-guide-slot-current"
+                            style={{ backgroundColor: pic.bg, borderColor: pic.border, color: pic.color }}
+                          >
+                            <StepIcon size={22} strokeWidth={1.8} aria-hidden="true" />
+                          </span>
+                        );
+                      })()}
                       <span className="home-guide-step-name">{currentStep.nombre || 'Paso'}</span>
                     </div>
                     {futureSteps.map((step, index) => (
                       <React.Fragment key={step.id || step._id || index}>
                         <span className="home-guide-arrow">→</span>
                         <div className="home-guide-step-future">
-                          <span className="home-guide-slot home-guide-slot-future">
-                            <Plus size={20} />
-                          </span>
+                          {(() => {
+                            const pic = getItemPictogram(step);
+                            const StepIcon = pic.icon;
+                            return (
+                              <span
+                                className="home-guide-slot home-guide-slot-future"
+                                style={{ backgroundColor: pic.bg, borderColor: pic.border, color: pic.color }}
+                              >
+                                <StepIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+                              </span>
+                            );
+                          })()}
                           <span className="home-guide-step-future-name">{step.nombre || 'Paso'}</span>
                         </div>
                       </React.Fragment>
@@ -469,7 +499,7 @@ const Home = () => {
         )}
 
         {/* 4. Mi día */}
-        <section className="home-my-day-section" aria-labelledby="my-day-title">
+        {!isLocalAccount && <section className="home-my-day-section" aria-labelledby="my-day-title">
           <div className="section-header-new home-my-day-header">
             <h2 id="my-day-title">Mi día</h2>
             <p className="section-subtitle-new">Una mirada rápida a tu semana</p>
@@ -569,12 +599,12 @@ const Home = () => {
               )}
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* 5. Descubrimiento */}
-        <section className="home-for-you-section" aria-labelledby="for-you-title">
+        <section className={`home-for-you-section${isLocalAccount ? ' home-for-you-section-local' : ''}`} aria-labelledby="for-you-title">
           <div className="section-header-new">
-            <div><h2 id="for-you-title">Descubrí más de AutiSi</h2><p className="section-subtitle-new">Conectá con espacios y personas que acompañan.</p></div>
+            <div><h2 id="for-you-title">{isLocalAccount ? 'Conectate con la comunidad' : 'Descubrí más de AutiSi'}</h2><p className="section-subtitle-new">{isLocalAccount ? 'Compartí información y conocé recursos de la comunidad.' : 'Conectá con espacios y personas que acompañan.'}</p></div>
           </div>
           <div className="home-discovery-list" role="list">
             {[
@@ -601,7 +631,7 @@ const Home = () => {
         </section>
 
         {/* Banner Espacio de Calma */}
-        <button
+        {!isLocalAccount && <button
           type="button"
           className="home-calm-banner"
           onClick={() => navigate('/espacio-calma')}
@@ -613,7 +643,7 @@ const Home = () => {
             <small>Herramientas suaves para acompañarte cuando lo necesites.</small>
           </span>
           <span className="home-calm-action">Ir a Espacio de Calma →</span>
-        </button>
+        </button>}
       </div>
     </div>
   );

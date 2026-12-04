@@ -4,10 +4,8 @@ import {
   Star,
   MapPin,
   Calendar,
-  ThumbsUp,
   Mail,
   Clock,
-  Activity,
   Settings,
   Heart,
   ListTodo,
@@ -17,7 +15,11 @@ import {
   UserRound,
   Link2,
   LogOut,
+  Volume2,
+  Sun,
+  Hand,
 } from 'lucide-react';
+import pkg from '../../../package.json';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
@@ -27,8 +29,6 @@ import {
   puedeGestionarPersonasACargo,
   esLocal,
 } from '../../utils/userRoles.js';
-import MisLugaresPropuestos from './MisLugaresPropuestos.jsx';
-import VinculacionesPersona from '../../views/VinculacionesPersona.jsx';
 import { leerLugaresGuardados } from '../../utils/lugaresGuardados.js';
 import './Dashboard.css';
 
@@ -52,6 +52,13 @@ const getReviewDate = (review) => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
+const SENSORY_PREFS = [
+  { icon: Volume2, label: 'Necesidades auditivas', value: 'Volumen moderado', accent: '#0F766E' },
+  { icon: Sun, label: 'Ambiente visual', value: 'Luz suave', accent: '#B45309' },
+  { icon: Hand, label: 'Texturas y contacto', value: 'Toques suaves', accent: '#BE123C' },
+  { icon: Clock, label: 'Rutinas y avisos', value: 'Con anticipación', accent: '#7E22CE' },
+];
+
 // Loading Skeleton Component
 const LoadingSkeleton = () => (
   <div className="loading-skeleton">
@@ -70,12 +77,11 @@ const LoadingSkeleton = () => (
 );
 
 const Dashboard = () => {
-  const { user, token, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [userData, setUserData] = useState(null);
   const [stats, setStats] = useState(EMPTY_STATS);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('dashboard');
-  const [familyLinksOpen, setFamilyLinksOpen] = useState(false);
+
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
 
@@ -99,34 +105,6 @@ const Dashboard = () => {
     if (days === 1) return 'Ayer';
     if (days < 7) return `Hace ${days} días`;
     return date.toLocaleDateString('es-AR');
-  };
-
-  const getActivityIcon = (tipo) => {
-    switch (tipo) {
-      case 'resena':
-        return <MessageSquare size={18} />;
-      case 'like':
-        return <ThumbsUp size={18} />;
-      case 'visita':
-        return <MapPin size={18} />;
-      default:
-        return <Activity size={18} />;
-    }
-  };
-
-  const abrirActividad = (actividad) => {
-    const lugarId = actividad?.lugar?._id || actividad?.lugar;
-    if (actividad?.tipo === 'resena' && lugarId) {
-      navigate(`/mapa?lugar=${encodeURIComponent(lugarId)}`);
-      return;
-    }
-    const rutas = {
-      resena: '/mis-resenas',
-      comunidad: '/comunidad',
-      checklist: '/checklist',
-      lugar_guardado: '/lugares-guardados',
-    };
-    if (rutas[actividad?.tipo]) navigate(rutas[actividad.tipo]);
   };
 
   const recargarDatos = async () => {
@@ -206,232 +184,207 @@ const Dashboard = () => {
   }, []);
 
   if (loading) return <LoadingSkeleton />;
+  const localAccount = esLocal(userData);
+  const activityCards = localAccount
+    ? [
+        {
+          id: 'publicaciones', title: 'Publicaciones', count: stats.publicacionesComunidad, icon: MessageSquare,
+          accent: '#8E7CC0', to: '/comunidad',
+          last: stats.publicacionesComunidad > 0 ? 'En Comunidad' : 'Sin publicaciones todavía',
+        },
+      ]
+    : [
+        {
+          id: 'resenas', title: 'Reseñas', count: stats.totalResenas, icon: Star,
+          accent: '#C78319', to: '/mis-resenas',
+          last: stats.resenasRecientes?.[0]
+            ? `Última: ${stats.resenasRecientes[0].lugar?.nombre || 'tu reseña'} · ${formatTimeAgo(stats.resenasRecientes[0].creadoEn || stats.resenasRecientes[0].fechaCreacion)}`
+            : 'Todavía no publicaste reseñas',
+        },
+        {
+          id: 'guardados', title: 'Lugares guardados', count: stats.lugaresGuardados, icon: Bookmark,
+          accent: '#43A1F2', to: '/lugares-guardados',
+          last: stats.lugaresGuardados > 0 ? 'Guardados en este dispositivo' : 'Sin lugares guardados',
+        },
+        {
+          id: 'publicaciones', title: 'Publicaciones', count: stats.publicacionesComunidad, icon: MessageSquare,
+          accent: '#8E7CC0', to: '/comunidad',
+          last: stats.publicacionesComunidad > 0 ? 'En Comunidad' : 'Sin publicaciones todavía',
+        },
+        {
+          id: 'checklists', title: 'Checklists', count: stats.checklists, icon: ListTodo,
+          accent: '#EC7054', to: '/checklist',
+          last: stats.checklists > 0
+            ? `${stats.checklistsCompletadas} realizadas · ${stats.checklistsEnProgreso} en curso`
+            : 'Sin checklists activas',
+        },
+      ];
   return (
     <div className="dashboard-container">
       <main className={`main-content profile-dashboard${getTipoUsuario(userData) === 'padre' ? ' profile-family-dashboard' : ''}`}>
-        {/* Perfil del usuario en el área de contenido */}
-        <section className="user-profile-header profile-account-header" aria-label="Mi cuenta">
-          <div className="user-avatar-large">
+
+        {/* 1. Encabezado de perfil */}
+        <section className="profile-v2-header" aria-label="Mi perfil">
+          <div className="profile-v2-avatar" aria-hidden="true">
             {[userData?.nombre, userData?.apellido].filter(Boolean).map((part) => part.charAt(0)).join('').slice(0, 2).toUpperCase() || 'U'}
           </div>
-          <div className="user-info">
-            <span className="profile-block-label">Mi perfil</span>
+          <div className="profile-v2-identity">
+            <span className="profile-v2-kicker">Mi perfil</span>
             <h1>{[userData?.nombre, userData?.apellido].filter(Boolean).join(' ') || userData?.nombreUsuario || 'Usuario'}</h1>
-            <p className="user-role">{ETIQUETAS_TIPO[getTipoUsuario(userData)]}</p>
-            {userData?.email && <p className="user-email"><Mail size={14} />{userData.email}</p>}
-            {(userData?.fechaCreacion || userData?.createdAt) && <p className="member-since"><Calendar size={14} />Miembro desde {new Date(userData.fechaCreacion || userData.createdAt).toLocaleDateString('es-AR')}</p>}
+            <span className="profile-v2-badge">{ETIQUETAS_TIPO[getTipoUsuario(userData)]}</span>
+            {userData?.email && (
+              <p className="profile-v2-email"><Mail size={14} aria-hidden="true" />{userData.email}</p>
+            )}
+            {(userData?.fechaCreacion || userData?.createdAt) && (
+              <p className="profile-v2-since"><Calendar size={14} aria-hidden="true" />Miembro desde {new Date(userData.fechaCreacion || userData.createdAt).toLocaleDateString('es-AR')}</p>
+            )}
           </div>
-          <div className="user-actions">
-            <div className="profile-header-primary-actions">
-              <button
-                className="btn btn-secondary"
-                onClick={() => navigate('/perfil/comunidad')}
-              >
-                <Pencil size={16} />
-                Editar perfil
-              </button>
-              <button
-                className="btn btn-secondary"
-                onClick={() => navigate('/configuracion')}
-              >
-                <Settings size={16} />
-                Configuración
-              </button>
-            </div>
-            <div className="profile-header-logout-divider" />
-            <button
-              type="button"
-              className="profile-header-logout"
-              onClick={() => setShowLogoutConfirm(true)}
-            >
-              <LogOut size={16} />
-              Cerrar sesión
+          <div className="profile-v2-actions">
+            <button type="button" className="profile-v2-btn" onClick={() => navigate('/perfil/comunidad')} aria-label="Editar perfil" title="Editar perfil">
+              <Pencil size={17} aria-hidden="true" />
+            </button>
+            <button type="button" className="profile-v2-btn" onClick={() => navigate('/configuracion')} aria-label="Configuración" title="Configuración">
+              <Settings size={17} aria-hidden="true" />
             </button>
           </div>
         </section>
 
-        {getTipoUsuario(userData) === 'persona' && (
-          <details
-            className="profile-links-disclosure"
-            onToggle={(event) => setFamilyLinksOpen(event.currentTarget.open)}
-          >
-            <summary className="profile-disclosure-summary">
-              <span className="profile-disclosure-icon"><Link2 size={19} aria-hidden="true" /></span>
-              <span className="profile-disclosure-copy">
-                <strong>Vínculos familiares</strong>
-                <small>Revisá solicitudes y administrá el acompañamiento autorizado.</small>
-              </span>
-              <ChevronRight size={18} className="profile-disclosure-chevron" aria-hidden="true" />
-            </summary>
-            {familyLinksOpen && <VinculacionesPersona token={token} />}
-          </details>
-        )}
-
-        {puedeUsarBienestarPersonal(userData) && (
-          <section className="wellness-section profile-wellness-section" aria-label="Bienestar emocional">
-            <button type="button" className="wellness-card profile-wellness-link" onClick={() => navigate('/historial-emociones')}>
-              <div className="wellness-icon">
-                <Heart size={32} />
-              </div>
-              <div className="wellness-content">
-                <span className="profile-wellness-label">Bienestar emocional</span>
-                <h3>Historial de emociones</h3>
-                <p>Accedé al registro completo de tu estado de ánimo</p>
-              </div>
-              <ChevronRight size={20} className="chevron-right" />
+        {/* 2. Preferencias personales o presencia del establecimiento */}
+        {localAccount ? (
+          <section className="profile-v2-card" aria-label="Presencia del establecimiento">
+            <h2 className="profile-v2-card-title">Mi presencia en el mapa</h2>
+            <p className="profile-v2-local-description">Consultá tus lugares propuestos y seguí el estado de revisión.</p>
+            <button type="button" className="profile-v2-item profile-v2-local-action" onClick={() => navigate('/mis-lugares-propuestos')}>
+              <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><MapPin size={17} aria-hidden="true" /></span>
+              <span className="profile-v2-item-label">Ver mis lugares propuestos</span>
+              <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
             </button>
+          </section>
+        ) : (
+          <section className="profile-v2-card" aria-label="Preferencias sensoriales">
+            <h2 className="profile-v2-card-title">Preferencias sensoriales</h2>
+            <ul className="profile-v2-prefs">
+              {SENSORY_PREFS.map((pref) => {
+                const PrefIcon = pref.icon;
+                return (
+                  <li key={pref.label} className="profile-v2-pref">
+                    <span className="profile-v2-pref-icon" style={{ color: pref.accent, backgroundColor: `${pref.accent}14` }}>
+                      <PrefIcon size={17} strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                    <span className="profile-v2-pref-copy">
+                      <strong>{pref.label}</strong>
+                      <small>{pref.value}</small>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </section>
         )}
 
-        {puedeGestionarPersonasACargo(userData) && (
-          <section className="wellness-section profile-family-shortcuts" aria-label="Personas a cargo y bienestar">
-            <button type="button" className="wellness-card profile-wellness-link" onClick={() => navigate('/mi-familia')}>
-              <div className="wellness-icon"><UserRound size={22} /></div>
-              <div className="wellness-content">
-                <span className="profile-wellness-label">Acompañamiento familiar</span>
-                <h3>Personas que acompaño</h3>
-                <p>Administrá perfiles y vínculos desde Mi familia</p>
-              </div>
-              <ChevronRight size={20} className="chevron-right" />
-            </button>
-            <button type="button" className="wellness-card profile-wellness-link" onClick={() => navigate('/historial-emociones')}>
-              <div className="wellness-icon"><Heart size={22} /></div>
-              <div className="wellness-content">
-                <span className="profile-wellness-label">Bienestar emocional</span>
-                <h3>Historial de emociones</h3>
-                <p>Consultá los registros asociados a cada persona a cargo</p>
-              </div>
-              <ChevronRight size={20} className="chevron-right" />
-            </button>
-          </section>
-        )}
-
-        {esLocal(userData) && (
-          <section className="wellness-section">
-            <div className="section-header">
-              <h2 className="section-title">Tu espacio</h2>
-              <p className="section-subtitle">Esta cuenta es de un local o establecimiento. El bienestar emocional personal no forma parte de este perfil.</p>
-            </div>
-          </section>
-        )}
-
-        <section className="profile-activity-overview">
-        <header className="main-header">
-          <div>
-            <h2>Mi actividad</h2>
-            <p>Un resumen de tu actividad en AutiSi.</p>
+        {/* 3. Actividad reciente (scroll horizontal) */}
+        <section className="profile-v2-card" aria-label="Actividad reciente">
+          <h2 className="profile-v2-card-title">Actividad reciente</h2>
+          <div className="profile-v2-activity">
+            {activityCards.map((card) => {
+              const CardIcon = card.icon;
+              const hasActivity = card.count != null && card.count > 0;
+              const canNavigate = hasActivity || card.alwaysNavigate;
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  className={`profile-v2-act ${canNavigate ? '' : 'is-empty'}`}
+                  style={{ backgroundColor: `${card.accent}0D`, borderColor: `${card.accent}33` }}
+                  onClick={canNavigate ? () => navigate(card.to) : undefined}
+                  disabled={!canNavigate}
+                  aria-label={`${card.title}: ${card.count ?? (card.alwaysNavigate ? 'ver' : 0)}`}
+                >
+                  <span className="profile-v2-act-top">
+                    <span className="profile-v2-act-icon" style={{ color: card.accent, backgroundColor: `${card.accent}14` }}>
+                      <CardIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+                    </span>
+                    <strong className="profile-v2-act-count">{card.count ?? (card.alwaysNavigate ? 'Ver' : '—')}</strong>
+                  </span>
+                  <span className="profile-v2-act-title">{card.title}</span>
+                  <span className="profile-v2-act-last">{card.last}</span>
+                </button>
+              );
+            })}
           </div>
-        </header>
+        </section>
 
-        <div className="metrics-grid">
-          <button type="button" className="metric-card metric-card-link primary" onClick={() => navigate('/mis-resenas')} aria-label="Ver mis reseñas">
-              <div className="metric-icon-container primary">
-              <MessageSquare size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.totalResenas ?? '—'}</div>
-              <div className="metric-label">Reseñas publicadas</div>
-            </div>
-          </button>
+        {/* 4. Mis espacios personales */}
+        {!localAccount && <section className="profile-v2-spaces" aria-label="Mis espacios">
+          <h2 className="profile-v2-section-title">Mis espacios</h2>
 
-          <button type="button" className="metric-card metric-card-link success" onClick={() => navigate('/comunidad')} aria-label="Ver publicaciones en Comunidad">
-            <div className="metric-icon-container success">
-              <MessageSquare size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.publicacionesComunidad ?? '—'}</div>
-              <div className="metric-label">Publicaciones en Comunidad</div>
-            </div>
-          </button>
-
-          <button type="button" className="metric-card metric-card-link warning" onClick={() => navigate('/lugares-guardados')} aria-label="Ver lugares guardados">
-            <div className="metric-icon-container warning">
-              <Bookmark size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.lugaresGuardados ?? '—'}</div>
-              <div className="metric-label">Lugares guardados</div>
-            </div>
-          </button>
-
-          <button type="button" className="metric-card metric-card-link danger" onClick={() => navigate('/checklist')} aria-label="Ver mis checklists">
-            <div className="metric-icon-container danger">
-              <ListTodo size={20} />
-            </div>
-            <div className="metric-info">
-              <div className="metric-value">{stats.checklists ?? '—'}</div>
-              <div className="metric-label">{stats.checklists == null ? 'Checklists no disponibles' : `${stats.checklistsCompletadas} realizadas · ${stats.checklistsEnProgreso} en curso`}</div>
-            </div>
-          </button>
-        </div>
-
-        {stats.actividadesRecientes?.length > 0 && (
-        <section className="activity-feed">
-          <div className="section-header"><div><h2 className="section-title">Actividad reciente</h2><p className="section-subtitle">Tus últimos movimientos en AutiSi</p></div></div>
-          <div className="activity-list">
-            {stats.actividadesRecientes.map((actividad, index) => (
-              <button
-                key={index}
-                type="button"
-                className="activity-item activity-item-link"
-                onClick={() => abrirActividad(actividad)}
-                aria-label={`Abrir actividad: ${actividad.mensaje}`}
-              >
-                <div className="activity-icon">
-                  {getActivityIcon(actividad.tipo)}
-                </div>
-                <div className="activity-details">
-                  <p className="activity-message">{actividad.mensaje}</p>
-                  <p className="activity-time">
-                    <Clock size={14} />
-                    {formatTimeAgo(actividad.fecha)}
-                  </p>
-                </div>
+          <p className="profile-v2-group">Exploración y Bienestar</p>
+          <ul className="profile-v2-list">
+            <li>
+              <button type="button" className="profile-v2-item" onClick={() => navigate('/checklist')}>
+                <span className="profile-v2-item-icon" style={{ color: '#EC7054', backgroundColor: '#FDF0EC' }}><ListTodo size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-label">Mis checklists</span>
+                <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
               </button>
-            ))}
-          </div>
-        </section>
-        )}
-        </section>
+            </li>
+            <li>
+              <button type="button" className="profile-v2-item" onClick={() => navigate('/lugares-guardados')}>
+                <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><Bookmark size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-label">Lugares guardados</span>
+                <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
+              </button>
+            </li>
+            {(puedeUsarBienestarPersonal(userData) || puedeGestionarPersonasACargo(userData)) && (
+              <li>
+                <button type="button" className="profile-v2-item" onClick={() => navigate('/historial-emociones')}>
+                  <span className="profile-v2-item-icon" style={{ color: '#BE123C', backgroundColor: '#FFF0ED' }}><Heart size={17} aria-hidden="true" /></span>
+                  <span className="profile-v2-item-label">Historial de emociones</span>
+                  <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
+                </button>
+              </li>
+            )}
+          </ul>
 
-        <section className="activity-section profile-spaces-section">
-          <div className="section-header">
-            <h2 className="section-title">Mis espacios</h2>
-            <p className="section-subtitle">Todo lo que guardaste y compartiste en AutiSi.</p>
-          </div>
-          <div className="activity-cards-grid">
-            <button type="button" className="activity-card" style={{ '--card-accent': '#EC7054' }} onClick={() => navigate('/checklist')}>
-              <div className="activity-card-icon"><ListTodo size={21} /></div>
-              <div className="activity-card-content"><h3>Mis checklists</h3><p>Tus listas de preparación</p></div><ChevronRight size={18} className="chevron-right" />
-            </button>
-            <button type="button" className="activity-card" style={{ '--card-accent': '#C78319' }} onClick={() => navigate('/lugares-guardados')}>
-              <div className="activity-card-icon"><Heart size={21} /></div>
-              <div className="activity-card-content"><h3>Lugares guardados</h3><p>Tus lugares favoritos del mapa</p></div><ChevronRight size={18} className="chevron-right" />
-            </button>
-            <button type="button" className="activity-card" style={{ '--card-accent': '#43A1F2' }} onClick={() => navigate('/mis-resenas')}>
-              <div className="activity-card-icon"><Star size={21} /></div>
-              <div className="activity-card-content"><h3>Mis reseñas</h3><p>Tus reseñas publicadas</p></div><ChevronRight size={18} className="chevron-right" />
-            </button>
-            <button type="button" className="activity-card" style={{ '--card-accent': '#8E7CC0' }} onClick={() => setActiveTab('mis-lugares')}>
-              <div className="activity-card-icon"><MapPin size={21} /></div>
-              <div className="activity-card-content"><h3>Mis lugares propuestos</h3><p>Seguí el estado de tus propuestas</p></div><ChevronRight size={18} className="chevron-right" />
-            </button>
-            <button type="button" className="activity-card" style={{ '--card-accent': '#368F88' }} onClick={() => navigate('/comunidad')}>
-              <div className="activity-card-icon"><MessageSquare size={21} /></div>
-              <div className="activity-card-content"><h3>Mi Comunidad</h3><p>Tus publicaciones y actividad social</p></div><ChevronRight size={18} className="chevron-right" />
-            </button>
-          </div>
+          <p className="profile-v2-group">Gestión</p>
+          <ul className="profile-v2-list">
+            <li>
+              <button type="button" className="profile-v2-item" onClick={() => navigate('/mis-lugares-propuestos')}>
+                <span className="profile-v2-item-icon" style={{ color: '#8E7CC0', backgroundColor: '#F2EDF9' }}><MapPin size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-label">Mis lugares propuestos</span>
+                <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
+              </button>
+            </li>
+            {puedeGestionarPersonasACargo(userData) && (
+              <li>
+                <button type="button" className="profile-v2-item" onClick={() => navigate('/mi-familia')}>
+                  <span className="profile-v2-item-icon" style={{ color: '#047857', backgroundColor: '#E8F5E9' }}><UserRound size={17} aria-hidden="true" /></span>
+                  <span className="profile-v2-item-label">Mi familia</span>
+                  <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
+                </button>
+              </li>
+            )}
+            {getTipoUsuario(userData) === 'persona' && (
+              <li>
+                <button
+                  type="button"
+                  className="profile-v2-item"
+                  onClick={() => navigate('/vinculos-familiares')}
+                >
+                  <span className="profile-v2-item-icon" style={{ color: '#7E22CE', backgroundColor: '#F5F3FF' }}><Link2 size={17} aria-hidden="true" /></span>
+                  <span className="profile-v2-item-label">Vínculos familiares</span>
+                  <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
+                </button>
+              </li>
+            )}
+          </ul>
+        </section>}
 
-          {activeTab === 'mis-lugares' && (
-            <div className="mis-lugares-section">
-              <div className="section-header-with-action">
-                <div><h2 className="section-title">Mis lugares propuestos</h2><p className="section-subtitle">Seguí tus propuestas y descubrí cuáles ya forman parte del mapa inclusivo.</p></div>
-                <button className="btn btn-secondary" onClick={() => setActiveTab('dashboard')}>Volver al perfil</button>
-              </div>
-              <MisLugaresPropuestos />
-            </div>
-          )}
-        </section>
+        {/* 5. Cerrar sesión */}
+        <button type="button" className="profile-v2-logout" onClick={() => setShowLogoutConfirm(true)}>
+          <LogOut size={17} aria-hidden="true" />
+          Cerrar sesión
+        </button>
+        <p className="profile-v2-version">AutiSi Web · v{pkg.version}</p>
 
       </main>
       {showLogoutConfirm && (

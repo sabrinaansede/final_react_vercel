@@ -290,15 +290,15 @@
 @media (max-width: 768px) {
   .preferences-container { padding: max(16px, env(safe-area-inset-top)) 18px max(10px, env(safe-area-inset-bottom)); }
   .preferences-wrapper { flex: 1; justify-content: center; }
-  .preferences-header { margin-bottom: 18px; }
+  .preferences-header { margin-bottom: 12px; }
   .preferences-title { max-width: 22ch; margin-inline: auto; font-size: clamp(21px, 6vw, 26px); line-height: 1.18; }
   .preferences-subtitle { margin-top: 7px; font-size: 14px; }
-  .preferences-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .preference-card { min-height: clamp(118px, 18vh, 148px); padding: 14px 10px 12px; border-radius: 16px; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-width: 1.5px; }
-  .preference-icon { width: 32px; height: 32px; margin: 0 0 7px; }
-  .preference-icon svg { width: 25px; height: 25px; }
-  .preference-name { flex: initial; margin: 0; font-size: 13px; line-height: 1.25; }
-  .preference-description { display: block; margin-top: 4px; font-size: 11px; line-height: 1.25; }
+  .preferences-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .preference-card { min-height: clamp(96px, 12vh, 112px); padding: 9px 8px; border-radius: 14px; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-width: 1.5px; }
+  .preference-icon { width: 28px; height: 28px; margin: 0 0 4px; }
+  .preference-icon svg { width: 22px; height: 22px; }
+  .preference-name { flex: initial; margin: 0; font-size: 12px; line-height: 1.2; }
+  .preference-description { display: block; margin-top: 3px; font-size: 10px; line-height: 1.2; }
   .preference-checkmark { width: 19px; height: 19px; top: 7px; right: 7px; }
   .preference-checkmark svg { width: 12px; height: 12px; }
   .preferences-actions { gap: 0; }

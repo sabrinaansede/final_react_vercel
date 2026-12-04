@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-horizontal.png';
 import './AdminDashboard.css';
 
 const menuItems = [

@@ -97,7 +97,7 @@ export default function LugaresGuardados() {
         )}
 
         {!cargando && !error && lugaresGuardados.length === 0 && (
-          <div className="lugares-guardados-state">
+          <div className="lugares-guardados-state lugares-guardados-state--empty">
             <div className="lugares-guardados-empty-icon" aria-hidden="true"><Heart size={25} /></div>
             <h2>Todavía no guardaste lugares</h2>
             <p>Explorá el mapa y tocá el corazón de un lugar para encontrarlo acá después.</p>

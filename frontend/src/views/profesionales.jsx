@@ -124,7 +124,6 @@ const Profesionales = () => {
           {/* Encabezado */}
           <header className="profesionales-header-new">
             <div className="header-text-new">
-              <span className="discovery-eyebrow-new"><Sparkles size={14} /> ACOMPAÑAMIENTO</span>
               <h1>Profesionales</h1>
               <p>Encontrá especialistas que comprenden, acompañan y respetan las distintas formas de ser y sentir.</p>
             </div>

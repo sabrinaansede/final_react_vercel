@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo-horizontal.png";
+import communityIllustration from "../assets/autismo/comunidad.png";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { PERFILES_ONBOARDING } from "../utils/userRoles.js";
 import "./AuthLanding.css";
@@ -160,8 +161,16 @@ const AuthLanding = ({ initialTab = "login" }) => {
   return (
     <div className="auth-landing-container">
       <div className="auth-landing-wrapper">
+        <aside className="auth-visual-panel" aria-hidden="true">
+          <div className="auth-visual-copy">
+            <span className="auth-visual-eyebrow">AUTISI</span>
+            <h2>Un espacio para acompañarte a tu manera</h2>
+            <p>Encontrá herramientas, información y una comunidad pensadas para vos.</p>
+          </div>
+          <img src={communityIllustration} alt="" className="auth-visual-illustration" />
+        </aside>
         {/* Formulario centrado de una columna */}
-        <div className="auth-form-card">
+        <div className={`auth-form-card auth-form-card--${activeTab}`}>
           {/* Encabezado con logo */}
           <div className="auth-header">
             <img
@@ -169,12 +178,12 @@ const AuthLanding = ({ initialTab = "login" }) => {
               alt="AutiSi Logo"
               className="auth-header-logo"
             />
-            <h1 className="auth-header-title">
-              {activeTab === "registro" ? "Crear tu cuenta" : "Iniciar sesión"}
-            </h1>
             <p className="auth-header-subtitle">
               Tu calma, a tu manera
             </p>
+            <h1 className="auth-header-title">
+              {activeTab === "registro" ? "Crear tu cuenta" : "Iniciar sesión"}
+            </h1>
           </div>
 
           {/* Formulario */}

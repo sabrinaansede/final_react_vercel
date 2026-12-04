@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Star, MapPin, MessageSquare, Trash2, Edit, X, MoreVertical } from "lucide-react";
+import { Star, MapPin, MessageSquare, Trash2, Edit, X, MoreVertical, ArrowLeft } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./misresenas.css";
 
@@ -17,6 +17,9 @@ const MisResenas = () => {
   const [resenaAEliminar, setResenaAEliminar] = useState(null);
   const [eliminandoResena, setEliminandoResena] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(null);
+  const [filtroPuntuacion, setFiltroPuntuacion] = useState("todas");
+  const [filtroTipo, setFiltroTipo] = useState("todas");
+  const [orden, setOrden] = useState("recientes");
   const usuario = useMemo(() => {
     try { return JSON.parse(localStorage.getItem("usuario") || "null"); } catch { return null; }
   }, []);
@@ -147,9 +150,45 @@ const MisResenas = () => {
     }
   };
 
+  const tiposDisponibles = useMemo(() => {
+    const tipos = new Set();
+    reseñas.forEach((r) => {
+      const tipo = typeof r.lugar === 'object' ? r.lugar?.tipo : null;
+      if (tipo) tipos.add(tipo);
+    });
+    return [...tipos];
+  }, [reseñas]);
+
+  const resenasVisibles = useMemo(() => {
+    const filtradas = reseñas.filter((r) => {
+      if (filtroPuntuacion !== "todas") {
+        if (filtroPuntuacion === "2-") {
+          if ((r.puntuacion || 0) > 2) return false;
+        } else if ((r.puntuacion || 0) !== Number(filtroPuntuacion)) return false;
+      }
+      if (filtroTipo !== "todas") {
+        const tipo = typeof r.lugar === 'object' ? r.lugar?.tipo : null;
+        if (tipo !== filtroTipo) return false;
+      }
+      return true;
+    });
+    const getDate = (r) => new Date(r.creadoEn || r.fechaCreacion || 0).getTime();
+    return [...filtradas].sort((a, b) => {
+      if (orden === "mejor") return (b.puntuacion || 0) - (a.puntuacion || 0) || getDate(b) - getDate(a);
+      if (orden === "peor") return (a.puntuacion || 0) - (b.puntuacion || 0) || getDate(b) - getDate(a);
+      if (orden === "antiguas") return getDate(a) - getDate(b);
+      return getDate(b) - getDate(a);
+    });
+  }, [reseñas, filtroPuntuacion, filtroTipo, orden]);
+
+  const limpiarFiltros = () => {
+    setFiltroPuntuacion("todas");
+    setFiltroTipo("todas");
+  };
+
   if (!usuario) {
     return (
-      <div className="min-h-[calc(100vh-94px)] bg-[#F5F5F5] px-4 pt-16 md:pt-20 md:pl-12 md:pr-12 pb-8">
+      <div className="min-h-[calc(100vh-94px)] bg-[#F5F5F5] px-4 pt-20 md:pt-24 md:pl-12 md:pr-12 pb-10">
         <div className="w-full">
           <header className="mis-resenas-header">
             <h1>Mis reseñas</h1>
@@ -161,8 +200,16 @@ const MisResenas = () => {
   }
 
   return (
-    <div className="min-h-[calc(100vh-94px)] bg-[#F5F5F5] px-4 pt-16 md:pt-20 md:pl-12 md:pr-12 pb-8">
+    <div className="min-h-[calc(100vh-94px)] bg-[#F5F5F5] px-4 pt-20 md:pt-24 md:pl-12 md:pr-12 pb-10">
       <div className="w-full">
+        <button
+          type="button"
+          onClick={() => navigate('/perfil')}
+          className="mis-resenas-back"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          Volver al perfil
+        </button>
         <header className="mis-resenas-header">
           <h1>Mis reseñas</h1>
           <p>Tus opiniones sobre los lugares visitados</p>
@@ -182,29 +229,97 @@ const MisResenas = () => {
         )}
 
         {!loading && reseñas.length === 0 && (
-          <div
-            className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-8 text-center max-w-[500px] mx-auto"
-          >
-            <p className="text-[#64748B] mb-6">
-              Aún no has dejado reseñas.
-            </p>
+          <div className="mis-resenas-empty">
+            <span className="mis-resenas-empty-icon" aria-hidden="true">
+              <MessageSquare size={26} strokeWidth={1.6} />
+            </span>
+            <h2>Aún no has dejado reseñas.</h2>
+            <p>Cuando visites un lugar del mapa, tu opinión va a aparecer acá.</p>
             <button
-              className="bg-[#43A1F2] text-white font-medium px-4 py-2 rounded-lg border-none cursor-pointer hover:bg-[#2E7BB8] transition-colors"
-              onClick={() => window.location.href = '/mapa'}
+              type="button"
+              className="mis-resenas-empty-cta"
+              onClick={() => navigate('/mapa')}
             >
               Ver lugares para reseñar
             </button>
           </div>
         )}
 
-        <div className="flex flex-col gap-3 md:gap-4 mt-4">
-          {reseñas.map((r) => (
-            <div key={r._id} className="bg-white rounded-xl md:rounded-2xl shadow-sm border border-[#E2E8F0] p-4 md:p-5 transition-all hover:shadow-md">
+        {!loading && reseñas.length > 0 && (
+          <div className="mis-resenas-filters" role="group" aria-label="Filtrar y ordenar reseñas">
+            <div className="mis-resenas-filter-group" role="group" aria-label="Filtrar por puntuación">
+              <span className="mis-resenas-filter-label">Puntuación</span>
+              <div className="mis-resenas-chips">
+                {[
+                  { value: "todas", label: "Todas" },
+                  { value: "5", label: "5★" },
+                  { value: "4", label: "4★" },
+                  { value: "3", label: "3★" },
+                  { value: "2-", label: "2★ o menos" },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`mis-resenas-chip ${filtroPuntuacion === opt.value ? 'is-active' : ''}`}
+                    onClick={() => setFiltroPuntuacion(opt.value)}
+                    aria-pressed={filtroPuntuacion === opt.value}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {tiposDisponibles.length > 1 && (
+              <div className="mis-resenas-filter-group" role="group" aria-label="Filtrar por tipo de lugar">
+                <span className="mis-resenas-filter-label">Tipo de lugar</span>
+                <div className="mis-resenas-chips">
+                  {["todas", ...tiposDisponibles].map((tipo) => (
+                    <button
+                      key={tipo}
+                      type="button"
+                      className={`mis-resenas-chip ${filtroTipo === tipo ? 'is-active' : ''}`}
+                      onClick={() => setFiltroTipo(tipo)}
+                      aria-pressed={filtroTipo === tipo}
+                    >
+                      {tipo === "todas" ? "Todos" : tipo}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <label className="mis-resenas-sort">
+              <span className="mis-resenas-filter-label">Ordenar</span>
+              <select
+                value={orden}
+                onChange={(e) => setOrden(e.target.value)}
+                aria-label="Ordenar reseñas"
+              >
+                <option value="recientes">Más recientes</option>
+                <option value="antiguas">Más antiguas</option>
+                <option value="mejor">Mejor puntuación</option>
+                <option value="peor">Menor puntuación</option>
+              </select>
+            </label>
+          </div>
+        )}
+
+        {!loading && reseñas.length > 0 && resenasVisibles.length === 0 && (
+          <div className="mis-resenas-nomatch">
+            <p>No hay reseñas con esos filtros.</p>
+            <button type="button" className="mis-resenas-chip is-active" onClick={limpiarFiltros}>
+              Limpiar filtros
+            </button>
+          </div>
+        )}
+
+        <div className="mis-resenas-list">
+          {resenasVisibles.map((r) => (
+            <div key={r._id} className="bg-white rounded-xl md:rounded-2xl shadow-sm border border-[#E2E8F0] p-4 transition-all hover:shadow-md">
               {editando === r._id ? (
                 // Formulario de edición
                 <div className="w-full">
                   <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-base font-semibold text-[#1E293B]">Editar reseña</h2>
+                    <h3 className="text-base font-semibold text-[#1E293B]">Editar reseña</h3>
                     <button
                       onClick={cancelarEdicion}
                       aria-label="Cancelar edicion"
@@ -248,11 +363,11 @@ const MisResenas = () => {
               ) : (
                 // Vista normal
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="mis-resenas-card-head flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
-                      <h2 className="text-base font-semibold text-[#1E293B] leading-[1.4] mb-0.5">
+                      <p className="mis-resenas-place-title leading-[1.4] mb-0.5">
                         {typeof r.lugar === 'object' ? (r.lugar?.nombre || 'Lugar no especificado') : 'Lugar no especificado'}
-                      </h2>
+                      </p>
                       <span className="text-xs text-[#94A3B8]">
                         {r.creadoEn ? new Date(r.creadoEn).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Fecha no disponible'}
                       </span>
@@ -265,20 +380,29 @@ const MisResenas = () => {
                     </div>
                   </div>
 
+                  {typeof r.lugar === 'object' && (r.lugar?.tipo || (r.lugar?.etiquetasSensoriales || []).length > 0) && (
+                    <div className="mis-resenas-tags">
+                      {r.lugar?.tipo && <span className="mis-resenas-tag">{r.lugar.tipo}</span>}
+                      {(r.lugar?.etiquetasSensoriales || []).slice(0, 3).map((tag) => (
+                        <span key={tag} className="mis-resenas-tag is-sensorial">{tag}</span>
+                      ))}
+                    </div>
+                  )}
+
                   {r.comentario && (
-                    <p className="text-[15px] text-[#475569] leading-[1.5]">
+                    <p className="mis-resenas-comment text-[15px] text-[#475569] leading-[1.5]">
                       {r.comentario}
                     </p>
                   )}
 
                   {typeof r.lugar === 'object' && r.lugar?.direccion && (
-                    <div className="flex items-center text-[#64748B] text-sm px-3 py-2 bg-[#F8FAFC] rounded-lg w-fit leading-[1.4] border border-[#E2E8F0]">
+                    <div className="mis-resenas-address flex items-center text-[#64748B] text-sm px-3 py-2 bg-[#F8FAFC] rounded-lg w-fit leading-[1.4] border border-[#E2E8F0]">
                       <MapPin size={14} className="mr-1.5 text-[#94A3B8] flex-shrink-0" />
                       <span className="break-words">{r.lugar.direccion}</span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between pt-2 md:pt-3 border-t border-[#F1F5F9]">
+                  <div className="mis-resenas-card-footer flex items-center justify-between pt-2 md:pt-3 border-t border-[#F1F5F9]">
                     <div className="flex gap-2 md:gap-3 items-center">
                       <button
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 md:h-9 md:px-4 rounded-lg border border-[#E2E8F0] bg-white cursor-pointer transition-all hover:bg-[#F1F5F9] text-[#43A1F2] text-xs md:text-sm font-medium"
@@ -312,7 +436,7 @@ const MisResenas = () => {
                       </div>
                     </div>
                     <button
-                      className="inline-flex items-center bg-transparent border-none text-[#43A1F2] text-xs md:text-sm font-medium cursor-pointer px-3 py-1.5 md:px-4 md:h-9 rounded-lg transition-all hover:bg-[#EFF6FF]"
+                      className="mis-resenas-view-place inline-flex items-center bg-transparent border-none text-[#43A1F2] text-xs md:text-sm font-medium cursor-pointer px-3 py-1.5 md:px-4 md:h-9 rounded-lg transition-all hover:bg-[#EFF6FF]"
                       onClick={() => r.lugar?._id && navigate(`/mapa?lugar=${encodeURIComponent(r.lugar._id)}`)}
                     >
                       Ver lugar

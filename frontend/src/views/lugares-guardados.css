@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 18px;
+  margin: 16px 0 18px;
   border: 0;
   background: transparent;
   color: #4b5563;
@@ -40,7 +40,7 @@
   background: rgba(150, 30, 103, .09);
   color: #961e67;
 }
-.lugares-guardados-header h1 { margin: 0; color: #1b2a4a; font-size: 26px; font-weight: 700; line-height: 1.25; }
+.lugares-guardados-header h1 { margin: 0; color: #1b2a4a; font-size: var(--font-size-h1); font-weight: 700; line-height: 1.25; }
 .lugares-guardados-header p { margin: 5px 0 0; color: #667085; font-size: 14px; line-height: 1.5; }
 .lugares-guardados-count {
   display: inline-flex;
@@ -88,6 +88,17 @@
 .lugares-guardados-state--error button:hover { background: #2b8fd9; }
 .lugares-guardados-state--error { min-height: 180px; border-color: #f1d4cf; background: #fffaf9; color: #9a4637; }
 .lugares-guardados-state--error button { background: #ec7054; }
+.lugares-guardados-state--empty {
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 0;
+  max-width: 560px;
+  padding: 24px;
+  text-align: left;
+}
+.lugares-guardados-state--empty .lugares-guardados-empty-icon { align-self: flex-start; }
+.lugares-guardados-state--empty > button { align-self: flex-start; }
+.lugares-guardados-state--empty p { max-width: 420px; }
 .lugares-guardados-empty-icon { display: grid; width: 54px; height: 54px; place-items: center; border-radius: 50%; background: #fce7f3; color: #961e67; }
 .lugares-guardados-spinner { width: 30px; height: 30px; border: 3px solid #dcecf9; border-top-color: #43a1f2; border-radius: 50%; animation: lugares-guardados-spin .8s linear infinite; }
 @keyframes lugares-guardados-spin { to { transform: rotate(360deg); } }
@@ -115,9 +126,10 @@
 
 @media (max-width: 700px) {
   .lugares-guardados-page { padding: 20px 16px 36px; }
+  .lugares-guardados-back { margin: 12px 0 14px; font-size: 13px; }
   .lugares-guardados-header { align-items: flex-start; gap: 11px; margin-bottom: 18px; }
   .lugares-guardados-heading-icon { width: 42px; height: 42px; border-radius: 12px; }
-  .lugares-guardados-header h1 { font-size: 22px; }
+  .lugares-guardados-header h1 { font-size: var(--font-size-h1); }
   .lugares-guardados-header p { font-size: 13px; }
   .lugares-guardados-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .lugar-guardado-content { padding: 15px; }

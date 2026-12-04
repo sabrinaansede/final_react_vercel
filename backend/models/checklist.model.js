@@ -41,6 +41,9 @@ const checklistSchema = new Schema({
       type: Boolean,
       default: false,
     },
+    pictograma: {
+      type: String,
+    },
   }],
   fechaCreacion: {
     type: Date,

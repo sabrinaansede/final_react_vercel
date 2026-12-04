@@ -37,11 +37,18 @@ import OnboardingProfileType from "./components/OnboardingProfileType";
 import OnboardingPreferences from "./components/OnboardingPreferences";
 import AuthLanding from "./components/AuthLanding";
 import HistorialEmociones from "./views/historial-emociones.jsx";
+import { MisLugaresPage, VinculosFamiliaresPage } from "./views/MisEspaciosPage.jsx";
+import Pictogramas from "./views/pictogramas.jsx";
 import AutiSiPlus from "./views/AutiSiPlus.jsx";
 import Configuracion from "./views/Configuracion.jsx";
+import EstablecimientoInclusivo from "./views/EstablecimientoInclusivo.jsx";
 
 const App = () => {
   const location = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
   const { isAdmin, user, guestMode } = useAuth();
   const isAuthenticated = Boolean(user) && !guestMode;
   const canNavigateApp = isAuthenticated || guestMode;
@@ -188,6 +195,30 @@ const App = () => {
             }
           />
           <Route
+            path="/pictogramas"
+            element={
+              <ProtectedRoute>
+                <Pictogramas />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mis-lugares-propuestos"
+            element={
+              <ProtectedRoute>
+                <MisLugaresPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/vinculos-familiares"
+            element={
+              <ProtectedRoute>
+                <VinculosFamiliaresPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/profesionales"
             element={
               <ProtectedRoute>
@@ -197,6 +228,7 @@ const App = () => {
           />
           <Route path="/centro-informacion" element={<CentroInformacion />} />
           <Route path="/informacion-autismo" element={<InformacionAutismo />} />
+          <Route path="/establecimiento-inclusivo" element={<ProtectedRoute><EstablecimientoInclusivo /></ProtectedRoute>} />
           <Route
             path="/notificaciones"
             element={

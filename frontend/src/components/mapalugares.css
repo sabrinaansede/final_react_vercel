@@ -318,7 +318,7 @@
 @media (max-width: 767px) {
   .place-card-overlay {
     position: fixed;
-    bottom: calc(68px + 16px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--mobile-nav-h, 58px) + 16px + env(safe-area-inset-bottom, 0px));
     left: 0;
     right: 0;
     transform: none;
@@ -2146,11 +2146,14 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, 100%);
-    width: 100%;
-    max-width: calc(100% - 32px);
-    max-height: calc(100vh - 100px);
+    width: min(560px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: min(76dvh, 660px);
     border-radius: 20px;
     padding: 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     opacity: 0;
     transition: all 400ms cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -2166,8 +2169,22 @@
     gap: 10px;
   }
 
+  .add-place-modal-container textarea.input {
+    height: 76px;
+    min-height: 76px;
+    max-height: 120px;
+    resize: vertical;
+  }
+
   .add-place-modal-buttons {
     flex-direction: row;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 8px -16px -16px;
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid #eef2f7;
   }
 }
 
@@ -2525,6 +2542,160 @@
 .map-review-delete-cancel:hover { background: #F8FAFC; }
 .map-review-delete-confirm { border: 1px solid #D84D58; background: #D84D58; color: #fff; }
 .map-review-delete-confirm:hover { border-color: #BC3945; background: #BC3945; }
+
+/* Confirmación de propuesta: modal compacto, con contenido desplazable y acción siempre visible. */
+.proposal-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(10px, 3vh, 24px) clamp(10px, 4vw, 24px)
+    calc(clamp(10px, 3vh, 24px) + env(safe-area-inset-bottom, 0px));
+  background: rgba(15, 35, 60, 0.5);
+}
+.proposal-confirmation-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 560px);
+  max-height: calc(100dvh - clamp(20px, 6vh, 48px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #e8edf2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15, 35, 60, .22);
+  font-family: Inter, sans-serif;
+}
+.proposal-confirmation-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(18px, 4vw, 30px) clamp(18px, 5vw, 32px) 8px;
+  scrollbar-gutter: stable;
+}
+.proposal-confirmation-icon {
+  position: relative;
+  display: flex;
+  width: clamp(44px, 11vw, 60px);
+  height: clamp(44px, 11vw, 60px);
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto clamp(10px, 2.2vh, 20px);
+}
+.proposal-confirmation-pin { width: 100%; height: 100%; color: #43A1F2; }
+.proposal-confirmation-check {
+  position: absolute;
+  top: 20%;
+  left: 37%;
+  display: flex;
+  width: 30%;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #59C2BA;
+  color: #fff;
+}
+.proposal-confirmation-dialog h2 {
+  margin: 0 0 8px;
+  color: #1F2937;
+  font-size: clamp(19px, 4vw, 24px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+.proposal-confirmation-intro {
+  margin: 0 0 clamp(12px, 2.4vh, 18px);
+  color: #6B7280;
+  font-size: clamp(14px, 3.5vw, 16px);
+  line-height: 1.45;
+  text-align: center;
+}
+.proposal-confirmation-status {
+  margin-bottom: clamp(12px, 2.5vh, 18px);
+  padding: 10px 14px;
+  border: 1px solid #FCD34D;
+  border-radius: 9px;
+  background: #FEF3C7;
+}
+.proposal-confirmation-status p {
+  margin: 0;
+  color: #92400E;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+.proposal-confirmation-description {
+  margin: 0 0 12px;
+  color: #6B7280;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.proposal-confirmation-steps {
+  margin: 0 0 8px;
+  padding: clamp(11px, 3vw, 16px);
+  border-radius: 9px;
+  background: #F9FAFB;
+}
+.proposal-confirmation-steps ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  color: #4B5563;
+  font-size: 14px;
+  line-height: 1.45;
+  list-style: none;
+}
+.proposal-confirmation-footer {
+  flex: 0 0 auto;
+  padding: 10px clamp(18px, 5vw, 32px) clamp(16px, 3vw, 24px);
+  background: #fff;
+}
+.proposal-confirmation-footer button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 9px;
+  background: #43A1F2;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+.proposal-confirmation-footer button:hover { background: #2E7BB8; }
+
+@media (max-width: 600px) {
+  .proposal-confirmation-overlay {
+    align-items: center;
+    padding: max(10px, env(safe-area-inset-top, 0px)) 10px
+      calc(10px + env(safe-area-inset-bottom, 0px) + var(--mobile-nav-h, 58px));
+  }
+  .proposal-confirmation-dialog {
+    width: min(100%, 480px);
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--mobile-nav-h, 58px));
+    border-radius: 14px;
+  }
+  .proposal-confirmation-content { padding-top: clamp(14px, 3.5vh, 22px); }
+  .proposal-confirmation-footer { padding-top: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 360px) {
+  .proposal-confirmation-overlay { padding-right: 8px; padding-left: 8px; }
+  .proposal-confirmation-content { padding-right: 16px; padding-left: 16px; }
+  .proposal-confirmation-steps ul { font-size: 13px; }
+}
 .map-place-details-header {
   display: flex;
   flex: 0 0 auto;

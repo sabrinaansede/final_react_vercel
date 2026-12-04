@@ -1,0 +1,48 @@
+.inclusive-place-page { min-height: 100vh; padding: 32px 24px 72px; background: #f5f7f9; color: #444443; }
+.inclusive-place-container { width: 100%; margin: 0; }
+.inclusive-place-header { max-width: 760px; margin-bottom: 26px; }
+.inclusive-place-kicker { color: #43a1f2; font-size: var(--font-size-label); font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.inclusive-place-intro-banner { margin-top: 8px; padding: 16px 20px; border: 1px solid rgb(67 161 242 / 25%); border-radius: 15px; background: rgb(67 161 242 / 9%); }
+.inclusive-place-header h1 { margin: 0 0 7px; color: #43a1f2; font-size: clamp(22px, 2vw, 26px); line-height: 1.2; }
+.inclusive-place-header p { max-width: 68ch; margin: 0; color: #637386; font-size: var(--font-size-meta); line-height: 1.5; }
+.inclusive-place-practices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 22px; }
+.inclusive-place-practice { display: flex; align-items: flex-start; gap: 13px; min-width: 0; padding: 18px; border: 1px solid var(--practice-border); border-radius: 16px; background: var(--practice-bg); box-shadow: 0 4px 14px rgb(37 68 96 / 4%); }
+.inclusive-place-icon { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 13px; }
+.inclusive-place-practice h2 { margin: 1px 0 6px; color: #19365b; font-size: var(--font-size-h3); line-height: 1.35; }
+.inclusive-place-practice p { margin: 0; color: #637386; font-size: var(--font-size-meta); line-height: 1.55; }
+.inclusive-place-apadea { width: 100%; margin-top: 10px; padding: 22px 24px; border: 1px solid rgb(67 161 242 / 55%); border-radius: 18px; background: transparent; }
+.inclusive-place-apadea-heading { display: grid; grid-template-columns: auto minmax(0, 1.35fr) minmax(320px, .85fr); align-items: center; gap: 18px; margin-bottom: 18px; }
+.inclusive-place-apadea-logo { display: inline-flex; width: 116px; flex: 0 0 auto; }
+.inclusive-place-apadea-logo img { display: block; width: 100%; height: auto; filter: brightness(0) saturate(100%) invert(54%) sepia(76%) saturate(2150%) hue-rotate(184deg) brightness(101%) contrast(92%); }
+.inclusive-place-apadea-kicker { color: #43a1f2; font-size: var(--font-size-label); font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.inclusive-place-apadea-heading h2 { margin: 4px 0 0; color: #19365b; font-size: var(--font-size-h3); line-height: 1.3; }
+.inclusive-place-apadea-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, .85fr); align-items: start; gap: clamp(24px, 4vw, 58px); }
+.inclusive-place-apadea-content p { margin: 0; color: #637386; font-size: var(--font-size-meta); line-height: 1.55; }
+.inclusive-place-apadea-content .inclusive-place-apadea-detail { margin-top: 7px; }
+.inclusive-place-apadea-toggle { display: none; }
+.inclusive-place-apadea-visual { display: flex; flex-direction: column; align-items: center; align-self: start; min-width: 0; margin: -38px 0 0; text-align: center; }
+.inclusive-place-teacepto-label { width: min(100%, 220px); justify-self: center; padding: 9px 12px; border: 1px solid rgb(67 161 242 / 55%); border-radius: 12px; color: #287fce; font-size: var(--font-size-meta); font-weight: 700; line-height: 1.3; text-align: center; }
+.inclusive-place-teacepto-image { display: block; width: min(100%, 420px); height: auto; margin: 0 0 12px; border-radius: 8px; mix-blend-mode: multiply; }
+.inclusive-place-apadea-visual figcaption { display: grid; max-width: 42ch; color: #637386; font-size: var(--font-size-meta); line-height: 1.5; }
+.inclusive-place-apadea-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.inclusive-place-apadea-links a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border: 1px solid rgb(67 161 242 / 24%); border-radius: 9px; background: rgb(67 161 242 / 7%); color: #287fce; font-size: var(--font-size-meta); font-weight: 650; text-decoration: none; }
+.inclusive-place-apadea-links a:hover { background: rgb(67 161 242 / 13%); }
+.inclusive-place-note { display: grid; gap: 5px; margin-top: 16px; padding: 17px 19px; border: 1px solid rgb(67 161 242 / 22%); border-radius: 14px; background: rgb(67 161 242 / 9%); color: #52677b; font-size: var(--font-size-meta); line-height: 1.5; }
+.inclusive-place-note strong { color: #287fce; }
+@media (max-width: 700px) {
+  .inclusive-place-page { padding: 20px 15px calc(var(--mobile-nav-h, 68px) + 24px); }
+  .inclusive-place-header h1 { font-size: var(--font-size-h2); }
+  .inclusive-place-practices { grid-template-columns: 1fr; gap: 9px; }
+  .inclusive-place-practice { padding: 15px 13px; }
+  .inclusive-place-apadea { margin-top: 10px; padding: 16px; border-radius: 15px; }
+  .inclusive-place-apadea-heading { grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+  .inclusive-place-apadea-logo { width: 82px; }
+  .inclusive-place-apadea-layout { grid-template-columns: 1fr; gap: 18px; }
+  .inclusive-place-apadea-visual { margin-top: 0; }
+  .inclusive-place-teacepto-label { grid-column: 1 / -1; }
+  .inclusive-place-teacepto-image { width: min(100%, 420px); }
+  .inclusive-place-apadea-heading h2 { font-size: var(--font-size-h3); }
+  .inclusive-place-apadea-description:not(.is-expanded) p:first-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .inclusive-place-apadea-description:not(.is-expanded) .inclusive-place-apadea-detail { display: none; }
+  .inclusive-place-apadea-toggle { display: inline-flex; margin-top: 7px; padding: 4px 0; border: 0; background: transparent; color: #287fce; font: inherit; font-size: var(--font-size-meta); font-weight: 700; cursor: pointer; }
+}

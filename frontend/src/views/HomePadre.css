@@ -34,6 +34,13 @@
 .family-people-section { scroll-margin-top: 105px; }
 .family-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 17px; }
 .family-section-heading h2 { margin: 5px 0 0; color: #19365b; font-size: var(--font-size-h2); font-weight: 650; line-height: 1.3; }
+#family-people-title { font-size: var(--font-size-h1); font-weight: 600; }
+@media (max-width: 1024px) {
+  #family-people-title { font-size: 26px; }
+}
+@media (max-width: 767px) {
+  #family-people-title { font-size: var(--font-size-section-header-mobile); }
+}
 .family-actions-section .family-section-heading h2 { color: #19365b; }
 .family-section-heading > div > p { max-width: 800px; margin: 8px 0 0; color: #667689; font-size: var(--font-size-meta); line-height: 1.5; }
 .family-section-icon { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: #e9f5fd; color: #287fce; }
@@ -48,14 +55,14 @@
 .family-state-error { border-color: #f4d7d1; background: #fffaf9; }
 .family-state-error .family-state-icon { background: #fff0ec; color: #bd563f; }
 
-.family-people-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-.family-person-card { display: grid; min-width: 0; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 17px; border: 1px solid #e6edf2; border-radius: 17px; background: #fff; box-shadow: 0 4px 16px rgb(37 68 96 / 3%); }
-.family-person-avatar { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 15px; background: #eaf8f6; color: #287f79; font-size: var(--font-size-body); font-weight: 700; }
-.family-person-copy { min-width: 0; }
-.family-person-copy h3 { overflow: hidden; margin: 0; color: #19365b; font-size: var(--font-size-h3); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.family-people-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+.family-person-card { display: flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: 10px 13px; padding: 17px; border: 1px solid #e6edf2; border-radius: 17px; background: #fff; box-shadow: 0 4px 16px rgb(37 68 96 / 3%); }
+.family-person-avatar { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border-radius: 15px; background: #eaf8f6; color: #287f79; font-size: var(--font-size-body); font-weight: 700; }
+.family-person-copy { flex: 1 1 180px; min-width: 0; }
+.family-person-copy h3 { overflow-wrap: anywhere; margin: 0; color: #19365b; font-size: var(--font-size-h3); font-weight: 700; }
 .family-person-status { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: #287f79; font-size: var(--font-size-label); font-weight: 650; }
 .family-person-copy p { margin: 5px 0 0; color: #748295; font-size: var(--font-size-meta); line-height: 1.5; }
-.family-person-manage { display: inline-flex; align-items: center; gap: 3px; padding: 8px 5px 8px 8px; border: 0; border-radius: 8px; background: transparent; color: #287fce; font: inherit; font-size: var(--font-size-label); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.family-person-manage { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 3px; margin-left: auto; padding: 8px 5px 8px 8px; border: 0; border-radius: 8px; background: transparent; color: #287fce; font: inherit; font-size: var(--font-size-label); font-weight: 700; cursor: pointer; white-space: nowrap; }
 .family-person-manage:hover { background: #f2f8fd; }
 
 .family-actions-section { padding: 0; border: 0; background: transparent; }
@@ -87,8 +94,7 @@
 
 @media (max-width: 1050px) {
   .family-welcome { padding: 20px 28px; }
-  .family-person-card { grid-template-columns: 44px minmax(0, 1fr); }
-  .family-person-manage { grid-column: 2; justify-self: start; margin-top: -5px; }
+  .family-people-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 767px) {
@@ -111,12 +117,13 @@
   .family-state-card h3 { font-size: var(--font-size-card-title-mobile); }
   .family-state-card p { font-size: var(--font-size-meta); }
   .family-people-grid { grid-template-columns: 1fr; gap: 9px; }
-  .family-person-card { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; padding: 13px; border-radius: 15px; }
+  .family-person-card { gap: 9px; padding: 13px; border-radius: 15px; }
   .family-person-avatar { width: 40px; height: 40px; border-radius: 13px; font-size: var(--font-size-body); }
+  .family-person-copy { flex-basis: 150px; }
   .family-person-copy h3 { font-size: var(--font-size-card-title-mobile); }
   .family-person-status { font-size: var(--font-size-label); }
   .family-person-copy p { font-size: var(--font-size-meta); }
-  .family-person-manage { grid-column: auto; align-self: center; justify-self: end; margin: 0; padding-inline: 3px; font-size: var(--font-size-label); }
+  .family-person-manage { padding-inline: 3px; font-size: var(--font-size-label); }
   .family-actions-grid { grid-template-columns: 1fr; gap: 9px; }
   .family-action-card { min-height: 96px; gap: 13px; padding: 15px; border-radius: 15px; }
   .family-action-icon { width: 46px; height: 46px; border-radius: 13px; }
@@ -126,8 +133,7 @@
 
 @media (max-width: 380px) {
   .family-welcome { padding-inline: 18px; }
-  .family-person-card { grid-template-columns: 38px minmax(0, 1fr); }
-  .family-person-manage { grid-column: 2; justify-self: start; margin-top: -3px; }
+  .family-person-copy { flex-basis: 130px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -155,7 +161,7 @@
 
 .home-family-page .family-welcome h1 { color: #0F172A; }
 .home-family-page .family-welcome-title { color: #43A1F2; }
-.home-family-page #family-people-title { color: #43A1F2; }
+.home-family-page #family-people-title { color: #444443; }
 
 .home-family-page .family-welcome-description,
 .home-family-page .family-section-heading > div > p,

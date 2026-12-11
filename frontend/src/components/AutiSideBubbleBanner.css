@@ -1,0 +1,316 @@
+/**
+ * Banner lateral con burbuja de diálogo de Auti
+ * Responsive: desktop/tablet en fila, mobile apilado
+ * Paleta suave coherente con AutiSi
+ */
+
+/* Variables CSS para colores AutiSi */
+:root {
+  --auti-base-light: #F7F7F5;
+  --auti-base-gray: #F5F7F8;
+  --auti-text-primary: #444443;
+  --auti-text-secondary: #647C99;
+  --auti-accent-blue: #43A1F2;
+  --auti-accent-teal: #50C8BC;
+  --auti-accent-soft-blue: #E1F5FE;
+  --auti-accent-soft-teal: #E0F7FA;
+  --auti-border-light: rgba(0, 0, 0, 0.06);
+  --auti-shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --auti-shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --auti-radius-sm: 12px;
+  --auti-radius-md: 16px;
+  --auti-radius-lg: 20px;
+}
+
+/* Banner principal */
+.auti-side-bubble-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--auti-base-light);
+  border-radius: var(--auti-radius-lg);
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+}
+
+/* Ilustración de Auti: de pie, sin recuadro, fondo ni recorte */
+.auti-side-bubble-banner__illustration {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: flex-end;
+  background: transparent;
+  overflow: visible;
+}
+
+.auti-side-bubble-banner__illustration-img {
+  height: 150px;
+  width: auto;
+  max-width: none;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Burbuja de diálogo */
+.auti-side-bubble-banner__bubble {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid var(--auti-border-light);
+  border-radius: var(--auti-radius-md);
+  box-shadow: var(--auti-shadow-soft);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Punta de la burbuja apuntando hacia Auti */
+.auti-side-bubble-banner__bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 24px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid #FFFFFF;
+}
+
+.auti-side-bubble-banner__bubble::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 24px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-right: 8px solid var(--auti-border-light);
+  z-index: -1;
+}
+
+/* Contenido interno de la burbuja */
+.auti-side-bubble-banner__bubble-inner {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.auti-side-bubble-banner__message {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--auti-text-primary);
+  font-weight: 500;
+  text-align: left;
+}
+
+/* Controles del banner */
+.auti-side-bubble-banner__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+.auti-side-bubble-banner__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--auti-border-light);
+  border-radius: var(--auti-radius-sm);
+  background: #FFFFFF;
+  color: var(--auti-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.auti-side-bubble-banner__button:hover {
+  background: var(--auti-accent-soft-blue);
+  color: var(--auti-accent-blue);
+  border-color: var(--auti-accent-blue);
+}
+
+.auti-side-bubble-banner__button:focus-visible {
+  outline: 2px solid var(--auti-accent-blue);
+  outline-offset: 2px;
+}
+
+.auti-side-bubble-banner__button--next {
+  color: var(--auti-accent-blue);
+  border-color: var(--auti-accent-soft-blue);
+}
+
+.auti-side-bubble-banner__button--hide {
+  padding: 8px;
+}
+
+/* Respetar prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .auti-side-bubble-banner,
+  .auti-side-bubble-banner__button {
+    transition: none;
+  }
+}
+
+/* ============================================
+   TABLET (640px - 1023px)
+   ============================================ */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .auti-side-bubble-banner {
+    padding: 18px 20px;
+    gap: 18px;
+  }
+
+  .auti-side-bubble-banner__bubble {
+    padding: 18px;
+  }
+
+  .auti-side-bubble-banner__message {
+    font-size: 18px;
+  }
+
+  .auti-side-bubble-banner__button {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+
+/* ============================================
+   DESKTOP (>= 1024px)
+   ============================================ */
+@media (min-width: 1024px) {
+  .auti-side-bubble-banner {
+    padding: 20px 24px;
+    gap: 20px;
+  }
+
+  .auti-side-bubble-banner__illustration-img {
+    height: 160px;
+  }
+
+  .auti-side-bubble-banner__bubble {
+    padding: 20px;
+  }
+
+  .auti-side-bubble-banner__message {
+    font-size: 18px;
+  }
+
+  .auti-side-bubble-banner__button {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+}
+
+/* ============================================
+   MOBILE / TABLET VERTICAL (<= 768px)
+   Auti de pie abajo a la izquierda, burbuja compacta arriba a la derecha.
+   Sin flechas ni puntas decorativas.
+   ============================================ */
+@media (max-width: 768px) {
+  .auti-side-bubble-banner {
+    position: relative;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  /* Auti: de pie, abajo a la izquierda, sin recuadro */
+  .auti-side-bubble-banner__illustration {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  .auti-side-bubble-banner__illustration-img {
+    height: 112px;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  /* Burbuja: solo el mensaje, compacta, arriba a la derecha, sin flechas */
+  .auti-side-bubble-banner__bubble {
+    position: relative;
+    align-self: flex-start;
+    flex: 1;
+    min-width: 0;
+    min-height: 54px;
+    padding: 10px 12px;
+  }
+
+  .auti-side-bubble-banner__bubble::before,
+  .auti-side-bubble-banner__bubble::after {
+    display: none;
+  }
+
+  .auti-side-bubble-banner__bubble-inner {
+    align-items: flex-start;
+    justify-content: flex-start;
+    /* Deja lugar para la × sin que el texto se le pegue */
+    padding-right: 48px;
+  }
+
+  .auti-side-bubble-banner__message {
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  /* La × va dentro de la burbuja, arriba a la derecha */
+  .auti-side-bubble-banner__controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  .auti-side-bubble-banner__button {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* Ajuste para pantallas muy pequeñas (<= 380px) */
+  @media (max-width: 380px) {
+    .auti-side-bubble-banner {
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .auti-side-bubble-banner__illustration-img {
+      height: 96px;
+    }
+
+    .auti-side-bubble-banner__bubble {
+      min-height: 50px;
+      padding: 8px 10px;
+    }
+
+    .auti-side-bubble-banner__bubble-inner {
+      padding-right: 40px;
+    }
+
+    .auti-side-bubble-banner__message {
+      font-size: 0.95rem;
+    }
+
+    .auti-side-bubble-banner__button {
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+  }
+}

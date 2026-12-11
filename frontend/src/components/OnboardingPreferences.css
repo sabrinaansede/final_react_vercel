@@ -298,7 +298,7 @@
   .preference-icon { width: 28px; height: 28px; margin: 0 0 4px; }
   .preference-icon svg { width: 22px; height: 22px; }
   .preference-name { flex: initial; margin: 0; font-size: 12px; line-height: 1.2; }
-  .preference-description { display: block; margin-top: 3px; font-size: 10px; line-height: 1.2; }
+  .preference-description { display: block; margin-top: 3px; font-size: var(--font-size-label); line-height: 1.2; }
   .preference-checkmark { width: 19px; height: 19px; top: 7px; right: 7px; }
   .preference-checkmark svg { width: 12px; height: 12px; }
   .preferences-actions { gap: 0; }

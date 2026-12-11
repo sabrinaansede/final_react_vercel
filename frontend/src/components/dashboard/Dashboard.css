@@ -852,7 +852,7 @@ body {
 
 .profile-block-label {
   color: #43A1F2;
-  font-size: 11px;
+  font-size: var(--font-size-label);
   font-weight: 750;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -1367,7 +1367,7 @@ body {
   justify-content: center;
 }
 .profile-v2-pref-copy { display: flex; flex-direction: column; min-width: 0; }
-.profile-v2-pref-copy strong { font-size: 14px; font-weight: 600; color: #0F172A; }
+.profile-v2-pref-copy strong { font-size: var(--font-size-body); font-weight: 600; color: #0F172A; }
 .profile-v2-pref-copy small { font-size: var(--font-size-meta); color: #647C99; }
 
 .profile-v2-activity {
@@ -1558,37 +1558,27 @@ body {
 @media (max-width: 767px) {
   .profile-v2-header { padding: 14px; gap: 12px; }
   .profile-v2-avatar { flex-basis: 52px; width: 52px; height: 52px; font-size: 18px; }
-  .profile-v2-kicker { font-size: 10.5px; }
-  .profile-v2-identity h1 { font-size: 19px; }
-  .profile-v2-badge { font-size: 11px; padding: 2px 8px; }
-  .profile-v2-email,
-  .profile-v2-since { font-size: 12px; }
-  .profile-v2-btn { padding: 7px 10px; font-size: 12.5px; }
+  .profile-v2-identity h1 { font-size: var(--font-size-h1); }
+  .profile-v2-badge { padding: 2px 8px; }
+  .profile-v2-btn { padding: 7px 10px; }
 
   .profile-v2-card { margin-top: 12px; padding: 14px; }
-  .profile-v2-card-title { font-size: 15px; margin-bottom: 10px; }
+  .profile-v2-card-title { margin-bottom: 10px; }
   .profile-v2-prefs { gap: 8px; }
   .profile-v2-pref { padding: 8px 10px; gap: 8px; }
   .profile-v2-pref-icon { flex-basis: 30px; width: 30px; height: 30px; }
-  .profile-v2-pref-copy strong { font-size: 13px; }
-  .profile-v2-pref-copy small { font-size: 11.5px; }
 
   .profile-v2-act { flex: 0 0 132px; padding: 10px; gap: 5px; }
   .profile-v2-act-icon { width: 30px; height: 30px; }
   .profile-v2-act-count { font-size: 18px; }
-  .profile-v2-act-title { font-size: 12px; }
-  .profile-v2-act-last { font-size: 11px; }
 
   .profile-v2-spaces { margin-top: 16px; }
-  .profile-v2-section-title { font-size: 16px; }
-  .profile-v2-group { margin: 12px 0 5px; font-size: 11px; }
   .profile-v2-item { padding: 9px 12px; gap: 10px; }
   .profile-v2-item-icon { flex-basis: 30px; width: 30px; height: 30px; }
-  .profile-v2-item-label { font-size: 13px; }
   .profile-v2-item-chevron { width: 15px; height: 15px; }
   .profile-v2-links-panel { padding: 12px; }
 
-  .profile-v2-note { font-size: 12.5px; padding: 10px 12px; }
-  .profile-v2-logout { margin-top: 16px; padding: 11px; font-size: 13.5px; }
-  .profile-v2-version { font-size: 11px; margin-top: 12px; }
+  .profile-v2-note { padding: 10px 12px; }
+  .profile-v2-logout { margin-top: 16px; padding: 11px; }
+  .profile-v2-version { margin-top: 12px; }
 }

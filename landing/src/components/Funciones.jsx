@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, ClipboardCheck, LockKeyhole, MessageCircle, Stethoscope, Wind } from 'lucide-react'
+import { ArrowRight, BookOpen, ClipboardCheck, LockKeyhole, MessageCircle, Stethoscope, UsersRound, Wind } from 'lucide-react'
 import { APP_URL } from '../config/appUrl.js'
 
 const features = [
@@ -7,6 +7,7 @@ const features = [
   { icon: BookOpen, title: 'Conocé más sobre autismo', text: 'Accedé a información y materiales para seguir aprendiendo.', href: `${APP_URL}/informacion-autismo`, tone: 'feature-teal', access: 'Recursos disponibles' },
   { icon: MessageCircle, title: 'Compartí en Comunidad', text: 'Encontrá un espacio para interactuar y compartir experiencias.', href: `${APP_URL}/comunidad`, tone: 'feature-magenta', access: 'Requiere iniciar sesión' },
   { icon: Stethoscope, title: 'Conocé a profesionales', text: 'Explorá perfiles y opciones de acompañamiento.', href: `${APP_URL}/profesionales`, tone: 'feature-blue', access: 'Requiere iniciar sesión' },
+  { icon: UsersRound, title: 'Entrá a la app de tu vínculo', text: 'Como familiar podés ingresar a la cuenta de la persona que tenés vinculada y acompañarla desde adentro.', href: `${APP_URL}/mi-familia`, tone: 'feature-amber', access: 'Requiere iniciar sesión' },
 ]
 
 const Funciones = () => (

@@ -143,6 +143,11 @@
   height: 21px;
 }
 
+.sidebar-link-icon.autisi-plus-icon {
+  width: 23px;
+  height: 23px;
+}
+
 /* Scrollbar styling for sidebar */
 .sidebar-nav::-webkit-scrollbar {
   width: 6px;

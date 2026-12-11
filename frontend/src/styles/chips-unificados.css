@@ -1,0 +1,137 @@
+/* ============================================================
+   Sistema unificado de chips y filtros — AutiSi
+   Estado normal:   fondo blanco, texto #444443, borde gris claro
+   Hover:           fondo #F0F7FE, texto #287FC5, borde #BBDCF8
+   Seleccionado:    fondo #43A1F2, texto blanco
+   Foco:            outline visible, distinto del estado activo
+   ============================================================ */
+
+:root {
+  --chip-bg: #FFFFFF;
+  --chip-text: #444443;
+  --chip-border: #E2E8F0;
+  --chip-hover-bg: #F0F7FE;
+  --chip-hover-text: #287FC5;
+  --chip-hover-border: #BBDCF8;
+  --chip-selected-bg: #43A1F2;
+  --chip-selected-text: #FFFFFF;
+  --chip-selected-border: #43A1F2;
+  --chip-focus: #287FC5;
+}
+
+/* Clases de chips/filtros seleccionables de toda la app */
+:is(
+  .pictogramas-chip,
+  .task-pictogram-cat,
+  .comunidad-tag-chip,
+  .info-pill,
+  .mis-resenas-chip,
+  .mlp-filter-btn,
+  .map-sensory-chip,
+  .filter-chip,
+  .mpd-entorno-chip,
+  .filter-btn,
+  .filter-chip-new,
+  .specialty-chip-new,
+  .tech-filter-chip,
+  .filter-pill,
+  .admin-moderation__filter
+) {
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border-color: var(--chip-border);
+  box-shadow: none;
+}
+
+/* Hover: solo cuando el chip NO está seleccionado */
+:is(
+  .pictogramas-chip,
+  .task-pictogram-cat,
+  .comunidad-tag-chip,
+  .info-pill,
+  .mis-resenas-chip,
+  .mlp-filter-btn,
+  .map-sensory-chip,
+  .filter-chip,
+  .mpd-entorno-chip,
+  .filter-btn,
+  .filter-chip-new,
+  .specialty-chip-new,
+  .tech-filter-chip,
+  .filter-pill,
+  .admin-moderation__filter
+):not(.is-active):not(.active):not(.selected):not(.info-pill--active):not(.mpd-entorno-chip--active):hover {
+  background: var(--chip-hover-bg);
+  color: var(--chip-hover-text);
+  border-color: var(--chip-hover-border);
+}
+
+/* Estado seleccionado (cada chip usa su propio modificador de activo) */
+:is(
+  .pictogramas-chip.is-active,
+  .task-pictogram-cat.is-active,
+  .mis-resenas-chip.is-active,
+  .admin-moderation__filter.is-active,
+  .mlp-filter-btn.active,
+  .filter-chip.active,
+  .filter-btn.active,
+  .tech-filter-chip.active,
+  .filter-pill.active,
+  .comunidad-tag-chip.selected,
+  .filter-chip-new.selected,
+  .specialty-chip-new.selected,
+  .info-pill.info-pill--active,
+  .mpd-entorno-chip.mpd-entorno-chip--active
+) {
+  background: var(--chip-selected-bg);
+  color: var(--chip-selected-text);
+  border-color: var(--chip-selected-border);
+  box-shadow: none;
+}
+
+/* Foco visible para teclado — distinto del estado seleccionado */
+:is(
+  .pictogramas-chip,
+  .task-pictogram-cat,
+  .comunidad-tag-chip,
+  .info-pill,
+  .mis-resenas-chip,
+  .mlp-filter-btn,
+  .map-sensory-chip,
+  .filter-chip,
+  .mpd-entorno-chip,
+  .filter-btn,
+  .filter-chip-new,
+  .specialty-chip-new,
+  .tech-filter-chip,
+  .filter-pill,
+  .admin-moderation__filter
+):focus-visible {
+  outline: 2px solid var(--chip-focus);
+  outline-offset: 2px;
+}
+
+/* Hijos de specialty-chip-new (icono + etiqueta tienen color propio) */
+.specialty-chip-new .specialty-chip-label {
+  color: var(--chip-text);
+}
+.specialty-chip-new .specialty-chip-icon-wrap {
+  background: #F1F5F9;
+  color: var(--chip-text);
+  box-shadow: none;
+}
+:is(.specialty-chip-new):not(.selected):hover .specialty-chip-label,
+:is(.specialty-chip-new):not(.selected):hover .specialty-chip-icon-wrap {
+  color: var(--chip-hover-text);
+}
+:is(.specialty-chip-new):not(.selected):hover .specialty-chip-icon-wrap {
+  background: #EAF5FF;
+}
+.specialty-chip-new.selected .specialty-chip-label,
+.specialty-chip-new.selected .specialty-chip-icon-wrap {
+  color: var(--chip-selected-text);
+}
+.specialty-chip-new.selected .specialty-chip-icon-wrap {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+}

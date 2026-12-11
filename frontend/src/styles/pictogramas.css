@@ -158,6 +158,35 @@
   color: #0F172A;
   line-height: 1.35;
 }
+.pictogramas-step-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #94A3B8;
+}
+.pictogramas-step-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.pictogramas-credits {
+  margin-top: 24px;
+  padding: 14px 18px;
+  background: #F8FAFC;
+  border: 1px solid #EEF2F7;
+  border-radius: 14px;
+}
+.pictogramas-credits p {
+  margin: 0;
+  font-size: var(--font-size-meta);
+  color: #64748B;
+  line-height: 1.5;
+}
+.pictogramas-credits a {
+  color: #43A1F2;
+  font-weight: 600;
+}
 
 @media (min-width: 768px) {
   .pictogramas-page { padding: 28px 24px 96px; }

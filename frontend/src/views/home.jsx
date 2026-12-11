@@ -14,6 +14,7 @@ import {
   EMOCION_TO_MOOD,
 } from "../utils/userRoles.js";
 import HomePadre from "./HomePadre.jsx";
+import AutiFloatingCompanion from "../components/AutiFloatingCompanion";
 import "../styles/home.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
@@ -167,6 +168,24 @@ const Home = () => {
   const checklistItems = Array.isArray(activeChecklist?.items) ? activeChecklist.items : [];
   const checklistCompleted = checklistItems.filter((item) => item.completado).length;
   const hasChecklistInProgress = checklistItems.length > 0 && checklistCompleted < checklistItems.length;
+  // Recordatorio de Auti: progreso real de la guía activa (sin datos en el saludo, para no repetir)
+  const autiGuideReminder = hasChecklistInProgress
+    ? `Guía "${activeChecklist?.nombre || 'en curso'}": ${checklistCompleted} de ${checklistItems.length} pasos listos.`
+    : undefined;
+  // Al volver a Inicio se muestra una única frase de regreso (sin datos de la guía)
+  // Detectar si el usuario vuelve a Inicio dentro de la misma sesión
+  const [isReturnVisit] = useState(() => {
+    try {
+      return sessionStorage.getItem('autiHomeSeen') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('autiHomeSeen', '1');
+    } catch {}
+  }, []);
   const isGuest = Boolean(guestMode);
   const isSignedIn = Boolean(usuario) && !guestMode;
   const usuarioActual = user || usuario;
@@ -293,13 +312,19 @@ const Home = () => {
 
   return (
     <div className="home-page-new">
+      {/* Compañero flotante de Auti (solo mobile) */}
+      <AutiFloatingCompanion
+        returnMessage="¡Qué bueno verte de nuevo!"
+        reminder={autiGuideReminder}
+        returnVisit={isReturnVisit}
+        reminderOnceKey={isReturnVisit ? undefined : `auti-reminder-home-${activeChecklist?._id || activeChecklist?.id || 'general'}`}
+      />
       <div className="home-container-new">
         {/* 1. Header Compacto */}
         <header className="home-header-new home-welcome">
           <div className="home-header-content">
             <h1>¡Hola, {(usuarioActual?.nombre || usuario?.nombre || 'bienvenida').split(' ')[0]}! 👋</h1>
             <p className="home-header-subtitle">{isLocalAccount ? 'Tu espacio en AutiSi' : '¿Cómo podemos acompañarte hoy?'}</p>
-            <p className="home-welcome-description">{isLocalAccount ? 'Gestioná la presencia de tu establecimiento y acercá información inclusiva a la comunidad.' : 'Encontrá herramientas, información y espacios pensados para acompañarte en cada momento.'}</p>
           </div>
         </header>
 
@@ -368,7 +393,11 @@ const Home = () => {
                             className="home-guide-slot home-guide-slot-current"
                             style={{ backgroundColor: pic.bg, borderColor: pic.border, color: pic.color }}
                           >
-                            <StepIcon size={22} strokeWidth={1.8} aria-hidden="true" />
+                            {pic.mulberry ? (
+                              <img className="home-guide-slot-img" src={pic.mulberry.src} alt="" />
+                            ) : (
+                              <StepIcon size={22} strokeWidth={1.8} aria-hidden="true" />
+                            )}
                           </span>
                         );
                       })()}
@@ -386,7 +415,11 @@ const Home = () => {
                                 className="home-guide-slot home-guide-slot-future"
                                 style={{ backgroundColor: pic.bg, borderColor: pic.border, color: pic.color }}
                               >
-                                <StepIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+                                {pic.mulberry ? (
+                                  <img className="home-guide-slot-img" src={pic.mulberry.src} alt="" />
+                                ) : (
+                                  <StepIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+                                )}
                               </span>
                             );
                           })()}

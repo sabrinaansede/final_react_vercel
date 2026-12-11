@@ -199,7 +199,7 @@ const Comunidad = () => {
   };
 
   useEffect(() => {
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     axios
       .get(`${BACKEND}/api/comunidad/posts`)
       .then((res) => {
@@ -297,7 +297,7 @@ const Comunidad = () => {
     if (isPublishing) return; // Prevenir envíos duplicados
     setIsPublishing(true);
 
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     const form = new FormData();
 
     form.append('category', 'Experiencias'); // Categoría por defecto
@@ -338,7 +338,7 @@ const Comunidad = () => {
   };
 
   const toggleLike = async (id) => {
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
 
     try {
@@ -365,7 +365,7 @@ const Comunidad = () => {
 
     if (isOpen && !commentsMap[id]) {
       setLoadingComments((prev) => ({ ...prev, [id]: true }));
-      const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+      const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
       try {
         const res = await axios.get(`${BACKEND}/api/comunidad/posts/${id}/comments`);
         const comments = deduplicateComments(res.data?.data || []);
@@ -396,7 +396,7 @@ const Comunidad = () => {
     commentSubmissionLocks.current.add(lockKey);
     setSubmittingComments((prev) => ({ ...prev, [postId]: true }));
 
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     try {
       const res = await axios.post(`${BACKEND}/api/comunidad/posts/${postId}/comments`, {
         text,
@@ -438,7 +438,7 @@ const Comunidad = () => {
     commentSubmissionLocks.current.add(lockKey);
     setSubmittingReplies((prev) => ({ ...prev, [parentCommentId]: true }));
 
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     try {
       const res = await axios.post(`${BACKEND}/api/comunidad/posts/${postId}/comments`, {
         text,
@@ -474,7 +474,7 @@ const Comunidad = () => {
   };
 
   const toggleUseful = async (postId, commentId) => {
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
 
     try {
@@ -507,7 +507,7 @@ const Comunidad = () => {
   const handleUpdatePost = async () => {
     if (!editingPost) return;
 
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     const form = new FormData();
 
     form.append('text', editDraft);
@@ -550,7 +550,7 @@ const Comunidad = () => {
   const confirmDeletePost = () => {
     if (!showDeleteConfirm) return;
 
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
 
     axios
       .delete(`${BACKEND}/api/comunidad/posts/${showDeleteConfirm}`)
@@ -575,7 +575,7 @@ const Comunidad = () => {
   };
 
   const toggleSave = async (id) => {
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
     const currentUser = usuario?.nombre ? `${usuario.nombre} ${usuario.apellido || ''}`.trim() : 'Usuario';
 
     try {
@@ -1014,13 +1014,13 @@ const Comunidad = () => {
                         type="button"
                         className="comunidad-post-image-open"
                         onClick={() => setExpandedImage({
-                          src: post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${post.imageUrl}`,
+                          src: post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${post.imageUrl}`,
                           alt: `Imagen de la publicación de ${post.author || 'Comunidad'}`,
                         })}
                         aria-label="Ampliar imagen"
                       >
                         <img
-                          src={post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${post.imageUrl}`}
+                          src={post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${post.imageUrl}`}
                           alt="Publicación"
                           loading="lazy"
                           onError={(e) => {
@@ -1310,7 +1310,7 @@ const Comunidad = () => {
                     </label>
                     <div className="comunidad-edit-modal-image-preview">
                       <img
-                        src={editImagePreview.startsWith('http') ? editImagePreview : `${import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${editImagePreview}`}
+                        src={editImagePreview.startsWith('http') ? editImagePreview : `${import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'}${editImagePreview}`}
                         alt="Vista previa"
                         onError={(e) => {
                           e.target.style.display = 'none';

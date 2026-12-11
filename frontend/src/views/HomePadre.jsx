@@ -84,21 +84,19 @@ const HomePadre = ({ user }) => {
       return undefined;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
     const loadFamilyData = async () => {
       setPeopleState('loading');
       setLinksState('loading');
       const [profilesResult, linksResult] = await Promise.allSettled([
         axios.get(`${API_URL}/api/usuarios/me/personas-a-cargo`, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
         }),
         axios.get(`${API_URL}/api/vinculaciones/activas`, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: controller.signal,
         }),
       ]);
-      if (controller.signal.aborted) return;
+      if (cancelled) return;
 
       if (profilesResult.status === 'fulfilled') {
         setPersonas(Array.isArray(profilesResult.value.data?.data) ? profilesResult.value.data.data : []);
@@ -117,7 +115,7 @@ const HomePadre = ({ user }) => {
     };
 
     loadFamilyData();
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, [token]);
 
   const firstName = String(user?.nombre || '').trim().split(/\s+/)[0] || 'hola';
@@ -160,7 +158,7 @@ const HomePadre = ({ user }) => {
           <div className="family-section-heading">
             <div>
               <span className="family-section-kicker">Mi familia</span>
-              <h2 id="family-people-title" style={{ color: '#43A1F2' }}>Personas que acompaño</h2>
+              <h2 id="family-people-title" style={{ color: '#444443' }}>Personas que acompaño</h2>
               <p>Perfiles guardados y vínculos activos.</p>
             </div>
             <span className="family-section-icon"><UsersRound size={22} aria-hidden="true" /></span>

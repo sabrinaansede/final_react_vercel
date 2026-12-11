@@ -42,6 +42,7 @@ import Pictogramas from "./views/pictogramas.jsx";
 import AutiSiPlus from "./views/AutiSiPlus.jsx";
 import Configuracion from "./views/Configuracion.jsx";
 import EstablecimientoInclusivo from "./views/EstablecimientoInclusivo.jsx";
+import "./styles/chips-unificados.css";
 
 const App = () => {
   const location = useLocation();

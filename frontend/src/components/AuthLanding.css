@@ -531,7 +531,7 @@
   }
 
   .auth-profile-name {
-    font-size: 11px;
+    font-size: var(--font-size-label);
   }
 
   .auth-form {
@@ -595,7 +595,7 @@
   .auth-profile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .auth-profile-card { min-height: 58px; padding: 8px 5px; gap: 4px; }
   .auth-profile-icon { width: 17px; height: 17px; }
-  .auth-profile-name { font-size: 11px; }
+  .auth-profile-name { font-size: var(--font-size-label); }
   .auth-label { font-size: 13px; }
   .auth-input { height: 44px; padding: 10px 13px; }
   .auth-button { height: 48px; }

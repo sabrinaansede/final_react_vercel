@@ -234,7 +234,7 @@
 }
 
 .place-card-tag {
-  font-size: 11px;
+  font-size: var(--font-size-label);
   padding: 4px 10px;
   background: #F5F5F5;
   color: #6B7280;
@@ -250,7 +250,7 @@
 }
 
 .place-card-meta-tag {
-  font-size: 11px;
+  font-size: var(--font-size-label);
   padding: 4px 10px;
   background: #EBF5FF;
   color: #43A1F2;
@@ -1144,7 +1144,7 @@
   }
 
   .add-place-modal-coords {
-    font-size: 11px;
+    font-size: var(--font-size-label);
     color: #1B2A4A;
     margin-bottom: 8px;
     background: #EBF5FF;
@@ -1224,7 +1224,7 @@
     color: #1B2A4A;
     padding: 4px 8px;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: var(--font-size-label);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -1421,7 +1421,7 @@
     color: #43A1F2;
     padding: 3px 8px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: var(--font-size-label);
     font-weight: 600;
   }
 
@@ -1570,7 +1570,7 @@
   }
 
   .add-place-modal-coords {
-    font-size: 11px;
+    font-size: var(--font-size-label);
     color: #1B2A4A;
     margin-bottom: 8px;
     background: #EBF5FF;
@@ -1650,7 +1650,7 @@
     color: #1B2A4A;
     padding: 4px 8px;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: var(--font-size-label);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -2762,14 +2762,14 @@
 .map-place-details-address span { min-width: 0; overflow-wrap: anywhere; }
 .map-place-details-locality { padding-left: 22px; color: #64748B; }
 .map-place-details-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-.map-place-details-badge { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; border-radius: 6px; padding: 4px 8px; font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.map-place-details-badge { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; border-radius: 6px; padding: 4px 8px; font-size: var(--font-size-label); line-height: 1.4; overflow-wrap: anywhere; }
 .map-place-details-badge--type { background: #EFF6FF; color: #267CC3; }
 .map-place-details-badge--cert { background: rgba(89, 194, 186, .13); color: #267E78; }
 .map-place-details-section { min-width: 0; border-top: 1px solid #EDF1F5; padding-top: 10px; }
 .map-place-details-section h3 { margin: 0 0 6px; color: #475569; font-size: 13px; font-weight: 600; line-height: 1.45; }
 .map-place-details-section > p { margin: 0; color: #475569; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
 .map-place-details-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.map-place-details-tags span { border-radius: 6px; background: rgba(67, 161, 242, .09); padding: 4px 8px; color: #267CC3; font-size: 11px; line-height: 1.4; }
+.map-place-details-tags span { border-radius: 6px; background: rgba(67, 161, 242, .09); padding: 4px 8px; color: #267CC3; font-size: var(--font-size-label); line-height: 1.4; }
 .map-place-details-content > .border-t { border-color: #EDF1F5; padding-top: 14px; }
 
 /* Reseñas: lectura aireada y formulario compacto dentro del modal */
@@ -3117,7 +3117,7 @@
   background: #EAF4FC;
   padding: 3px 9px;
   color: #2E7BB8;
-  font-size: 11px;
+  font-size: var(--font-size-label);
   font-style: normal;
   font-weight: 600;
   line-height: 1.4;
@@ -3125,7 +3125,7 @@
 
 .mpd-sensory-empty {
   color: #9AA9BB;
-  font-size: 11.5px;
+  font-size: var(--font-size-label);
   font-style: italic;
 }
 
@@ -3343,7 +3343,7 @@
   right: 12px;
   bottom: 10px;
   color: #9AA9BB;
-  font-size: 11.5px;
+  font-size: var(--font-size-label);
   pointer-events: none;
 }
 
@@ -3550,7 +3550,7 @@
 .map-sensory-chip--silencioso.active { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
 .map-sensory-chip--luz-tenue.active { background: #FFFBEB; border-color: #FDE68A; color: #B45309; }
 .map-sensory-chip--poca-gente.active { background: #EEF2FF; border-color: #C7D2FE; color: #4338CA; }
-.map-sensory-chip--espacio-calma.active { background: #FFF1F2; border-color: #FECDD3; color: #BE123C; }
+.map-sensory-chip--espacio-calma.active { background: #FFC83D; border-color: #FFC83D; color: #444443; }
 .map-sensory-chip--accesible.active { background: #EAF5FF; border-color: #9CC8F2; color: #2E7BB8; }
 
 @media (min-width: 768px) {

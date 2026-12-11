@@ -856,7 +856,7 @@
 }
 
 .comunidad-comment-date {
-  font-size: 11px;
+  font-size: var(--font-size-label);
   color: #94A3B8;
 }
 
@@ -974,7 +974,7 @@
 .comunidad-reply-avatar {
   width: 28px;
   height: 28px;
-  font-size: 11px;
+  font-size: var(--font-size-label);
 }
 
 .comunidad-comment-text {
@@ -1064,7 +1064,7 @@
   .comunidad-header-avatar {
     width: 28px;
     height: 28px;
-    font-size: 11px;
+    font-size: var(--font-size-label);
     border-radius: 7px;
   }
 
@@ -1583,7 +1583,7 @@
   border-radius: 9999px;
   background-color: #e7f7f5;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   text-transform: uppercase;
   color: #287f79;
@@ -1684,7 +1684,7 @@
 
   .comunidad-post-tag {
     padding: 3px 8px;
-    font-size: 11px;
+    font-size: var(--font-size-label);
   }
 }
 
@@ -2356,7 +2356,7 @@
 
 /* Contador integrado en botones de acción */
 .comunidad-action-count {
-  font-size: 11.5px;
+  font-size: var(--font-size-label);
   font-weight: 700;
   color: #64748B;
   background: #f1f5f9;
@@ -2370,7 +2370,7 @@
 }
 @media (max-width: 768px) {
   .comunidad-action-count {
-    font-size: 10.5px;
+    font-size: var(--font-size-label);
     padding: 1px 6px;
   }
 }

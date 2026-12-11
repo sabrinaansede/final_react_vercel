@@ -57,7 +57,7 @@
 }
 .mis-resenas-filter-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mis-resenas-filter-label {
-  font-size: 11px;
+  font-size: var(--font-size-label);
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -179,7 +179,7 @@
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
   color: #475569;
-  font-size: 11px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -236,7 +236,7 @@
     border-radius: 14px;
   }
   .mis-resenas-card-head { gap: 8px; }
-  .mis-resenas-card-head .text-xs { font-size: 10.5px; }
+  .mis-resenas-card-head .text-xs { font-size: var(--font-size-label); }
   .mis-resenas-comment {
     font-size: 13.5px !important;
     line-height: 1.45 !important;
@@ -264,8 +264,8 @@
     min-height: 30px !important;
   }
   .mis-resenas-filters { padding: 10px 12px; }
-  .mis-resenas-filter-label { font-size: 10px; }
-  .mis-resenas-chip { padding: 4px 9px; font-size: 11.5px; }
+  .mis-resenas-filter-label { font-size: var(--font-size-label); }
+  .mis-resenas-chip { padding: 4px 9px; font-size: var(--font-size-label); }
   .mis-resenas-sort select { padding: 6px 8px; font-size: 12px; }
   .mis-resenas-back { padding: 6px 10px; font-size: 12px; margin: 16px 0 10px; }
   .mis-resenas-empty { padding: 32px 16px 28px; }

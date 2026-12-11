@@ -113,13 +113,16 @@ const VinculacionesFamilia = ({ token, people }) => {
 
   return (
     <section className="family-linking-section" aria-labelledby="family-linking-title">
-      <div className="family-linking-heading">
-        <span className="family-linking-icon"><Link2 size={22} aria-hidden="true" /></span>
-        <div className="family-linking-title-copy"><span className="family-page-eyebrow">Con autorización</span><h2 id="family-linking-title">Cuentas vinculadas</h2><p>El email guardado en el perfil permite comprobar a qué cuenta Persona corresponde el código. No se envía ningún correo.</p></div>
-        <button type="button" className="family-linking-toggle" aria-expanded={inviteFormOpen} aria-controls="family-linking-form" onClick={() => setInviteFormOpen((open) => !open)}>
-          {inviteFormOpen ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}
-          {inviteFormOpen ? 'Cerrar formulario' : 'Vincular otra cuenta'}
-        </button>
+      <div className="family-linking-head">
+        <div className="family-linking-heading">
+          <span className="family-linking-icon"><Link2 size={22} aria-hidden="true" /></span>
+          <div className="family-linking-title-copy"><span className="family-page-eyebrow">Con autorización</span><h2 id="family-linking-title">Cuentas vinculadas</h2></div>
+          <button type="button" className="family-linking-toggle" aria-expanded={inviteFormOpen} aria-controls="family-linking-form" onClick={() => setInviteFormOpen((open) => !open)}>
+            {inviteFormOpen ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}
+            {inviteFormOpen ? 'Cerrar formulario' : 'Vincular otra cuenta'}
+          </button>
+        </div>
+        <p className="family-linking-description">El email guardado en el perfil permite comprobar a qué cuenta Persona corresponde el código. No se envía ningún correo.</p>
       </div>
 
       {inviteFormOpen && <form id="family-linking-form" className="family-linking-form" onSubmit={submitRequest}>

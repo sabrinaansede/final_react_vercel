@@ -13,7 +13,9 @@ import {
   ListChecks,
   Sun,
   Flag,
+  ImageOff,
 } from 'lucide-react';
+import { isMulberryPictogram, getMulberryId, getMulberryPictogram } from './mulberryPictogramas.js';
 
 export const PICTOGRAM_PRESETS = {
   escuela: { icon: GraduationCap, color: '#2E7BB8', bg: '#EAF5FF', border: '#C6E4FF' },
@@ -30,6 +32,7 @@ export const PICTOGRAM_PRESETS = {
   sol: { icon: Sun, color: '#B45309', bg: '#FBF3DF', border: '#F0DFC0' },
   meta: { icon: Flag, color: '#047857', bg: '#E8F5E9', border: '#C8E6C9' },
   general: { icon: ListChecks, color: '#43A1F2', bg: '#EAF5FF', border: '#C6E4FF' },
+  pendiente: { icon: ImageOff, color: '#64748B', bg: '#F1F5F9', border: '#E2E8F0' },
 };
 
 export const PICTOGRAM_KEYWORDS = [
@@ -50,6 +53,12 @@ const normalizePictogramText = (value) =>
   (value || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export const getItemPictogram = (item) => {
+  if (isMulberryPictogram(item?.pictograma)) {
+    const mulberry = getMulberryPictogram(getMulberryId(item.pictograma));
+    if (mulberry) {
+      return { icon: ListChecks, color: '#43A1F2', bg: '#EAF5FF', border: '#C6E4FF', mulberry };
+    }
+  }
   if (item?.pictograma && PICTOGRAM_PRESETS[item.pictograma]) return PICTOGRAM_PRESETS[item.pictograma];
   const text = normalizePictogramText(`${item?.nombre || ''} ${item?.descripcion || ''}`);
   const rule = PICTOGRAM_KEYWORDS.find((entry) => entry.keys.some((key) => text.includes(key)));
@@ -64,12 +73,12 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#2E7BB8',
     bg: '#EAF5FF',
     steps: [
-      { label: 'Llegar al colegio', pictograma: 'escuela' },
-      { label: 'Guardar la mochila', pictograma: 'estudio' },
-      { label: 'Sacar los materiales', pictograma: 'estudio' },
-      { label: 'Hora de clase', pictograma: 'escuela' },
-      { label: 'Recreo', pictograma: 'sol' },
-      { label: 'Volver a casa', pictograma: 'viaje' },
+      { label: 'Llegar al colegio', pictograma: 'pendiente' },
+      { label: 'Guardar la mochila', pictograma: 'pendiente' },
+      { label: 'Sacar los materiales', pictograma: 'pendiente' },
+      { label: 'Hora de clase', mulberry: 'leer' },
+      { label: 'Recreo', mulberry: 'relajarse' },
+      { label: 'Volver a casa', pictograma: 'pendiente' },
     ],
   },
   {
@@ -79,12 +88,12 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#7E22CE',
     bg: '#F5F3FF',
     steps: [
-      { label: 'Desayunar', pictograma: 'comida' },
-      { label: 'Ordenar el cuarto', pictograma: 'hogar' },
-      { label: 'Hacer la tarea', pictograma: 'estudio' },
-      { label: 'Jugar un rato', pictograma: 'juego' },
-      { label: 'Cenar', pictograma: 'comida' },
-      { label: 'Dormir', pictograma: 'descanso' },
+      { label: 'Desayunar', mulberry: 'desayunar' },
+      { label: 'Ordenar el cuarto', mulberry: 'hacer_cama' },
+      { label: 'Hacer la tarea', mulberry: 'leer' },
+      { label: 'Jugar un rato', pictograma: 'pendiente' },
+      { label: 'Cenar', mulberry: 'cenar' },
+      { label: 'Dormir', mulberry: 'hora_dormir' },
     ],
   },
   {
@@ -94,11 +103,11 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#B95B3E',
     bg: '#FDF0EC',
     steps: [
-      { label: 'Viajar a la consulta', pictograma: 'viaje' },
-      { label: 'Esperar en recepción', pictograma: 'descanso' },
-      { label: 'Atención con el profesional', pictograma: 'medico' },
-      { label: 'Retirar indicaciones', pictograma: 'estudio' },
-      { label: 'Volver a casa', pictograma: 'viaje' },
+      { label: 'Viajar a la consulta', pictograma: 'pendiente' },
+      { label: 'Esperar en recepción', mulberry: 'relajarse' },
+      { label: 'Atención con el profesional', pictograma: 'pendiente' },
+      { label: 'Retirar indicaciones', pictograma: 'pendiente' },
+      { label: 'Volver a casa', pictograma: 'pendiente' },
     ],
   },
   {
@@ -108,11 +117,11 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#0284C7',
     bg: '#E0F2FE',
     steps: [
-      { label: 'Despertarse', pictograma: 'sol' },
-      { label: 'Asearse', pictograma: 'agua' },
-      { label: 'Vestirse', pictograma: 'general' },
-      { label: 'Desayunar', pictograma: 'comida' },
-      { label: 'Cepillarse los dientes', pictograma: 'medico' },
+      { label: 'Despertarse', mulberry: 'despertarse' },
+      { label: 'Asearse', mulberry: 'banarse' },
+      { label: 'Vestirse', mulberry: 'vestirse' },
+      { label: 'Desayunar', mulberry: 'desayunar' },
+      { label: 'Cepillarse los dientes', mulberry: 'cepillarse_dientes' },
     ],
   },
   {
@@ -122,11 +131,41 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#047857',
     bg: '#E8F5E9',
     steps: [
-      { label: 'Elegir la actividad', pictograma: 'general' },
-      { label: 'Escuchar música', pictograma: 'musica' },
-      { label: 'Jugar un rato', pictograma: 'juego' },
-      { label: 'Guardar los juguetes', pictograma: 'hogar' },
-      { label: 'Llegar a la meta', pictograma: 'meta' },
+      { label: 'Elegir la actividad', pictograma: 'pendiente' },
+      { label: 'Escuchar música', pictograma: 'pendiente' },
+      { label: 'Jugar un rato', pictograma: 'pendiente' },
+      { label: 'Guardar los juguetes', mulberry: 'hacer_cama' },
+      { label: 'Llegar a la meta', pictograma: 'pendiente' },
+    ],
+  },
+  {
+    id: 'mulberry-manana',
+    title: 'Rutina de mañana',
+    description: 'Una secuencia visual con pictogramas para empezar el día con anticipación.',
+    accent: '#2E7BB8',
+    bg: '#EAF5FF',
+    steps: [
+      { label: 'Despertarse', mulberry: 'despertarse' },
+      { label: 'Hacer la cama', mulberry: 'hacer_cama' },
+      { label: 'Ir al baño', mulberry: 'ir_bano' },
+      { label: 'Lavarse los dientes', mulberry: 'cepillarse_dientes' },
+      { label: 'Desayunar', mulberry: 'desayunar' },
+      { label: 'Ponerse el abrigo', mulberry: 'ponerse_abrigo' },
+    ],
+  },
+  {
+    id: 'mulberry-noche',
+    title: 'Rutina de noche',
+    description: 'Pasos visuales para cerrar el día y prepararte para dormir.',
+    accent: '#6D28D9',
+    bg: '#F5F3FF',
+    steps: [
+      { label: 'Ponerse el pijama', mulberry: 'pijama' },
+      { label: 'Cenar', mulberry: 'cenar' },
+      { label: 'Leer', mulberry: 'leer' },
+      { label: 'Relajarse', mulberry: 'relajarse' },
+      { label: 'Hora de dormir', mulberry: 'hora_dormir' },
+      { label: 'Dormir', mulberry: 'dormir_femenino' },
     ],
   },
 ];

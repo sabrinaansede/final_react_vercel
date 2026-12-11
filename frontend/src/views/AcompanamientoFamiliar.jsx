@@ -51,8 +51,8 @@ const AcompanamientoFamiliar = () => {
       setError('Iniciá sesión nuevamente para consultar este vínculo.');
       return undefined;
     }
-    const controller = new AbortController();
-    const options = { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal, timeout: 15000 };
+    let cancelled = false;
+    const options = { headers: { Authorization: `Bearer ${token}` }, timeout: 15000 };
 
     const loadPanel = async () => {
       try {
@@ -60,7 +60,7 @@ const AcompanamientoFamiliar = () => {
         setProfile(data.data);
         setStatus('ready');
       } catch (loadError) {
-        if (loadError.name === 'CanceledError' || loadError.name === 'AbortError') return;
+        if (cancelled) return;
         setError(loadError.response?.data?.message || 'No pudimos cargar el vínculo. Intentá nuevamente.');
         setStatus(loadError.response?.status === 404 ? 'not-found' : 'error');
         return;
@@ -70,7 +70,7 @@ const AcompanamientoFamiliar = () => {
         axios.get(`${fullLink}/registros-emocionales`, options),
         axios.get(`${fullLink}/checklists`, options),
       ]);
-      if (controller.signal.aborted) return;
+      if (cancelled) return;
 
       if (recordsResult.status === 'fulfilled') {
         setRecords(Array.isArray(recordsResult.value.data?.data) ? recordsResult.value.data.data : []);
@@ -89,7 +89,7 @@ const AcompanamientoFamiliar = () => {
     };
 
     loadPanel();
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, [fullLink, navigate, token, user]);
 
   const emotionCounts = useMemo(() => {

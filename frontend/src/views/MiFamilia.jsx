@@ -43,17 +43,18 @@ const MiFamilia = () => {
       setState('error');
       return undefined;
     }
-    const controller = new AbortController();
+    let cancelled = false;
     axios.get(`${API_URL}/api/usuarios/me/personas-a-cargo`, {
-      headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
+      headers: { Authorization: `Bearer ${token}` },
     }).then(({ data }) => {
+      if (cancelled) return;
       setPeople(Array.isArray(data?.data) ? data.data : []);
       setState('ready');
     }).catch((loadError) => {
-      if (loadError.name === 'CanceledError' || loadError.name === 'AbortError') return;
+      if (cancelled) return;
       setState('error');
     });
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, [isParent, navigate, token]);
 
   const startCreate = () => {
@@ -193,11 +194,11 @@ const MiFamilia = () => {
         ) : (
         <section className="family-manage-section" aria-labelledby="family-manage-title">
           <div className="family-manage-heading">
-            <div>
+            <div className="family-manage-heading-top">
               <h1 id="family-manage-title">Personas que acompaño</h1>
-              <p>Administrá los perfiles de acompañamiento asociados a tu cuenta.</p>
+              <button type="button" className="family-add-button family-add-button--header" onClick={startCreate}><Plus size={19} />Agregar perfil</button>
             </div>
-            <button type="button" className="family-add-button" onClick={startCreate}><Plus size={19} />Agregar perfil</button>
+            <p>Administrá los perfiles de acompañamiento asociados a tu cuenta.</p>
           </div>
 
           {message && <p className="family-feedback family-feedback-success" role="status">{message}</p>}
@@ -209,7 +210,10 @@ const MiFamilia = () => {
             <div className="family-empty-state family-empty-error"><CircleHelp size={30} /><h2>No pudimos cargar tus perfiles.</h2><p>Intentá volver a Mi familia en unos momentos.</p></div>
           ) : people.length ? (
             <>
-              <h3 className="family-profiles-title">Tus perfiles <span>{people.length}</span></h3>
+              <div className="family-profiles-bar">
+                <h3 className="family-profiles-title">Tus perfiles <span>{people.length}</span></h3>
+                <button type="button" className="family-add-button family-add-button--inline" onClick={startCreate}><Plus size={17} />Agregar perfil</button>
+              </div>
               <div className="family-profiles-list">
                 {people.map((person) => (
                   <article className="family-profile-card" key={person._id}>

@@ -113,7 +113,7 @@
 .lugar-guardado-address { display: flex; min-width: 0; align-items: flex-start; gap: 7px; margin: 9px 0 0; color: #667085; font-size: 13px; line-height: 1.45; }
 .lugar-guardado-address svg { flex: 0 0 auto; margin-top: 1px; color: #43a1f2; }
 .lugar-guardado-meta,.lugar-guardado-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
-.lugar-guardado-meta span,.lugar-guardado-tags span { border-radius: 999px; background: #edf6fd; padding: 5px 9px; color: #287fc1; font-size: 11px; line-height: 1.3; }
+.lugar-guardado-meta span,.lugar-guardado-tags span { border-radius: 999px; background: #edf6fd; padding: 5px 9px; color: #287fc1; font-size: var(--font-size-label); line-height: 1.3; }
 .lugar-guardado-tags span { background: #f3f5f7; color: #596579; }
 .lugar-guardado-description { display: -webkit-box; overflow: hidden; margin: 11px 0 0; color: #475467; font-size: 13px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .lugar-guardado-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf1f5; }

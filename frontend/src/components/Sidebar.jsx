@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, User, Lightbulb, Bell, LogOut, UserPlus, LayoutDashboard, Info, Star, Settings, Stethoscope, Shapes } from "lucide-react";
+import { Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, User, Lightbulb, Bell, LogOut, UserPlus, LayoutDashboard, Info, Settings, Stethoscope, Shapes } from "lucide-react";
+import AutisiPlusIcon from "./AutisiPlusIcon.jsx";
 import logo from "../assets/logo-horizontal.png";
 import "./Sidebar.css";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -25,7 +26,7 @@ const Sidebar = () => {
     { id: 'informacion', label: 'Información', icon: Info, path: '/informacion-autismo' },
     { id: 'pictogramas', label: 'Pictogramas', icon: Shapes, path: '/pictogramas' },
     { id: 'tecnicas', label: 'Técnicas', icon: Lightbulb, path: '/tecnicas' },
-    { id: 'autisi-plus', label: 'AutiSi Plus', icon: Star, path: '/autisi-plus' },
+    { id: 'autisi-plus', label: 'AutiSi Plus', icon: AutisiPlusIcon, path: '/autisi-plus' },
   ];
 
   const regularToolItems = [
@@ -42,7 +43,7 @@ const Sidebar = () => {
     { id: 'comunidad', label: 'Comunidad', icon: MessageCircle, path: '/comunidad' },
     { id: 'checklist', label: 'Checklist', icon: CheckSquare, path: '/checklist' },
     { id: 'profesionales', label: 'Profesionales', icon: Stethoscope, path: '/profesionales' },
-    { id: 'autisi-plus', label: 'AutiSi Plus', icon: Star, path: '/autisi-plus' },
+    { id: 'autisi-plus', label: 'AutiSi Plus', icon: AutisiPlusIcon, path: '/autisi-plus' },
     { id: 'profile', label: 'Mi perfil', icon: User, path: '/perfil' },
   ];
 
@@ -66,6 +67,7 @@ const Sidebar = () => {
 
   const renderNavLink = (item) => {
     const Icon = item.icon;
+    const isPlusIcon = item.id === 'autisi-plus';
     return (
       <NavLink
         key={item.id}
@@ -73,7 +75,7 @@ const Sidebar = () => {
         end={item.path === '/'}
         className={({ isActive }) => `sidebar-link${isNavItemActive(item, isActive) ? ' active' : ''}`}
       >
-        <Icon size={20} className="sidebar-link-icon" />
+        <Icon size={isPlusIcon ? 22 : 20} className={`sidebar-link-icon${isPlusIcon ? ' autisi-plus-icon' : ''}`} />
         <span>{item.label}</span>
       </NavLink>
     );

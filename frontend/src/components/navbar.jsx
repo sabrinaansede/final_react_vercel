@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { Menu, X, Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, MessagesSquare, Mail, User, UserPlus, Info, LayoutDashboard, Lightbulb, Bell, Star, Shapes, Settings } from "lucide-react";
+import { Menu, X, Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, MessagesSquare, Mail, User, UserPlus, Info, LayoutDashboard, Lightbulb, Bell, Shapes, Settings } from "lucide-react";
+import AutisiPlusIcon from "./AutisiPlusIcon.jsx";
 import logo from "../assets/logo-horizontal.png";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getTipoUsuario } from "../utils/userRoles.js";
@@ -191,7 +192,7 @@ const Navbar = () => {
             <span>Técnicas</span>
           </NavLink>}
           {!isLocal && <NavLink to="/autisi-plus" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="AutiSi Plus">
-            <Star size={20} aria-hidden="true" />
+            <AutisiPlusIcon size={22} />
             <span>AutiSi Plus</span>
           </NavLink>}
           <div className="mobile-drawer-divider" role="separator" />

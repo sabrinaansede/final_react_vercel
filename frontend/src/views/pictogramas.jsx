@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { PICTOGRAM_PRESETS, PICTOGRAM_ROUTINES } from '../data/pictogramas.js';
+import { getMulberryPictogram } from '../data/mulberryPictogramas.js';
 import '../styles/pictogramas.css';
 
 const Pictogramas = () => {
@@ -55,18 +56,30 @@ const Pictogramas = () => {
               </header>
               <ol className="pictogramas-steps">
                 {routine.steps.map((step, index) => {
-                  const preset = PICTOGRAM_PRESETS[step.pictograma] || PICTOGRAM_PRESETS.general;
-                  const StepIcon = preset.icon;
+                  const mulberry = step.mulberry ? getMulberryPictogram(step.mulberry) : null;
+                  const preset = mulberry ? null : (PICTOGRAM_PRESETS[step.pictograma] || PICTOGRAM_PRESETS.general);
+                  const StepIcon = preset ? preset.icon : null;
                   return (
                     <li key={`${routine.id}-${index}`} className="pictogramas-step">
                       <span
                         className="pictogramas-step-icon"
-                        style={{ backgroundColor: preset.bg, borderColor: preset.border, color: preset.color }}
+                        style={mulberry
+                          ? { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', color: '#0F172A' }
+                          : { backgroundColor: preset.bg, borderColor: preset.border, color: preset.color }}
                         aria-hidden="true"
                       >
-                        <StepIcon size={22} strokeWidth={1.8} />
+                        {mulberry ? (
+                          <img className="pictogramas-step-img" src={mulberry.src} alt="" />
+                        ) : (
+                          <StepIcon size={22} strokeWidth={1.8} />
+                        )}
                       </span>
-                      <span className="pictogramas-step-label">{step.label}</span>
+                      <span className="pictogramas-step-label">
+                        {step.label}
+                        {step.pictograma === 'pendiente' && (
+                          <span className="pictogramas-step-note">pictograma pendiente</span>
+                        )}
+                      </span>
                     </li>
                   );
                 })}
@@ -74,6 +87,15 @@ const Pictogramas = () => {
             </section>
           ))}
         </div>
+
+        <footer className="pictogramas-credits">
+          <p>
+            Los pictogramas de las rutinas de mañana y noche son de{' '}
+            <strong>Mulberry Symbols</strong> (Steve Lee), bajo licencia{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
+            {' '}<a href="https://mulberrysymbols.org/" target="_blank" rel="noreferrer">mulberrysymbols.org</a>
+          </p>
+        </footer>
       </div>
     </div>
   );

@@ -168,7 +168,7 @@ const ComunidadAdmin = () => {
 
         {post.imageUrl && isExpanded && (
           <img
-            src={post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_BACKEND_URL || API_URL}${post.imageUrl}`}
+            src={post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_API_URL || API_URL}${post.imageUrl}`}
             alt="Imagen de la publicación"
             className="mt-3 max-h-64 w-auto max-w-full rounded-lg border border-gray-200 object-cover"
             loading="lazy"

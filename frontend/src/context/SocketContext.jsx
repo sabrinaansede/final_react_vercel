@@ -17,7 +17,7 @@ export const SocketProvider = ({ children }) => {
       setSocket(null)
       return undefined
     }
-    const BACKEND = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'
+    const BACKEND = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000'
     const s = io(BACKEND, { transports: ['websocket'], reconnection: true, auth: { token } })
     setSocket(s)
 

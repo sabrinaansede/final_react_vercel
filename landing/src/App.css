@@ -51,6 +51,7 @@
 .pillar-coral, .feature-coral { background: #fff0ec; color: #c6533e; }
 .pillar-teal, .feature-teal { background: #eaf8f6; color: #287f79; }
 .pillar-magenta, .feature-magenta { background: #f8edf4; color: #8c2865; }
+.pillar-amber, .feature-amber { background: #fff6de; color: #9a6a00; }
 .pillar-item h2 { margin: 0 0 4px; color: #19365b; font-size: 12px; font-weight: 750; }
 .pillar-item p { max-width: 190px; margin: 0; color: #69788a; font-size: 10px; line-height: 1.5; }
 

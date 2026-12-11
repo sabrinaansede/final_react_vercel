@@ -3,9 +3,12 @@ import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
 import { CheckSquare, Check, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
 import { PICTOGRAM_PRESETS, getItemPictogram } from "../data/pictogramas.js";
+import { MULBERRY_CATEGORIES, MULBERRY_PREFIX, searchMulberryPictogramas } from "../data/mulberryPictogramas.js";
+import { RUTINA_TEMPLATES } from "../data/rutinasPlantillas.js";
 import "../styles/checklist.css";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getTipoUsuario } from "../utils/userRoles.js";
+import AutiFloatingCompanion from "../components/AutiFloatingCompanion";
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
@@ -132,6 +135,9 @@ const ChecklistPersonalizado = () => {
   const [linkedChecklistsStatus, setLinkedChecklistsStatus] = useState('idle');
   const [creatingChecklistForLink, setCreatingChecklistForLink] = useState(null);
   const isFamilyAccount = getTipoUsuario(user) === 'padre';
+  
+  // Estado del banner del acompañante (vista de listado)
+
 
   const [checklistFormData, setChecklistFormData] = useState({
     nombre: "",
@@ -147,11 +153,14 @@ const ChecklistPersonalizado = () => {
 
   const [showTaskMenu, setShowTaskMenu] = useState(null);
   const [pictogramPickerFor, setPictogramPickerFor] = useState(null);
+  const [pictogramPickerQuery, setPictogramPickerQuery] = useState("");
+  const [pictogramPickerCategory, setPictogramPickerCategory] = useState("todas");
   const [showEditTaskModal, setShowEditTaskModal] = useState(false);
   const [showDeleteTaskModal, setShowDeleteTaskModal] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [showChecklistMenu, setShowChecklistMenu] = useState(null);
+  const [startingTemplateId, setStartingTemplateId] = useState(null);
   const [showDeleteChecklistModal, setShowDeleteChecklistModal] = useState(false);
   const [checklistToDelete, setChecklistToDelete] = useState(null);
 
@@ -245,16 +254,16 @@ const ChecklistPersonalizado = () => {
       setLinkedChecklistsStatus('idle');
       return undefined;
     }
-    const controller = new AbortController();
+    let cancelled = false;
     const loadLinkedChecklists = async () => {
       setLinkedChecklistsStatus('loading');
       try {
-        const { data } = await api.get('/api/vinculaciones/activas', { signal: controller.signal });
+        const { data } = await api.get('/api/vinculaciones/activas');
         const links = Array.isArray(data?.data) ? data.data : [];
         const results = await Promise.allSettled(links.map(async (link) => {
           const linkId = getLinkId(link);
           if (!linkId) throw new Error('Vínculo sin identificador.');
-          const response = await api.get(`/api/vinculaciones/${linkId}/acompanamiento/checklists`, { signal: controller.signal });
+          const response = await api.get(`/api/vinculaciones/${linkId}/acompanamiento/checklists`);
           return {
             linkId,
             personName: link.persona?.nombre || 'Persona vinculada',
@@ -268,16 +277,16 @@ const ChecklistPersonalizado = () => {
             })),
           };
         }));
-        if (controller.signal.aborted) return;
+        if (cancelled) return;
         setLinkedChecklists(results.filter((result) => result.status === 'fulfilled').map((result) => result.value));
         setLinkedChecklistsStatus(results.some((result) => result.status === 'rejected') ? 'partial' : 'ready');
       } catch (error) {
-        if (error.name === 'CanceledError' || error.name === 'AbortError') return;
+        if (cancelled) return;
         setLinkedChecklistsStatus('error');
       }
     };
     loadLinkedChecklists();
-    return () => controller.abort();
+    return () => { cancelled = true; };
   }, [isFamilyAccount, token]);
 
   useEffect(() => {
@@ -334,6 +343,58 @@ const ChecklistPersonalizado = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checklists, loading, location.state]);
+
+  const handleStartTemplate = async (template) => {
+    const userId = getUserId(user);
+    if (!userId) {
+      setErrorMsg("No se puede crear la rutina. Usuario no identificado.");
+      return;
+    }
+    if (startingTemplateId) return;
+    setStartingTemplateId(template.id);
+    try {
+      const items = template.pasos.map((paso, index) => ({
+        id: `${template.id}-${index + 1}`,
+        nombre: paso.nombre,
+        descripcion: "",
+        completado: false,
+        pictograma: paso.pictograma,
+      }));
+      const response = await api.post("/api/checklists", {
+        usuarioId: userId,
+        nombre: template.nombre,
+        descripcion: template.descripcion,
+        items,
+        categoria: template.categoria,
+      });
+      const created = response.data;
+      setChecklists((prev) => [created, ...prev]);
+      setErrorMsg("");
+      openChecklist(created);
+    } catch (error) {
+      console.error("Error al iniciar plantilla:", error);
+      setErrorMsg(error.response?.data?.message || "Error al crear la rutina desde la plantilla.");
+    } finally {
+      setStartingTemplateId(null);
+    }
+  };
+
+  const handleMoveItem = async (itemId, direction) => {
+    const items = [...(selectedChecklist?.items || [])];
+    const index = items.findIndex((entry) => getItemId(entry) === itemId);
+    const target = index + direction;
+    if (index === -1 || target < 0 || target >= items.length) return;
+    [items[index], items[target]] = [items[target], items[index]];
+    try {
+      const checklistId = getChecklistId(selectedChecklist);
+      const response = await api.put(getSelectedChecklistPath(checklistId), { items });
+      applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
+      setShowTaskMenu(null);
+    } catch (error) {
+      console.error("Error al reordenar tarea:", error);
+      setErrorMsg(error.response?.data?.message || "Error al reordenar la tarea.");
+    }
+  };
 
   const handleCreateChecklist = async (e) => {
     e.preventDefault();
@@ -502,6 +563,8 @@ const ChecklistPersonalizado = () => {
       const response = await api.put(getSelectedChecklistPath(checklistId), { items: updatedItems });
       applyChecklistUpdate(response.data, selectedChecklist?.vinculacionId || null);
       setPictogramPickerFor(null);
+      setPictogramPickerQuery("");
+      setPictogramPickerCategory("todas");
     } catch (error) {
       console.error("Error al cambiar pictograma:", error);
       setErrorMsg(error.response?.data?.message || "Error al cambiar el pictograma.");
@@ -626,6 +689,11 @@ const ChecklistPersonalizado = () => {
     }
   };
 
+  const autiPendingCount = (selectedChecklist?.items || []).filter((item) => !item.completado).length;
+  const autiReminder = selectedChecklist && autiPendingCount > 0
+    ? `Te falta${autiPendingCount === 1 ? '' : 'n'} ${autiPendingCount} paso${autiPendingCount === 1 ? '' : 's'} en "${selectedChecklist.nombre}".`
+    : undefined;
+
   const getCompletionPercentage = (checklist) => {
     const items = checklist?.items || [];
     if (items.length === 0) return 0;
@@ -660,6 +728,12 @@ const ChecklistPersonalizado = () => {
 
   return (
     <div className="checklist-page">
+      {/* Compañero flotante de Auti (solo mobile) */}
+      <AutiFloatingCompanion
+        key={selectedChecklist ? `checklist-${getChecklistId(selectedChecklist) || selectedChecklist.nombre}` : 'checklist-list'}
+        reminder={autiReminder}
+        reminderOnceKey={selectedChecklist ? `auti-reminder-checklist-${getChecklistId(selectedChecklist) || selectedChecklist.nombre}` : undefined}
+      />
       <div className={`checklist-container${isFamilyAccount && !selectedChecklist ? ' checklist-container-family' : ''}`}>
         {!selectedChecklist ? (
           <>
@@ -671,6 +745,55 @@ const ChecklistPersonalizado = () => {
             </div>
 
             {errorMsg && <p className="checklist-error-msg">{errorMsg}</p>}
+
+
+            <section className="checklist-templates" aria-labelledby="checklist-templates-title">
+              <div className="checklist-templates-head">
+                <h2 id="checklist-templates-title">Plantillas visuales</h2>
+                <p>Creadas con pictogramas para anticipar cada paso. Al comenzar se guarda una copia propia que podés personalizar.</p>
+              </div>
+              <div className="checklist-templates-grid">
+                {RUTINA_TEMPLATES.map((template) => {
+                  const style = CATEGORY_STYLES[template.categoria] || CATEGORY_STYLES.personal;
+                  const thumbPaso = template.pasos.find((paso) => typeof paso.pictograma === 'string' && paso.pictograma.startsWith('mulberry:')) || template.pasos[0];
+                  const thumb = getItemPictogram({ pictograma: thumbPaso?.pictograma });
+                  const ThumbIcon = thumb.icon;
+                  return (
+                    <article
+                      key={template.id}
+                      className="checklist-template-card"
+                      style={{ backgroundColor: style.colorFondo, borderColor: style.colorBorde }}
+                    >
+                      <div
+                        className="checklist-template-thumb"
+                        style={{ backgroundColor: style.colorIconoFondo, borderColor: style.colorBorde }}
+                        aria-hidden="true"
+                      >
+                        {thumb.mulberry ? (
+                          <img src={thumb.mulberry.src} alt="" />
+                        ) : (
+                          <ThumbIcon size={26} style={{ color: style.colorIcono }} />
+                        )}
+                      </div>
+                      <div className="checklist-template-body">
+                        <h3 style={{ color: style.colorIcono }}>{template.nombre}</h3>
+                        <p>{template.descripcion}</p>
+                        <span className="checklist-template-meta">{template.pasos.length} pasos</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="checklist-template-start"
+                        style={{ backgroundColor: style.colorIcono }}
+                        disabled={startingTemplateId === template.id}
+                        onClick={() => handleStartTemplate(template)}
+                      >
+                        {startingTemplateId === template.id ? 'Creando…' : 'Comenzar'}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
 
             {loading ? (
               <p className="checklist-subtitle-new">Cargando checklists...</p>
@@ -859,6 +982,9 @@ const ChecklistPersonalizado = () => {
                   const doneItems = allItems.filter((entry) => entry.completado);
                   const renderTaskCard = (item) => {
                   const itemId = getItemId(item);
+                  const stepNumber = allItems.findIndex((entry) => getItemId(entry) === itemId) + 1;
+                  const isFirstStep = stepNumber <= 1;
+                  const isLastStep = stepNumber >= allItems.length;
                   return (
                     <div
                       key={itemId}
@@ -879,6 +1005,8 @@ const ChecklistPersonalizado = () => {
                             >
                               {item.pictogramUrl ? (
                                 <img src={item.pictogramUrl} alt="" className="checklist-task-pictogram-img" />
+                              ) : pictogram.mulberry ? (
+                                <img src={pictogram.mulberry.src} alt="" className="checklist-task-pictogram-img" />
                               ) : (
                                 <PictogramIcon size={26} style={{ color: pictogram.color }} />
                               )}
@@ -887,6 +1015,7 @@ const ChecklistPersonalizado = () => {
                         })()}
                         <span className="checklist-task-content-mobile">
                           <span className={`checklist-task-title-mobile ${item.completado ? "completed" : ""}`}>
+                            <span className="checklist-task-index" aria-label={`Paso ${stepNumber}`}>{stepNumber}</span>
                             {item.nombre}
                           </span>
                         </span>
@@ -928,9 +1057,31 @@ const ChecklistPersonalizado = () => {
                                 e.stopPropagation();
                                 setShowTaskMenu(null);
                                 setPictogramPickerFor(itemId);
+                                setPictogramPickerQuery("");
+                                setPictogramPickerCategory("todas");
                               }}
                             >
                               Cambiar pictograma
+                            </button>
+                            <button
+                              className="task-menu-item"
+                              disabled={isFirstStep}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMoveItem(itemId, -1);
+                              }}
+                            >
+                              Subir paso
+                            </button>
+                            <button
+                              className="task-menu-item"
+                              disabled={isLastStep}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMoveItem(itemId, 1);
+                              }}
+                            >
+                              Bajar paso
                             </button>
                             <button
                               className="task-menu-item task-menu-item-danger"
@@ -945,26 +1096,81 @@ const ChecklistPersonalizado = () => {
                         )}
                         {pictogramPickerFor === itemId && (
                           <div className="task-pictogram-picker" role="dialog" aria-label="Elegir pictograma">
-                            {Object.entries(PICTOGRAM_PRESETS)
-                              .filter(([key]) => key !== 'general')
-                              .map(([key, preset]) => {
-                                const PresetIcon = preset.icon;
-                                return (
-                                  <button
-                                    key={key}
-                                    type="button"
-                                    className="task-pictogram-option"
-                                    style={{ backgroundColor: preset.bg, borderColor: preset.border, color: preset.color }}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleSelectPictogram(item, key);
-                                    }}
-                                    aria-label={`Pictograma ${key}`}
-                                  >
-                                    <PresetIcon size={20} aria-hidden="true" />
-                                  </button>
-                                );
-                              })}
+                            <p className="task-pictogram-picker-title">Iconos rápidos</p>
+                            <div className="task-pictogram-presets">
+                              {Object.entries(PICTOGRAM_PRESETS)
+                                .filter(([key]) => key !== 'general' && key !== 'pendiente')
+                                .map(([key, preset]) => {
+                                  const PresetIcon = preset.icon;
+                                  return (
+                                    <button
+                                      key={key}
+                                      type="button"
+                                      className="task-pictogram-option"
+                                      style={{ backgroundColor: preset.bg, borderColor: preset.border, color: preset.color }}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleSelectPictogram(item, key);
+                                      }}
+                                      aria-label={`Pictograma ${key}`}
+                                    >
+                                      <PresetIcon size={20} aria-hidden="true" />
+                                    </button>
+                                  );
+                                })}
+                            </div>
+                            <p className="task-pictogram-picker-title">Biblioteca Mulberry</p>
+                            <input
+                              type="search"
+                              className="task-pictogram-search"
+                              placeholder="Buscar actividad (ej: dientes, cena)"
+                              value={pictogramPickerQuery}
+                              onChange={(e) => setPictogramPickerQuery(e.target.value)}
+                              onClick={(e) => e.stopPropagation()}
+                              aria-label="Buscar pictograma por nombre"
+                            />
+                            <div className="task-pictogram-cats" role="group" aria-label="Filtrar por categoría">
+                              <button
+                                type="button"
+                                className={`task-pictogram-cat ${pictogramPickerCategory === 'todas' ? 'is-active' : ''}`}
+                                onClick={(e) => { e.stopPropagation(); setPictogramPickerCategory('todas'); }}
+                                aria-pressed={pictogramPickerCategory === 'todas'}
+                              >
+                                Todas
+                              </button>
+                              {MULBERRY_CATEGORIES.map((cat) => (
+                                <button
+                                  key={cat.id}
+                                  type="button"
+                                  className={`task-pictogram-cat ${pictogramPickerCategory === cat.id ? 'is-active' : ''}`}
+                                  onClick={(e) => { e.stopPropagation(); setPictogramPickerCategory(cat.id); }}
+                                  aria-pressed={pictogramPickerCategory === cat.id}
+                                >
+                                  {cat.label}
+                                </button>
+                              ))}
+                            </div>
+                            <div className="task-pictogram-mulberry-grid">
+                              {searchMulberryPictogramas(pictogramPickerQuery, pictogramPickerCategory).map((picto) => (
+                                <button
+                                  key={picto.id}
+                                  type="button"
+                                  className={`task-pictogram-mulberry-option ${item.pictograma === `${MULBERRY_PREFIX}${picto.id}` ? 'is-selected' : ''}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSelectPictogram(item, `${MULBERRY_PREFIX}${picto.id}`);
+                                  }}
+                                  aria-label={`Pictograma ${picto.label}`}
+                                  title={picto.label}
+                                >
+                                  <img src={picto.src} alt="" />
+                                </button>
+                              ))}
+                              {searchMulberryPictogramas(pictogramPickerQuery, pictogramPickerCategory).length === 0 && (
+                                <p className="task-pictogram-empty">Sin resultados para esa búsqueda.</p>
+                              )}
+                            </div>
+                            <p className="task-pictogram-picker-credit">Pictogramas: Mulberry Symbols (CC BY-SA 4.0)</p>
                           </div>
                         )}
                       </div>

@@ -1,3 +1,11 @@
+/* Checklist: la navbar mobile mide ~72px; .app-main reserva 94px, así que
+   compensamos solo para esta vista y evitamos el hueco vacío superior */
+@media (max-width: 768px) {
+  .app-main:not(.app-main--with-sidebar):has(.checklist-page) {
+    padding-top: 72px;
+  }
+}
+
 .checklist-page {
   min-height: 100vh;
   background: #F5F7F8;
@@ -11,24 +19,24 @@
   min-width: 0;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 24px var(--page-padding-horizontal-mobile) var(--page-padding-bottom-mobile);
+  padding: 16px var(--page-padding-horizontal-mobile) var(--page-padding-bottom-mobile);
 }
 
 @media (min-width: 768px) {
   .checklist-container {
-    padding: 32px var(--page-padding-horizontal-desktop) var(--page-padding-bottom-desktop);
+    padding: 24px var(--page-padding-horizontal-desktop) var(--page-padding-bottom-desktop);
   }
 }
 
 @media (min-width: 1024px) {
   .checklist-container {
-    padding: 32px var(--page-padding-horizontal-xl) var(--page-padding-bottom-desktop);
+    padding: 24px var(--page-padding-horizontal-xl) var(--page-padding-bottom-desktop);
   }
 }
 
 @media (min-width: 1280px) {
   .checklist-container {
-    padding: 32px var(--page-padding-horizontal-2xl) var(--page-padding-bottom-desktop);
+    padding: 24px var(--page-padding-horizontal-2xl) var(--page-padding-bottom-desktop);
   }
 }
 
@@ -749,7 +757,7 @@
   }
 
   .checklist-page {
-    padding: calc(var(--page-padding-top-mobile) + 88px) 20px var(--page-padding-bottom-mobile);
+    padding: 0 20px var(--page-padding-bottom-mobile);
   }
 
   .checklist-container {
@@ -856,7 +864,7 @@
 .checklist-detail-mobile {
   max-width: 680px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 0 20px 20px;
 }
 
 /* Header Mobile */
@@ -2029,7 +2037,7 @@
 @media (min-width: 1200px) {
   .checklist-container {
     max-width: none;
-    padding: 32px var(--page-padding-horizontal-2xl) var(--page-padding-bottom-desktop);
+    padding: 24px var(--page-padding-horizontal-2xl) var(--page-padding-bottom-desktop);
   }
 
   .checklist-create-btn-solid {
@@ -2537,7 +2545,7 @@
 /* ===== Checklist detalle — compacto en mobile ===== */
 @media (max-width: 768px) {
   .checklist-detail-mobile {
-    padding: 16px 12px 96px;
+    padding: 0 12px 96px;
   }
   .checklist-detail-header-mobile {
     gap: 10px;
@@ -2639,7 +2647,7 @@
     max-width: none;
     width: 100%;
     margin: 0;
-    padding: 24px 0 96px;
+    padding: 0 0 96px;
   }
   .checklist-tasks-groups {
     display: grid;

@@ -448,7 +448,6 @@ const LugaresModeracion = () => {
           {/* Filtros y búsqueda */}
           <div className="admin-moderation__toolbar admin-moderation__toolbar--bare">
             <div className="admin-moderation__filters">
-                <IconoFiltros size={17} className="admin-icon--slate" />
                 <div className="admin-moderation__filter-list">
                 {[
                   { label: 'Todos', value: 'todos' },
@@ -472,6 +471,7 @@ const LugaresModeracion = () => {
               </div>
               <div className="admin-moderation__search">
                 <IconoBuscar size={17} className="admin-moderation__search-icon" />
+                <IconoFiltros size={16} className="admin-moderation__search-filter-icon" />
                 <input
                   type="text"
                   placeholder="Buscar lugar..."

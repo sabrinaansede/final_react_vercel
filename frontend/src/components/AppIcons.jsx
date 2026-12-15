@@ -197,6 +197,14 @@ export const IconoMeGusta = ({ size = 24, className = "", style, ...rest }) => (
   </svg>
 );
 
+export const IconoPictogramas = ({ size = 24, className = "", style, ...rest }) => (
+  <svg {...baseProps({ size, className, style, ...rest })} viewBox="0 0 24 24">
+    <path d="M5.25 13.5H8.75C9.7165 13.5 10.5 14.2835 10.5 15.25V18.75C10.5 19.7165 9.7165 20.5 8.75 20.5H5.25C4.2835 20.5 3.5 19.7165 3.5 18.75V15.25C3.5 14.2835 4.2835 13.5 5.25 13.5Z" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" />
+    <path d="M20.6 17C20.6 18.9882 18.9882 20.6 17 20.6C15.0118 20.6 13.4 18.9882 13.4 17C13.4 15.0118 15.0118 13.4 17 13.4C18.9882 13.4 20.6 15.0118 20.6 17Z" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" />
+    <path d="M9.22528 10.4167H13.9565C14.705 10.4167 15.1987 9.63748 14.879 8.96071L12.5134 3.9528C12.1453 3.17353 11.0366 3.17354 10.6684 3.9528L8.30282 8.96072C7.98314 9.63748 8.47681 10.4167 9.22528 10.4167Z" strokeWidth="1.78535" stroke="currentColor" />
+  </svg>
+);
+
 export const IconoAcompanamiento = ({ size = 24, className = "", style, ...rest }) => (
   <svg {...baseProps({ size, className, style, ...rest })} viewBox="0 0 24 24">
     <path d="M12 19.2L5.3 12.9C3.4 11.1 3.4 8.1 5.3 6.3C7.1 4.6 10 4.6 11.7 6.3L12 6.6L12.3 6.3C14 4.6 16.9 4.6 18.7 6.3C20.6 8.1 20.6 11.1 18.7 12.9L12 19.2Z" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor" />

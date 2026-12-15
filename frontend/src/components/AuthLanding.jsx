@@ -43,12 +43,13 @@ const AuthLanding = ({ initialTab = "login" }) => {
     setRegErrors((p) => ({ ...p, [name]: "" }));
   };
 
-  const continuarDespuesDelRegistro = (tipoUsuario) => {
+  const continuarDespuesDelRegistro = () => {
     try {
       sessionStorage.setItem('autiJustRegistered', '1');
-    } catch {}
-    const nextRoute = tipoUsuario === 'padre' ? '/' : '/onboarding/preferences';
-    setTimeout(() => navigate(nextRoute, { replace: true }), 500);
+    } catch {
+      // sessionStorage no disponible
+    }
+    setTimeout(() => navigate('/', { replace: true }), 500);
   };
 
   const validarRegistro = () => {
@@ -103,7 +104,7 @@ const AuthLanding = ({ initialTab = "login" }) => {
         if (res.data?.user && res.data?.token) {
           login(res.data.user, res.data.token);
           localStorage.setItem('userProfileType', res.data.user.tipoUsuario || regForm.tipoUsuario);
-          continuarDespuesDelRegistro(res.data.user.tipoUsuario || regForm.tipoUsuario);
+          continuarDespuesDelRegistro();
         } else {
           const { data } = await axios.post(`${API_URL}/api/usuarios/login`, {
             email: payload.email,
@@ -111,7 +112,7 @@ const AuthLanding = ({ initialTab = "login" }) => {
           });
           login(data.user, data.token);
           localStorage.setItem('userProfileType', data.user.tipoUsuario || regForm.tipoUsuario);
-          continuarDespuesDelRegistro(data.user.tipoUsuario || regForm.tipoUsuario);
+          continuarDespuesDelRegistro();
         }
       }
     } catch (err) {
@@ -140,10 +141,7 @@ const AuthLanding = ({ initialTab = "login" }) => {
       });
       login(data.user, data.token);
 
-      // Check if user has completed onboarding
-      const hasProfileType = localStorage.getItem('userProfileType');
-      const redirectTo = location.state?.from?.pathname ||
-                        (hasProfileType ? "/" : "/onboarding/profile-type");
+      const redirectTo = location.state?.from?.pathname || "/";
 
       navigate(redirectTo, { replace: true });
     } catch (err) {

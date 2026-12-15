@@ -77,12 +77,12 @@
 .family-action-professional-card { border-color: #efe4c5; background: #fff8e8; }
 .family-action-plus-card { border-color: #d8def2; background: #f0f2fb; }
 .family-action-icon { display: grid; width: 54px; height: 54px; flex: 0 0 auto; place-items: center; border-radius: 16px; background: rgb(255 255 255 / 76%); }
-.family-action-blue { background: #eaf4fd; color: #287fce; }
-.family-action-teal { background: #eaf8f6; color: #287f79; }
-.family-action-coral { background: #fff0ec; color: #c6533e; }
-.family-action-magenta { background: #f8edf4; color: #8c2865; }
-.family-action-professional { background: #fff; color: #a77a18; }
-.family-action-plus { background: #fff; color: #5264a5; }
+.family-action-blue { background: #d6e9fa; color: #287fce; }
+.family-action-teal { background: #d2efec; color: #287f79; }
+.family-action-coral { background: #fbe3da; color: #c6533e; }
+.family-action-magenta { background: #f2dcec; color: #8c2865; }
+.family-action-professional { background: #f4ecd4; color: #a77a18; }
+.family-action-plus { background: #e3e7f8; color: #5264a5; }
 .family-action-copy { display: grid; min-width: 0; gap: 5px; flex: 1; }
 .family-action-copy strong { color: #19365b; font-size: var(--font-size-h3); font-weight: 700; line-height: 1.35; }
 .family-action-copy small { color: #718094; font-size: var(--font-size-meta); line-height: 1.5; }

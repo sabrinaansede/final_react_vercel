@@ -409,7 +409,7 @@ const Home = () => {
         {/* 1. Header Compacto */}
         <header className="home-header-new home-welcome">
           <div className="home-header-content">
-            <h1>¡Hola, {(usuarioActual?.nombre || usuario?.nombre || 'bienvenida').split(' ')[0]}! 👋</h1>
+            <h1>¡Hola, {(usuarioActual?.nombre || usuario?.nombre || 'bienvenida').split(' ')[0]}!</h1>
             <p className="home-header-subtitle">{isLocalAccount ? 'Tu espacio en AutiSi' : '¿Cómo podemos acompañarte hoy?'}</p>
           </div>
         </header>
@@ -493,6 +493,8 @@ const Home = () => {
                           >
                             {pic.mulberry ? (
                               <img className="home-guide-slot-img" src={pic.mulberry.src} alt="" />
+                            ) : pic.src ? (
+                              <img className="home-guide-slot-img" src={pic.src} alt="" />
                             ) : (
                               <StepIcon size={22} strokeWidth={1.8} aria-hidden="true" />
                             )}
@@ -515,6 +517,8 @@ const Home = () => {
                               >
                                 {pic.mulberry ? (
                                   <img className="home-guide-slot-img" src={pic.mulberry.src} alt="" />
+                                ) : pic.src ? (
+                                  <img className="home-guide-slot-img" src={pic.src} alt="" />
                                 ) : (
                                   <StepIcon size={18} strokeWidth={1.8} aria-hidden="true" />
                                 )}

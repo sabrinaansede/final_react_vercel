@@ -1452,7 +1452,7 @@
 
 @media (max-width: 767px) {
   .profile-overlay-new { padding: 10px; }
-  .professional-profile-new { max-height: 94dvh; padding: 18px 14px; border-radius: 18px; }
+  .professional-profile-new { max-height: 94dvh; padding: 18px 14px calc(18px + var(--bottom-nav-h, 70px)); border-radius: 18px; }
   .professional-profile-new .modal-close-new { top: 12px; right: 12px; }
   .profile-back-button-new { margin-bottom: 12px; font-size: 13px; }
   .professional-profile-hero-new { align-items: flex-start; gap: 14px; padding: 18px 14px; }

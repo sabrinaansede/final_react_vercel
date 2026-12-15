@@ -6,7 +6,7 @@ import {
   FEATURED_GUIDE,
   INFO_FILTER_PILLS,
 } from "../data/informationCategories.js";
-import { IconoBuscar, IconoComunidadExperiencias, IconoFamiiaComunidad, IconoHerramientasEstrategias, IconoComprension, IconoChecklist, IconoAlternativasSensoriales, IconoInfo, IconoComunidad, IconoCalendario, IconoTexturas, IconoOjo, IconoAcompanamiento } from "../components/AppIcons.jsx";
+import { IconoBuscar, IconoComunidadExperiencias, IconoFamiiaComunidad, IconoHerramientasEstrategias, IconoComprension, IconoChecklist, IconoAlternativasSensoriales, IconoInfo, IconoComunidad, IconoCalendario, IconoTexturas, IconoOjo, IconoAcompanamiento, IconoPictogramas } from "../components/AppIcons.jsx";
 import "../styles/informacion-autismo.css";
 
 const GUIDE_DETAILS = {
@@ -262,7 +262,7 @@ const GUIDE_DETAILS = {
   comunidad: {
     badge: "3 guías visuales · Comunidad",
     title: "Comunidad y experiencias",
-    icon: IconoComunidadExperiencias,
+    icon: IconoPictogramas,
     subtitle: "Conectar con pares, familias y relatos reales en primera persona.",
     slotBorder: "#D8B4FE",
     slotColor: "#A78BFA",

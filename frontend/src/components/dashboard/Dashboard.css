@@ -1243,9 +1243,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  border: 1px solid rgba(67, 161, 242, 0.22);
-  color: #2E7BB8;
+  background: #43a1f2;
+  border: 1px solid rgba(67, 161, 242, 0.35);
+  color: #ffffff;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.02em;

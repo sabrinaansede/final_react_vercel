@@ -1,6 +1,6 @@
 import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { APP_URL } from '../config/appUrl.js'
-import { IconoFiltros, IconoMapa } from './AppIcons'
+import { IconoMapa } from './AppIcons'
 
 const Hero = () => (
   <section id="inicio" className="hero-section">
@@ -26,10 +26,8 @@ const Hero = () => (
           <img src="/assets/mapa.png" alt="Captura del mapa de AutiSi con espacios inclusivos en Buenos Aires" width="924" height="693" fetchPriority="high" decoding="async" />
           <div className="hero-map-caption"><span><IconoMapa size={17} /> Lugares aprobados</span><span>Ruido · iluminación · multitudes · opiniones</span></div>
         </div>
-        <div className="hero-filter-note"><span className="filter-note-icon"><IconoFiltros size={18} /></span><span><strong>Explorá con tus criterios</strong><small>Filtros por características sensoriales</small></span></div>
       </div>
     </div>
-    <div className="hero-bottom-rule" aria-hidden="true" />
   </section>
 )
 

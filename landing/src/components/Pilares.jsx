@@ -15,7 +15,7 @@ const pillars = [
 const Pilares = () => (
   <div className="pillars-row" role="group" aria-label="Pilares de AutiSi">
     {pillars.map(({ icon: Icon, title, text, tone }) => (
-      <article className={`pillar-item pillar-card-${tone}`} key={title}>
+      <article className="pillar-item" key={title}>
         <span className={`pillar-icon pillar-${tone}`}><Icon size={20} /></span>
         <div><h2>{title}</h2><p>{text}</p></div>
       </article>

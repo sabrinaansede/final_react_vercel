@@ -21,8 +21,8 @@ export const AUTI_ILLUSTRATIONS = {
     alt: 'Auti señalando suavemente hacia un lado con postura amable'
   },
   saludo: {
-    file: 'saludar.png',
-    alt: 'Auti saludando levantando un brazo con actitud amable'
+    file: 'estatico.png',
+    alt: 'Auti de pie, listo para acompañar'
   },
   calma: {
     file: '2f2373ab.jpeg',

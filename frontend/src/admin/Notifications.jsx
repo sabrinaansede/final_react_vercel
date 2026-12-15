@@ -130,7 +130,7 @@ const Notifications = () => {
           <div className="admin-card">
             <div className="admin-card__header admin-card__header--tinted">
               <div className="admin-card__heading">
-                <span className="admin-icon-tile admin-icon-tile--gradient"><IconoNotis size={20} /></span>
+                <span className="admin-icon-tile admin-icon-tile--soft"><IconoNotis size={20} /></span>
                 <div>
                   <h3 className="admin-card__title">Nueva Notificación</h3>
                   <p className="admin-card__subtitle">Crea y envía una notificación push a los usuarios</p>

@@ -15,7 +15,8 @@ import {
   Flag,
   ImageOff,
 } from 'lucide-react';
-import { isMulberryPictogram, getMulberryId, getMulberryPictogram } from './mulberryPictogramas.js';
+import { isMulberryPictogram, getMulberryId, getMulberryPictogram, getSuggestedMulberryPictogram } from './mulberryPictogramas.js';
+import { ROUTINE_PICTOGRAM_PREFIX, getRoutinePictogramSrc } from './routinePictogramas.js';
 
 export const PICTOGRAM_PRESETS = {
   escuela: { icon: GraduationCap, color: '#2E7BB8', bg: '#EAF5FF', border: '#C6E4FF' },
@@ -60,7 +61,15 @@ export const getItemPictogram = (item) => {
     }
   }
   if (item?.pictograma && PICTOGRAM_PRESETS[item.pictograma]) return PICTOGRAM_PRESETS[item.pictograma];
+  if (typeof item?.pictograma === 'string' && item.pictograma.startsWith(ROUTINE_PICTOGRAM_PREFIX)) {
+    const src = getRoutinePictogramSrc(item.pictograma.slice(ROUTINE_PICTOGRAM_PREFIX.length));
+    if (src) return { icon: ListChecks, color: '#43A1F2', bg: '#FFFFFF', border: '#E2E8F0', src };
+  }
   const text = normalizePictogramText(`${item?.nombre || ''} ${item?.descripcion || ''}`);
+  const mulberryMatch = getSuggestedMulberryPictogram(text);
+  if (mulberryMatch) {
+    return { icon: ListChecks, color: '#43A1F2', bg: '#EAF5FF', border: '#C6E4FF', mulberry: mulberryMatch };
+  }
   const rule = PICTOGRAM_KEYWORDS.find((entry) => entry.keys.some((key) => text.includes(key)));
   return PICTOGRAM_PRESETS[rule ? rule.id : 'general'];
 };
@@ -73,12 +82,12 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#43A1F2',
     bg: '#EAF5FF',
     steps: [
-      { label: 'Llegar al colegio', pictograma: 'pendiente' },
-      { label: 'Guardar la mochila', pictograma: 'pendiente' },
-      { label: 'Sacar los materiales', pictograma: 'pendiente' },
-      { label: 'Hora de clase', mulberry: 'leer' },
-      { label: 'Recreo', mulberry: 'relajarse' },
-      { label: 'Volver a casa', pictograma: 'pendiente' },
+      { label: 'Llegar al colegio', pictograma: 'svg:escuela/school' },
+      { label: 'Guardar la mochila', pictograma: 'svg:escuela/school_bag' },
+      { label: 'Sacar los materiales', pictograma: 'svg:escuela/pencil_case' },
+      { label: 'Hora de clase', pictograma: 'svg:escuela/class_room' },
+      { label: 'Recreo', pictograma: 'svg:escuela/break_time' },
+      { label: 'Volver a casa', pictograma: 'svg:escuela/return' },
     ],
   },
   {
@@ -88,12 +97,12 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#7E22CE',
     bg: '#F5F3FF',
     steps: [
-      { label: 'Desayunar', mulberry: 'desayunar' },
-      { label: 'Ordenar el cuarto', mulberry: 'hacer_cama' },
-      { label: 'Hacer la tarea', mulberry: 'leer' },
-      { label: 'Jugar un rato', pictograma: 'pendiente' },
-      { label: 'Cenar', mulberry: 'cenar' },
-      { label: 'Dormir', mulberry: 'hora_dormir' },
+      { label: 'Desayunar', pictograma: 'svg:casa/breakfast' },
+      { label: 'Ordenar el cuarto', pictograma: 'svg:casa/tidy_up' },
+      { label: 'Hacer la tarea', pictograma: 'svg:casa/work_book' },
+      { label: 'Jugar un rato', pictograma: 'svg:casa/play' },
+      { label: 'Cenar', pictograma: 'svg:casa/dinner' },
+      { label: 'Dormir', pictograma: 'svg:casa/sleep_female' },
     ],
   },
   {
@@ -103,11 +112,11 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#B95B3E',
     bg: '#FDF0EC',
     steps: [
-      { label: 'Viajar a la consulta', pictograma: 'pendiente' },
-      { label: 'Esperar en recepción', mulberry: 'relajarse' },
-      { label: 'Atención con el profesional', pictograma: 'pendiente' },
-      { label: 'Retirar indicaciones', pictograma: 'pendiente' },
-      { label: 'Volver a casa', pictograma: 'pendiente' },
+      { label: 'Viajar a la consulta', pictograma: 'svg:medico/car' },
+      { label: 'Esperar en recepción', pictograma: 'svg:medico/wait' },
+      { label: 'Atención con el profesional', pictograma: 'svg:medico/doctor' },
+      { label: 'Retirar indicaciones', mulberry: 'leer' },
+      { label: 'Volver a casa', pictograma: 'svg:medico/return' },
     ],
   },
   {
@@ -117,11 +126,11 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#0284C7',
     bg: '#E0F2FE',
     steps: [
-      { label: 'Despertarse', mulberry: 'despertarse' },
-      { label: 'Asearse', mulberry: 'banarse' },
-      { label: 'Vestirse', mulberry: 'vestirse' },
-      { label: 'Desayunar', mulberry: 'desayunar' },
-      { label: 'Cepillarse los dientes', mulberry: 'cepillarse_dientes' },
+      { label: 'Despertarse', pictograma: 'svg:personal/wake_up' },
+      { label: 'Asearse', pictograma: 'svg:personal/shower' },
+      { label: 'Vestirse', pictograma: 'svg:personal/get_dressed' },
+      { label: 'Desayunar', pictograma: 'svg:personal/breakfast' },
+      { label: 'Cepillarse los dientes', pictograma: 'svg:personal/brush_teeth' },
     ],
   },
   {
@@ -131,11 +140,11 @@ export const PICTOGRAM_ROUTINES = [
     accent: '#B45309',
     bg: '#FFFBEB',
     steps: [
-      { label: 'Elegir la actividad', pictograma: 'pendiente' },
-      { label: 'Escuchar música', pictograma: 'pendiente' },
-      { label: 'Jugar un rato', pictograma: 'pendiente' },
-      { label: 'Guardar los juguetes', mulberry: 'hacer_cama' },
-      { label: 'Llegar a la meta', pictograma: 'pendiente' },
+      { label: 'Elegir la actividad', pictograma: 'svg:libre/toys' },
+      { label: 'Escuchar música', pictograma: 'svg:libre/headphones' },
+      { label: 'Jugar un rato', pictograma: 'svg:libre/play' },
+      { label: 'Guardar los juguetes', pictograma: 'svg:libre/put_away' },
+      { label: 'Llegar a la meta', pictograma: 'svg:libre/finish' },
     ],
   },
   {

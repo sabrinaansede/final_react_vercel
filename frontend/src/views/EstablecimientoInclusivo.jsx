@@ -1,18 +1,17 @@
 import { useState } from 'react';
-import { AudioLines, Signpost, UsersRound } from 'lucide-react';
-import { IconoComunidad, IconoInclusion } from '../components/AppIcons.jsx';
+import { IconoAlternativasSensoriales, IconoComunidad, IconoContaQueEsperas, IconoInclusion, IconoPerfil } from '../components/AppIcons.jsx';
 import teaceptoTimeline from '../assets/icons/lineatiempo_TEA-560x149.jpg';
 import './EstablecimientoInclusivo.css';
 
 const PRACTICES = [
   {
-    icon: Signpost,
+    icon: IconoContaQueEsperas,
     title: 'Contá qué esperar antes de la visita',
     text: 'Describí cómo es la entrada, cuánto suele durar la espera, qué nivel de ruido puede haber y qué servicios están disponibles. Compartí información real y actualizada.',
     accent: '#43A1F2',
   },
   {
-    icon: AudioLines,
+    icon: IconoAlternativasSensoriales,
     title: 'Ofrecé alternativas para el entorno',
     text: 'Cuando sea posible, indicá horarios más tranquilos, un lugar para hacer una pausa o maneras de reducir estímulos intensos. No todas las personas necesitan lo mismo.',
     accent: '#8E7CC0',
@@ -30,7 +29,7 @@ const PRACTICES = [
     accent: '#EC7054',
   },
   {
-    icon: UsersRound,
+    icon: IconoPerfil,
     title: 'Acordá pautas simples con el equipo',
     text: 'Compartí estas prácticas con quienes atienden al público y respetá las preferencias de cada persona. La atención amable empieza por escuchar.',
     accent: '#C78319',

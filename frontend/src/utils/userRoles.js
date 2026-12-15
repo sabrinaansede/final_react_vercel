@@ -26,12 +26,6 @@ export const PERFILES_ONBOARDING = [
     color: "#59C2BA",
   },
   {
-    id: "profesional",
-    title: "Profesional",
-    description: "Soy profesional y quiero utilizar herramientas para mi práctica.",
-    color: "#8B5CF6",
-  },
-  {
     id: "local",
     title: "Local o establecimiento",
     description: "Represento un espacio y quiero acercar información inclusiva.",

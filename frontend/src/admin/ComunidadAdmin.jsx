@@ -6,6 +6,32 @@ import AdminPageLayout from './AdminPageLayout.jsx';
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 const PREVIEW_LENGTH = 220;
 
+const COMMENT_PREVIEW_LENGTH = 180;
+
+const CommentText = ({ text }) => {
+  const [expanded, setExpanded] = useState(false);
+  const value = text || '';
+  const isLong = value.length > COMMENT_PREVIEW_LENGTH;
+
+  if (!isLong) {
+    return <p className="admin-comment__text">{value}</p>;
+  }
+
+  return (
+    <>
+      <p className={`admin-comment__text${expanded ? '' : ' is-clamped'}`}>{value}</p>
+      <button
+        type="button"
+        className="admin-comment__toggle"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-expanded={expanded}
+      >
+        {expanded ? 'Ver menos' : 'Ver más'}
+      </button>
+    </>
+  );
+};
+
 const formatDate = (dateString) => {
   if (!dateString) return '';
   return new Date(dateString).toLocaleDateString('es-AR', {
@@ -236,9 +262,7 @@ const ComunidadAdmin = () => {
                         <span className="admin-comment__tag">Útil</span>
                       )}
                     </div>
-                    <p className="admin-comment__text">
-                      {comment.text}
-                    </p>
+                    <CommentText text={comment.text} />
                   </div>
                 ))
               )

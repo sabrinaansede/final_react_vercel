@@ -1,14 +1,14 @@
 import {
-  HelpCircle,
   GraduationCap,
   LayoutGrid,
 } from 'lucide-react';
 import {
   IconoAcompanamiento,
-  IconoComunidadExperiencias,
   IconoFamiiaComunidad,
   IconoHerramientasEstrategias,
   IconoComprension,
+  IconoInfo,
+  IconoPictogramas,
 } from '../components/AppIcons.jsx';
 
 export const INFO_FILTER_PILLS = [
@@ -38,7 +38,7 @@ export const INFORMATION_CATEGORIES = [
     title: '¿Qué es el autismo?',
     description: 'Información fundamental sobre el espectro autista',
     guideCount: 4,
-    icon: HelpCircle,
+    icon: IconoInfo,
     accentColor: '#0369A1',
     tags: ['Para mí', 'Para familias', 'Lectura rápida'],
     cardColor: '#EDF7FF',
@@ -104,7 +104,7 @@ export const INFORMATION_CATEGORIES = [
     title: 'Comunidad y experiencias',
     description: 'Conectar con otros y compartir experiencias',
     guideCount: 3,
-    icon: IconoComunidadExperiencias,
+    icon: IconoPictogramas,
     accentColor: '#7E22CE',
     tags: ['Para mí', 'Para familias'],
     cardColor: '#F5F3FF',

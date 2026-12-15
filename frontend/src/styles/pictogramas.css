@@ -2,7 +2,7 @@
 .pictogramas-page {
   min-height: calc(100vh - var(--nav-h, 94px));
   background: #F8FAFC;
-  padding: 16px 16px 96px;
+  padding: 10px 16px 96px;
   color: #1E293B;
   font-family: Inter, var(--font-family-sans, sans-serif);
 }
@@ -39,7 +39,7 @@
 
 .pictogramas-head {
   margin-bottom: 16px;
-  padding: 18px 20px;
+  padding: 10px 20px 14px;
   border: 1px solid rgba(67, 161, 242, .22);
   border-radius: 20px;
   background: rgba(67, 161, 242, .1);
@@ -135,13 +135,13 @@
 .pictogramas-step {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   padding: 14px 8px;
   border-radius: 16px;
   background: #f8fafc;
   border: 1px solid #eef2f7;
-  text-align: left;
+  text-align: center;
 }
 .pictogramas-step-icon {
   width: 44px;

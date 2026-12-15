@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PICTOGRAM_PRESETS, PICTOGRAM_ROUTINES } from '../data/pictogramas.js';
+import { PICTOGRAM_ROUTINES, getItemPictogram } from '../data/pictogramas.js';
 import { getMulberryPictogram } from '../data/mulberryPictogramas.js';
 import '../styles/pictogramas.css';
 
@@ -63,9 +63,11 @@ const Pictogramas = () => {
               </header>
               <ol className="pictogramas-steps">
                 {[...new Map(routine.steps.map((step) => [step.label, step])).values()].map((step, index) => {
-                  const mulberry = step.mulberry ? getMulberryPictogram(step.mulberry) : null;
-                  const preset = mulberry ? null : (PICTOGRAM_PRESETS[step.pictograma] || PICTOGRAM_PRESETS.general);
-                  const StepIcon = preset ? preset.icon : null;
+                  const picto = step.mulberry
+                    ? { mulberry: getMulberryPictogram(step.mulberry), icon: null, bg: '#FFFFFF', border: '#E2E8F0', color: '#94A3B8' }
+                    : getItemPictogram({ pictograma: step.pictograma, nombre: step.label });
+                  const imgSrc = picto.mulberry?.src || picto.src || null;
+                  const StepIcon = picto.icon;
                   return (
                     <li
                       key={`${routine.id}-${index}`}
@@ -74,11 +76,11 @@ const Pictogramas = () => {
                     >
                       <span
                         className="pictogramas-step-icon"
-                        style={{ backgroundColor: '#FFFFFF', borderColor: mulberry ? '#E2E8F0' : preset.border, color: mulberry || step.pictograma === 'pendiente' ? '#94A3B8' : preset.color }}
+                        style={{ backgroundColor: '#FFFFFF', borderColor: imgSrc ? '#E2E8F0' : picto.border, color: imgSrc || step.pictograma === 'pendiente' ? '#94A3B8' : picto.color }}
                         aria-hidden="true"
                       >
-                        {mulberry ? (
-                          <img className="pictogramas-step-img" src={mulberry.src} alt="" />
+                        {imgSrc ? (
+                          <img className="pictogramas-step-img" src={imgSrc} alt="" />
                         ) : (
                           <StepIcon size={step.pictograma === 'pendiente' ? 24 : 22} strokeWidth={step.pictograma === 'pendiente' ? 1.75 : 1.8} />
                         )}

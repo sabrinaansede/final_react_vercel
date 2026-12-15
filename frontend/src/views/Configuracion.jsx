@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronRight, Clock, Eye, KeyRound, LockKeyhole, Shield, Settings, Volume2 } from 'lucide-react';
-import { IconoAmbienteVisual, IconoNotis, IconoEditar, IconoTexturas, IconoPerfil, IconoCerrarSesion } from '../components/AppIcons.jsx';
+import { ArrowLeft, ChevronRight, KeyRound, LockKeyhole, Shield, Settings } from 'lucide-react';
+import { IconoAmbienteVisual, IconoNotis, IconoEditar, IconoTexturas, IconoPerfil, IconoCerrarSesion, IconoInclusion, IconoHorario, IconoMusica } from '../components/AppIcons.jsx';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ETIQUETAS_TIPO, getTipoUsuario } from '../utils/userRoles.js';
@@ -9,10 +9,10 @@ import './Configuracion.css';
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
 const SENSORY_PREFS = [
-  { icon: Volume2, label: 'Necesidades auditivas', value: 'Volumen moderado', accent: '#0F766E' },
+  { icon: IconoMusica, label: 'Necesidades auditivas', value: 'Volumen moderado', accent: '#0F766E' },
   { icon: IconoAmbienteVisual, label: 'Ambiente visual', value: 'Luz suave', accent: '#B45309' },
   { icon: IconoTexturas, label: 'Texturas y contacto', value: 'Toques suaves', accent: '#BE123C' },
-  { icon: Clock, label: 'Rutinas y avisos', value: 'Con anticipación', accent: '#7E22CE' },
+  { icon: IconoHorario, label: 'Rutinas y avisos', value: 'Con anticipación', accent: '#7E22CE' },
 ];
 
 const readStoredUser = () => {
@@ -106,7 +106,7 @@ const Configuracion = () => {
           </button>
 
           <div className="configuration-option is-unavailable tone-teal">
-            <span className="configuration-option-icon is-teal"><Eye size={19} aria-hidden="true" /></span>
+            <span className="configuration-option-icon is-teal"><IconoInclusion size={19} aria-hidden="true" /></span>
             <span className="configuration-option-copy">
               <strong>Accesibilidad</strong>
               <small>No hay ajustes disponibles todavía.</small>

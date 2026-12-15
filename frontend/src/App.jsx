@@ -30,10 +30,6 @@ import LugaresModeracion from "./admin/LugaresModeracion";
 import ComunidadAdmin from "./admin/ComunidadAdmin";
 import { useAuth } from "./context/AuthContext.jsx";
 import NotificationPermission from "./components/NotificationPermission.jsx";
-import OnboardingWelcome from "./components/OnboardingWelcome";
-import OnboardingIntro from "./components/OnboardingIntro";
-import OnboardingProfileType from "./components/OnboardingProfileType";
-import OnboardingPreferences from "./components/OnboardingPreferences";
 import AuthLanding from "./components/AuthLanding";
 import HistorialEmociones from "./views/historial-emociones.jsx";
 import { MisLugaresPage, VinculosFamiliaresPage } from "./views/MisEspaciosPage.jsx";
@@ -67,10 +63,10 @@ const App = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const showMainNavbar = !location.pathname.startsWith("/onboarding") && !isStandaloneAuth;
+  const showMainNavbar = !isStandaloneAuth;
   const isMapRoute = location.pathname === "/mapa";
-  const showSidebar = isDesktop && canNavigateApp && !location.pathname.startsWith("/onboarding") && !isAdminRoute && !isStandaloneAuth;
-  const showMobileNav = !isDesktop && !location.pathname.startsWith("/onboarding") && !isAdminRoute && !isStandaloneAuth;
+  const showSidebar = isDesktop && canNavigateApp && !isAdminRoute && !isStandaloneAuth;
+  const showMobileNav = !isDesktop && !isAdminRoute && !isStandaloneAuth;
 
   // Componente para proteger rutas de admin
   const AdminRoute = ({ children }) => {
@@ -99,10 +95,6 @@ const App = () => {
 
           {/* Rutas principales */}
           <Route path="/" element={<Home />} />
-          <Route path="/onboarding" element={<OnboardingWelcome />} />
-          <Route path="/onboarding/intro" element={<OnboardingIntro />} />
-          <Route path="/onboarding/profile-type" element={<OnboardingProfileType />} />
-          <Route path="/onboarding/preferences" element={<OnboardingPreferences />} />
           <Route path="/mapa" element={<MapaLugares />} />
           <Route
             path="/contacto"

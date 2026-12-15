@@ -7,7 +7,7 @@ import {
   CircleHelp,
   UsersRound,
 } from 'lucide-react';
-import AutisiPlusIcon from '../components/AutisiPlusIcon.jsx';
+import plusIcon from '../assets/iconos/Plus.svg';
 import {
   IconoRecursos,
   IconoMapa,
@@ -60,7 +60,8 @@ const QUICK_ACTIONS = [
     title: 'AutiSi Plus',
     description: 'Conocé sus novedades.',
     to: '/autisi-plus',
-    icon: AutisiPlusIcon,
+    iconSrc: plusIcon,
+    iconSize: 20,
     tone: 'family-action-plus',
   },
 ];
@@ -211,9 +212,11 @@ const HomePadre = ({ user }) => {
             </div>
           </div>
           <div className="family-actions-grid">
-            {QUICK_ACTIONS.map(({ title, description, to, icon, tone }) => (
+            {QUICK_ACTIONS.map(({ title, description, to, icon, iconSrc, iconSize, tone }) => (
               <button type="button" className={`family-action-card ${tone}-card`} key={title} onClick={() => navigate(to)}>
-                <span className={`family-action-icon ${tone}`}>{createElement(icon, { size: 30, strokeWidth: 1.9, 'aria-hidden': true })}</span>
+                <span className={`family-action-icon ${tone}`}>{iconSrc
+                  ? <img src={iconSrc} alt="" width={iconSize || 30} height={iconSize || 30} aria-hidden="true" />
+                  : createElement(icon, { size: iconSize || 30, strokeWidth: 1.9, 'aria-hidden': true })}</span>
                 <span className="family-action-copy"><strong>{title}</strong><small>{description}</small></span>
                 <ArrowRight className="family-action-arrow" size={18} aria-hidden="true" />
               </button>

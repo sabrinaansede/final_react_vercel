@@ -956,16 +956,19 @@ const ChecklistPersonalizado = () => {
                             pictograma: item.pictograma || getTemplatePictograma(item, selectedChecklist),
                           });
                           const PictogramIcon = pictogram.icon;
+                          const pictogramImg = item.pictogramUrl || pictogram.mulberry?.src || pictogram.src || null;
                           return (
                             <span
                               className={`checklist-task-pictogram ${item.completado ? "is-done" : ""}`}
-                              style={item.pictogramUrl ? undefined : { backgroundColor: pictogram.bg, borderColor: pictogram.border }}
+                              style={pictogramImg ? undefined : { backgroundColor: pictogram.bg, borderColor: pictogram.border }}
                               aria-hidden="true"
                             >
                               {item.pictogramUrl ? (
                                 <img src={item.pictogramUrl} alt="" className="checklist-task-pictogram-img" />
                               ) : pictogram.mulberry ? (
                                 <img src={pictogram.mulberry.src} alt="" className="checklist-task-pictogram-img" />
+                              ) : pictogram.src ? (
+                                <img src={pictogram.src} alt="" className="checklist-task-pictogram-img" />
                               ) : (
                                 <PictogramIcon size={26} style={{ color: pictogram.color }} />
                               )}

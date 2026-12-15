@@ -13,7 +13,7 @@ export default function Toast({ mensaje, tipo, onClose }) {
       icon: <XCircle className="w-5 h-5 text-white" />,
     },
     voto: {
-      bg: "bg-blue-600",
+      bg: "bg-[#43A1F2]",
       icon: <Vote className="w-5 h-5 text-white" />,
     },
   };
@@ -28,7 +28,7 @@ export default function Toast({ mensaje, tipo, onClose }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -30, scale: 0.9 }}
           transition={{ duration: 0.25 }}
-          className={`${estilo.bg} fixed top-6 right-6 z-[9999] flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-white text-sm font-medium`}
+          className={`${estilo.bg} fixed top-[max(1.5rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[10000000] flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-white text-sm font-medium max-w-[calc(100vw-2rem)]`}
         >
           <div className="animate-pop">{estilo.icon}</div>
           <span>{mensaje}</span>

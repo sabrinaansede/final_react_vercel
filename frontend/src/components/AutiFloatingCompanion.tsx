@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import AutiMascotSvg from './AutiMascotSvg';
-import autiSaludar from '../assets/auti/saludar.png';
 import autiEstatico from '../assets/auti/estatico.png';
 import './AutiFloatingCompanion.css';
 
@@ -100,8 +99,6 @@ export const AutiFloatingCompanion: React.FC<AutiFloatingCompanionProps> = ({
   const showFirstBubble = !firstBubbleDone && !dismissed && Boolean(firstText);
   const showBubble = showFirstBubble || showReminder;
   const bubbleText = showFirstBubble ? firstText : reminder;
-  // Auti saluda solo en visitas normales durante la primera burbuja
-  const greetingPose = !returnVisit && !firstBubbleDone && !dismissed;
 
   const handleDismiss = () => {
     if (showFirstBubble && reminder) {
@@ -138,8 +135,8 @@ export const AutiFloatingCompanion: React.FC<AutiFloatingCompanionProps> = ({
         </div>
       )}
       <AutiMascotSvg
-        src={mascotSrc ?? (greetingPose ? autiSaludar : autiEstatico)}
-        alt={greetingPose ? 'Auti te saluda' : 'Auti, la mascota compañera'}
+        src={mascotSrc ?? autiEstatico}
+        alt="Auti, la mascota compañera"
         className="auti-float-companion__mascot"
       />
     </div>

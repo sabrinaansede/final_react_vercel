@@ -21,6 +21,8 @@ interface AutiFloatingCompanionProps {
   returnVisit?: boolean;
   /** Si se define, el recordatorio se muestra como máximo una vez por sesión para esa clave (ej. por guía) */
   reminderOnceKey?: string;
+  /** Ilustración alternativa de Auti (ej. emocionado al completar una guía) */
+  mascotSrc?: string;
   /** Clases CSS adicionales */
   className?: string;
 }
@@ -46,6 +48,7 @@ export const AutiFloatingCompanion: React.FC<AutiFloatingCompanionProps> = ({
   reminder,
   returnVisit = false,
   reminderOnceKey,
+  mascotSrc,
   className = ''
 }) => {
   const [firstBubbleDone, setFirstBubbleDone] = useState(false);
@@ -135,7 +138,7 @@ export const AutiFloatingCompanion: React.FC<AutiFloatingCompanionProps> = ({
         </div>
       )}
       <AutiMascotSvg
-        src={greetingPose ? autiSaludar : autiEstatico}
+        src={mascotSrc ?? (greetingPose ? autiSaludar : autiEstatico)}
         alt={greetingPose ? 'Auti te saluda' : 'Auti, la mascota compañera'}
         className="auti-float-companion__mascot"
       />

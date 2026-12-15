@@ -16,7 +16,6 @@ import ChecklistPersonalizado from "./views/checklist.jsx";
 import Profesionales from "./views/profesionales";
 import Comunidad from "./views/comunidad.jsx";
 import ComunidadPerfil from "./views/ComunidadPerfil.jsx";
-import CentroInformacion from "./views/CentroInformacion.jsx";
 import Notificaciones from "./views/Notificaciones.jsx";
 import InformacionAutismo from "./views/informacion-autismo.jsx";
 import MiFamilia from "./views/MiFamilia.jsx";
@@ -42,6 +41,7 @@ import Pictogramas from "./views/pictogramas.jsx";
 import AutiSiPlus from "./views/AutiSiPlus.jsx";
 import Configuracion from "./views/Configuracion.jsx";
 import EstablecimientoInclusivo from "./views/EstablecimientoInclusivo.jsx";
+import EspacioCalma from "./views/espacio-calma.jsx";
 import "./styles/chips-unificados.css";
 
 const App = () => {
@@ -113,6 +113,7 @@ const App = () => {
             }
           />
           <Route path="/tecnicas" element={<TecnicasAutorregulacion />} />
+          <Route path="/espacio-calma" element={<EspacioCalma />} />
           <Route path="/autisi-plus" element={<AutiSiPlus />} />
           <Route
             path="/mis-resenas"
@@ -227,7 +228,7 @@ const App = () => {
               </ProtectedRoute>
             }
           />
-          <Route path="/centro-informacion" element={<CentroInformacion />} />
+          <Route path="/centro-informacion" element={<Navigate to="/informacion-autismo" replace />} />
           <Route path="/informacion-autismo" element={<InformacionAutismo />} />
           <Route path="/establecimiento-inclusivo" element={<ProtectedRoute><EstablecimientoInclusivo /></ProtectedRoute>} />
           <Route
@@ -292,7 +293,10 @@ const App = () => {
             element={
               <AdminRoute>
                 <AdminPageLayout title="Gestión de Usuarios" description="Administra los usuarios de la plataforma">
-                  <div className="p-8">Usuarios - Próximamente</div>
+                  <div className="admin-moderation__empty">
+                    <h2>Gestión de usuarios</h2>
+                    <p>Esta sección estará disponible próximamente.</p>
+                  </div>
                 </AdminPageLayout>
               </AdminRoute>
             }

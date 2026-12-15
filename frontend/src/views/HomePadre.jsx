@@ -3,15 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import {
   ArrowRight,
-  BookOpen,
   Check,
   CircleHelp,
-  ClipboardCheck,
-  MapPin,
-  Star,
-  Stethoscope,
   UsersRound,
 } from 'lucide-react';
+import AutisiPlusIcon from '../components/AutisiPlusIcon.jsx';
+import {
+  IconoRecursos,
+  IconoMapa,
+  IconoChecklist,
+  IconoFamiiaComunidad,
+  IconoProfesionales,
+} from '../components/AppIcons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import './HomePadre.css';
 
@@ -22,42 +25,42 @@ const QUICK_ACTIONS = [
     title: 'Aprender sobre autismo',
     description: 'Recursos para comprender distintas experiencias.',
     to: '/informacion-autismo',
-    icon: BookOpen,
+    icon: IconoRecursos,
     tone: 'family-action-blue',
   },
   {
     title: 'Explorar lugares',
     description: 'Lugares inclusivos cerca tuyo.',
     to: '/mapa',
-    icon: MapPin,
+    icon: IconoMapa,
     tone: 'family-action-teal',
   },
   {
     title: 'Organizar actividades',
     description: 'Prepará tus próximas salidas.',
     to: '/checklist',
-    icon: ClipboardCheck,
+    icon: IconoChecklist,
     tone: 'family-action-coral',
   },
   {
     title: 'Comunidad',
     description: 'Conectá con otras familias.',
     to: '/comunidad',
-    icon: UsersRound,
+    icon: IconoFamiiaComunidad,
     tone: 'family-action-magenta',
   },
   {
     title: 'Profesionales',
     description: 'Opciones de acompañamiento profesional.',
     to: '/profesionales',
-    icon: Stethoscope,
+    icon: IconoProfesionales,
     tone: 'family-action-professional',
   },
   {
     title: 'AutiSi Plus',
     description: 'Conocé sus novedades.',
     to: '/autisi-plus',
-    icon: Star,
+    icon: AutisiPlusIcon,
     tone: 'family-action-plus',
   },
 ];

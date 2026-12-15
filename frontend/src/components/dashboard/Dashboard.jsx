@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import {
-  MessageSquare,
-  Star,
-  MapPin,
   Calendar,
   Mail,
-  Clock,
   Settings,
-  Heart,
-  ListTodo,
   ChevronRight,
   Pencil,
-  Bookmark,
-  UserRound,
-  Link2,
-  LogOut,
-  Volume2,
-  Sun,
-  Hand,
 } from 'lucide-react';
+import {
+  IconoResenas,
+  IconoGuardados,
+  IconoComunidad,
+  IconoChecklist,
+  IconoEmociones,
+  IconoMapa,
+  IconoFamiiaComunidad,
+  IconoProfesionales,
+  IconoVinculosFamiliares,
+  IconoCerrarSesion,
+} from '../AppIcons.jsx';
 import pkg from '../../../package.json';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -51,13 +50,6 @@ const getReviewDate = (review) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 };
-
-const SENSORY_PREFS = [
-  { icon: Volume2, label: 'Necesidades auditivas', value: 'Volumen moderado', accent: '#0F766E' },
-  { icon: Sun, label: 'Ambiente visual', value: 'Luz suave', accent: '#B45309' },
-  { icon: Hand, label: 'Texturas y contacto', value: 'Toques suaves', accent: '#BE123C' },
-  { icon: Clock, label: 'Rutinas y avisos', value: 'Con anticipación', accent: '#7E22CE' },
-];
 
 // Loading Skeleton Component
 const LoadingSkeleton = () => (
@@ -188,31 +180,31 @@ const Dashboard = () => {
   const activityCards = localAccount
     ? [
         {
-          id: 'publicaciones', title: 'Publicaciones', count: stats.publicacionesComunidad, icon: MessageSquare,
-          accent: '#8E7CC0', to: '/comunidad',
+          id: 'publicaciones', title: 'Publicaciones', count: stats.publicacionesComunidad, icon: IconoComunidad,
+          accent: '#16A34A', to: '/comunidad',
           last: stats.publicacionesComunidad > 0 ? 'En Comunidad' : 'Sin publicaciones todavía',
         },
       ]
     : [
         {
-          id: 'resenas', title: 'Reseñas', count: stats.totalResenas, icon: Star,
+          id: 'resenas', title: 'Reseñas', count: stats.totalResenas, icon: IconoResenas,
           accent: '#C78319', to: '/mis-resenas',
           last: stats.resenasRecientes?.[0]
             ? `Última: ${stats.resenasRecientes[0].lugar?.nombre || 'tu reseña'} · ${formatTimeAgo(stats.resenasRecientes[0].creadoEn || stats.resenasRecientes[0].fechaCreacion)}`
             : 'Todavía no publicaste reseñas',
         },
         {
-          id: 'guardados', title: 'Lugares guardados', count: stats.lugaresGuardados, icon: Bookmark,
+          id: 'guardados', title: 'Lugares guardados', count: stats.lugaresGuardados, icon: IconoGuardados,
           accent: '#43A1F2', to: '/lugares-guardados',
           last: stats.lugaresGuardados > 0 ? 'Guardados en este dispositivo' : 'Sin lugares guardados',
         },
         {
-          id: 'publicaciones', title: 'Publicaciones', count: stats.publicacionesComunidad, icon: MessageSquare,
-          accent: '#8E7CC0', to: '/comunidad',
+          id: 'publicaciones', title: 'Publicaciones', count: stats.publicacionesComunidad, icon: IconoComunidad,
+          accent: '#16A34A', to: '/comunidad',
           last: stats.publicacionesComunidad > 0 ? 'En Comunidad' : 'Sin publicaciones todavía',
         },
         {
-          id: 'checklists', title: 'Checklists', count: stats.checklists, icon: ListTodo,
+          id: 'checklists', title: 'Checklists', count: stats.checklists, icon: IconoChecklist,
           accent: '#EC7054', to: '/checklist',
           last: stats.checklists > 0
             ? `${stats.checklistsCompletadas} realizadas · ${stats.checklistsEnProgreso} en curso`
@@ -250,35 +242,15 @@ const Dashboard = () => {
         </section>
 
         {/* 2. Preferencias personales o presencia del establecimiento */}
-        {localAccount ? (
+        {localAccount && (
           <section className="profile-v2-card" aria-label="Presencia del establecimiento">
             <h2 className="profile-v2-card-title">Mi presencia en el mapa</h2>
             <p className="profile-v2-local-description">Consultá tus lugares propuestos y seguí el estado de revisión.</p>
             <button type="button" className="profile-v2-item profile-v2-local-action" onClick={() => navigate('/mis-lugares-propuestos')}>
-              <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><MapPin size={17} aria-hidden="true" /></span>
+              <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><IconoMapa size={17} aria-hidden="true" /></span>
               <span className="profile-v2-item-label">Ver mis lugares propuestos</span>
               <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
             </button>
-          </section>
-        ) : (
-          <section className="profile-v2-card" aria-label="Preferencias sensoriales">
-            <h2 className="profile-v2-card-title">Preferencias sensoriales</h2>
-            <ul className="profile-v2-prefs">
-              {SENSORY_PREFS.map((pref) => {
-                const PrefIcon = pref.icon;
-                return (
-                  <li key={pref.label} className="profile-v2-pref">
-                    <span className="profile-v2-pref-icon" style={{ color: pref.accent, backgroundColor: `${pref.accent}14` }}>
-                      <PrefIcon size={17} strokeWidth={1.8} aria-hidden="true" />
-                    </span>
-                    <span className="profile-v2-pref-copy">
-                      <strong>{pref.label}</strong>
-                      <small>{pref.value}</small>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
           </section>
         )}
 
@@ -304,10 +276,10 @@ const Dashboard = () => {
                     <span className="profile-v2-act-icon" style={{ color: card.accent, backgroundColor: `${card.accent}14` }}>
                       <CardIcon size={18} strokeWidth={1.8} aria-hidden="true" />
                     </span>
-                    <strong className="profile-v2-act-count">{card.count ?? (card.alwaysNavigate ? 'Ver' : '—')}</strong>
+                    <strong className="profile-v2-act-count" style={{ color: hasActivity ? card.accent : '#647C99' }}>{card.count ?? (card.alwaysNavigate ? 'Ver' : '—')}</strong>
                   </span>
                   <span className="profile-v2-act-title">{card.title}</span>
-                  <span className="profile-v2-act-last">{card.last}</span>
+                  {hasActivity && <span className="profile-v2-act-last">{card.last}</span>}
                 </button>
               );
             })}
@@ -318,18 +290,18 @@ const Dashboard = () => {
         {!localAccount && <section className="profile-v2-spaces" aria-label="Mis espacios">
           <h2 className="profile-v2-section-title">Mis espacios</h2>
 
-          <p className="profile-v2-group">Exploración y Bienestar</p>
+          <p className="profile-v2-group">Exploración y bienestar</p>
           <ul className="profile-v2-list">
             <li>
               <button type="button" className="profile-v2-item" onClick={() => navigate('/checklist')}>
-                <span className="profile-v2-item-icon" style={{ color: '#EC7054', backgroundColor: '#FDF0EC' }}><ListTodo size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-icon" style={{ color: '#EC7054', backgroundColor: '#FDF0EC' }}><IconoChecklist size={17} aria-hidden="true" /></span>
                 <span className="profile-v2-item-label">Mis checklists</span>
                 <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
               </button>
             </li>
             <li>
               <button type="button" className="profile-v2-item" onClick={() => navigate('/lugares-guardados')}>
-                <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><Bookmark size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><IconoGuardados size={17} aria-hidden="true" /></span>
                 <span className="profile-v2-item-label">Lugares guardados</span>
                 <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
               </button>
@@ -337,7 +309,7 @@ const Dashboard = () => {
             {(puedeUsarBienestarPersonal(userData) || puedeGestionarPersonasACargo(userData)) && (
               <li>
                 <button type="button" className="profile-v2-item" onClick={() => navigate('/historial-emociones')}>
-                  <span className="profile-v2-item-icon" style={{ color: '#BE123C', backgroundColor: '#FFF0ED' }}><Heart size={17} aria-hidden="true" /></span>
+                  <span className="profile-v2-item-icon" style={{ color: '#BE123C', backgroundColor: '#FFF0ED' }}><IconoEmociones size={17} aria-hidden="true" /></span>
                   <span className="profile-v2-item-label">Historial de emociones</span>
                   <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
                 </button>
@@ -349,7 +321,7 @@ const Dashboard = () => {
           <ul className="profile-v2-list">
             <li>
               <button type="button" className="profile-v2-item" onClick={() => navigate('/mis-lugares-propuestos')}>
-                <span className="profile-v2-item-icon" style={{ color: '#8E7CC0', backgroundColor: '#F2EDF9' }}><MapPin size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-icon" style={{ color: '#8E7CC0', backgroundColor: '#F2EDF9' }}><IconoMapa size={17} aria-hidden="true" /></span>
                 <span className="profile-v2-item-label">Mis lugares propuestos</span>
                 <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
               </button>
@@ -357,7 +329,7 @@ const Dashboard = () => {
             {puedeGestionarPersonasACargo(userData) && (
               <li>
                 <button type="button" className="profile-v2-item" onClick={() => navigate('/mi-familia')}>
-                  <span className="profile-v2-item-icon" style={{ color: '#047857', backgroundColor: '#E8F5E9' }}><UserRound size={17} aria-hidden="true" /></span>
+                  <span className="profile-v2-item-icon" style={{ color: '#047857', backgroundColor: '#E8F5E9' }}><IconoFamiiaComunidad size={17} aria-hidden="true" /></span>
                   <span className="profile-v2-item-label">Mi familia</span>
                   <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
                 </button>
@@ -370,18 +342,25 @@ const Dashboard = () => {
                   className="profile-v2-item"
                   onClick={() => navigate('/vinculos-familiares')}
                 >
-                  <span className="profile-v2-item-icon" style={{ color: '#7E22CE', backgroundColor: '#F5F3FF' }}><Link2 size={17} aria-hidden="true" /></span>
+                  <span className="profile-v2-item-icon" style={{ color: '#43A1F2', backgroundColor: '#EAF5FC' }}><IconoVinculosFamiliares size={17} aria-hidden="true" /></span>
                   <span className="profile-v2-item-label">Vínculos familiares</span>
                   <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
                 </button>
               </li>
             )}
+            <li>
+              <button type="button" className="profile-v2-item" onClick={() => navigate('/profesionales')}>
+                <span className="profile-v2-item-icon" style={{ color: '#0F766E', backgroundColor: '#F0FDFA' }}><IconoProfesionales size={17} aria-hidden="true" /></span>
+                <span className="profile-v2-item-label">Profesionales</span>
+                <ChevronRight size={17} className="profile-v2-item-chevron" aria-hidden="true" />
+              </button>
+            </li>
           </ul>
         </section>}
 
         {/* 5. Cerrar sesión */}
         <button type="button" className="profile-v2-logout" onClick={() => setShowLogoutConfirm(true)}>
-          <LogOut size={17} aria-hidden="true" />
+          <IconoCerrarSesion size={20} aria-hidden="true" />
           Cerrar sesión
         </button>
         <p className="profile-v2-version">AutiSi Web · v{pkg.version}</p>

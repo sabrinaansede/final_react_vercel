@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { Check, ChevronDown, ChevronUp, Link2, LoaderCircle, RefreshCw, ShieldCheck, Unlink } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { IconoActualizar, IconoDesvincular, IconoVinculosFamiliares } from '../components/AppIcons.jsx';
 import './VinculacionesFamilia.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com';
@@ -115,7 +116,7 @@ const VinculacionesFamilia = ({ token, people }) => {
     <section className="family-linking-section" aria-labelledby="family-linking-title">
       <div className="family-linking-head">
         <div className="family-linking-heading">
-          <span className="family-linking-icon"><Link2 size={22} aria-hidden="true" /></span>
+          <span className="family-linking-icon"><IconoVinculosFamiliares size={22} aria-hidden="true" /></span>
           <div className="family-linking-title-copy"><span className="family-page-eyebrow">Con autorización</span><h2 id="family-linking-title">Cuentas vinculadas</h2></div>
           <button type="button" className="family-linking-toggle" aria-expanded={inviteFormOpen} aria-controls="family-linking-form" onClick={() => setInviteFormOpen((open) => !open)}>
             {inviteFormOpen ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}
@@ -141,7 +142,7 @@ const VinculacionesFamilia = ({ token, people }) => {
             {verifying ? 'Verificando…' : 'Comprobar perfil'}
           </button>
           <button type="submit" className={`family-linking-submit${busy ? ' is-loading' : ''}`} disabled={busy || verifying || !emailMatch || verifiedCode !== code.trim()}>
-            {busy ? <LoaderCircle className="family-linking-spinner" size={17} /> : <Link2 size={17} />}
+            {busy ? <LoaderCircle className="family-linking-spinner" size={17} /> : <IconoVinculosFamiliares size={17} />}
             {busy ? 'Enviando…' : 'Enviar solicitud'}
           </button>
         </div>
@@ -153,14 +154,14 @@ const VinculacionesFamilia = ({ token, people }) => {
       {error && <p className="family-linking-feedback is-error" role="alert">{error}</p>}
 
       <div className="family-linking-active">
-        <div className="family-linking-list-heading"><h3>Vínculos activos</h3><span>{active.length}</span><button type="button" className="family-linking-refresh" onClick={loadActive} disabled={loading} aria-label="Actualizar vínculos"><RefreshCw size={16} />Actualizar</button></div>
+        <div className="family-linking-list-heading"><h3>Vínculos activos</h3><span>{active.length}</span><button type="button" className="family-linking-refresh" onClick={loadActive} disabled={loading} aria-label="Actualizar vínculos"><IconoActualizar size={16} />Actualizar</button></div>
         {loading ? <p className="family-linking-muted" role="status">Cargando vínculos…</p> : active.length ? (
           <div className="family-linking-list">{active.map((link) => (
             <article className="family-linking-card" key={link._id}>
               <span className="family-linking-card-icon"><ShieldCheck size={20} /></span>
               <div className="family-linking-card-copy"><strong>{link.persona.nombre}</strong><span>Perfil asociado: {link.perfilAcompanamiento.nombre}</span><small>Autorizado el {formatDate(link.fechaAutorizacion)}</small></div>
               <Link className="family-linking-open" to={`/mi-familia/vinculacion/${link._id}`}>Ver acompañamiento</Link>
-              <button type="button" className="family-linking-revoke" onClick={() => revoke(link)} disabled={Boolean(busyId)}><Unlink size={16} />{busyId === String(link._id) ? 'Finalizando…' : 'Finalizar vínculo'}</button>
+              <button type="button" className="family-linking-revoke" onClick={() => revoke(link)} disabled={Boolean(busyId)}><IconoDesvincular size={16} />{busyId === String(link._id) ? 'Finalizando…' : 'Finalizar vínculo'}</button>
             </article>
           ))}</div>
         ) : <p className="family-linking-muted">Todavía no hay vínculos activos.</p>}

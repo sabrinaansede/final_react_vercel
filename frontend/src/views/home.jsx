@@ -2,7 +2,20 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLanding from "../components/AuthLanding.jsx";
-import { MapPin, Wind, ArrowRight, BookOpen, Stethoscope, ImagePlus, MessageSquare, ClipboardCheck, Plus } from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
+import {
+  IconoTecnicas,
+  IconoMapa,
+  IconoChecklist,
+  IconoInfo,
+  IconoComunidad,
+  IconoRecursos,
+  IconoProfesionales,
+  IconoEspacioCalma,
+  IconoCerrar,
+  IconoEditar,
+  IconoMusica,
+} from "../components/AppIcons.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getItemPictogram } from "../data/pictogramas.js";
 import {
@@ -13,6 +26,11 @@ import {
   MOOD_TO_EMOCION,
   EMOCION_TO_MOOD,
 } from "../utils/userRoles.js";
+import emocionSobrecargado from "../assets/emociones/sobrecargado.png";
+import emocionCansado from "../assets/emociones/cansado.png";
+import emocionTranquilo from "../assets/emociones/tranquilo.png";
+import emocionBien from "../assets/emociones/bien.png";
+import emocionEnergia from "../assets/emociones/con energia.png";
 import HomePadre from "./HomePadre.jsx";
 import AutiFloatingCompanion from "../components/AutiFloatingCompanion";
 import "../styles/home.css";
@@ -20,12 +38,18 @@ import "../styles/home.css";
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
 const MOODS = [
-  { id: "sobrecargado", label: "Sobrecargado/a", bg: "#FFE4E6", accent: "#FB7185" },
-  { id: "cansado", label: "Cansado/a", bg: "#E0E7FF", accent: "#818CF8" },
-  { id: "tranquilo", label: "Tranquilo/a", bg: "#D1FAE5", accent: "#34D399" },
-  { id: "bien", label: "Bien", bg: "#E0F2FE", accent: "#38BDF8" },
-  { id: "energia", label: "Con energía", bg: "#FEF3C7", accent: "#FBBF24" },
+  { id: "sobrecargado", label: "Sobrecargado/a", bg: "#FFE4E6", accent: "#FB7185", img: emocionSobrecargado },
+  { id: "cansado", label: "Cansado/a", bg: "#E0E7FF", accent: "#818CF8", img: emocionCansado },
+  { id: "tranquilo", label: "Tranquilo/a", bg: "#D1FAE5", accent: "#34D399", img: emocionTranquilo },
+  { id: "bien", label: "Bien", bg: "#E0F2FE", accent: "#38BDF8", img: emocionBien },
+  { id: "energia", label: "Con energía", bg: "#FEF3C7", accent: "#FBBF24", img: emocionEnergia },
 ];
+
+const ACTIVITY_TYPES = {
+  rutina: { label: "Rutina", icon: IconoChecklist, bg: "#FEF7E0", color: "#B45309" },
+  recreacion: { label: "Recreación", icon: IconoMapa, bg: "#FFF0ED", color: "#EC7054" },
+  sensorial: { label: "Sensorial", icon: IconoMusica, bg: "#E6F7F0", color: "#0F766E" },
+};
 
 const QUICK_ACTIONS = [
   {
@@ -33,7 +57,7 @@ const QUICK_ACTIONS = [
     title: "Encontrar calma",
     description: "Herramientas para tu bienestar",
     to: "/tecnicas",
-    icon: Wind,
+    icon: IconoTecnicas,
     iconColor: "#EC7054",
     iconBg: "#FDF0EC",
     arrowColor: "#EC7054",
@@ -43,7 +67,7 @@ const QUICK_ACTIONS = [
     title: "Explorar el mapa",
     description: "Lugares inclusivos cerca tuyo",
     to: "/mapa",
-    icon: MapPin,
+    icon: IconoMapa,
     iconColor: "#59C2BA",
     iconBg: "#E7F5F3",
     arrowColor: "#59C2BA",
@@ -53,7 +77,7 @@ const QUICK_ACTIONS = [
     title: "Prepararme",
     description: "Checklists para tus actividades",
     to: "/checklist",
-    icon: ClipboardCheck,
+    icon: IconoChecklist,
     iconColor: "#D9A406",
     iconBg: "#FFF7D6",
     arrowColor: "#D9A406",
@@ -63,7 +87,7 @@ const QUICK_ACTIONS = [
     title: "Información sobre autismo",
     description: "Aprendé y descubrí más",
     to: "/informacion-autismo",
-    icon: BookOpen,
+    icon: IconoInfo,
     iconColor: "#43A1F2",
     iconBg: "#EAF5FF",
     arrowColor: "#43A1F2",
@@ -73,7 +97,7 @@ const QUICK_ACTIONS = [
 const LOCAL_QUICK_ACTIONS = [
   {
     id: 'mis-lugares', title: 'Mis lugares propuestos', description: 'Consultá el estado de tus propuestas.',
-    to: '/mis-lugares-propuestos', icon: MapPin, iconColor: '#43A1F2', iconBg: '#EAF5FF', arrowColor: '#43A1F2',
+    to: '/mis-lugares-propuestos', icon: IconoMapa, iconColor: '#43A1F2', iconBg: '#EAF5FF', arrowColor: '#43A1F2',
   },
   {
     id: 'proponer-lugar', title: 'Agregar mi establecimiento al mapa', description: 'Completá los datos y envialos a revisión.',
@@ -81,11 +105,11 @@ const LOCAL_QUICK_ACTIONS = [
   },
   {
     id: 'comunidad', title: 'Comunidad', description: 'Compartí novedades de tu establecimiento.',
-    to: '/comunidad', icon: MessageSquare, iconColor: '#8E7CC0', iconBg: '#F2EDF9', arrowColor: '#8E7CC0',
+    to: '/comunidad', icon: IconoComunidad, iconColor: '#8E7CC0', iconBg: '#F2EDF9', arrowColor: '#8E7CC0',
   },
   {
     id: 'guia-establecimiento', title: 'Guía para tu establecimiento', description: 'Ideas para ofrecer una experiencia más amable e inclusiva.',
-    to: '/establecimiento-inclusivo', icon: BookOpen, iconColor: '#43A1F2', iconBg: '#EAF5FF', arrowColor: '#43A1F2',
+    to: '/establecimiento-inclusivo', icon: IconoRecursos, iconColor: '#43A1F2', iconBg: '#EAF5FF', arrowColor: '#43A1F2',
   },
 ];
 
@@ -106,6 +130,9 @@ const Home = () => {
   });
   const [showDayPicker, setShowDayPicker] = useState(false);
   const [availableGuides, setAvailableGuides] = useState(null);
+  const [showActivityModal, setShowActivityModal] = useState(false);
+  const [activityForm, setActivityForm] = useState({ titulo: "", hora: "", tipo: "rutina" });
+  const [editingActivityIndex, setEditingActivityIndex] = useState(null);
 
   // Generar días de la semana
   const getWeekDays = () => {
@@ -170,7 +197,7 @@ const Home = () => {
   const hasChecklistInProgress = checklistItems.length > 0 && checklistCompleted < checklistItems.length;
   // Recordatorio de Auti: progreso real de la guía activa (sin datos en el saludo, para no repetir)
   const autiGuideReminder = hasChecklistInProgress
-    ? `Guía "${activeChecklist?.nombre || 'en curso'}": ${checklistCompleted} de ${checklistItems.length} pasos listos.`
+    ? `Guía "${activeChecklist?.nombre || 'en curso'}": ${checklistCompleted}/${checklistItems.length} pasos.`
     : undefined;
   // Al volver a Inicio se muestra una única frase de regreso (sin datos de la guía)
   // Detectar si el usuario vuelve a Inicio dentro de la misma sesión
@@ -181,11 +208,20 @@ const Home = () => {
       return false;
     }
   });
+  // Recién registrado: la primera vez que entra a Inicio, Auti se presenta
+  const [isNewAccount] = useState(() => {
+    try {
+      return sessionStorage.getItem('autiJustRegistered') === '1';
+    } catch {
+      return false;
+    }
+  });
   useEffect(() => {
     try {
       sessionStorage.setItem('autiHomeSeen', '1');
+      if (isNewAccount) sessionStorage.removeItem('autiJustRegistered');
     } catch {}
-  }, []);
+  }, [isNewAccount]);
   const isGuest = Boolean(guestMode);
   const isSignedIn = Boolean(usuario) && !guestMode;
   const usuarioActual = user || usuario;
@@ -231,13 +267,70 @@ const Home = () => {
     const plans = { ...dayPlans };
     const list = plans[selectedDayIndex] || [];
     if (!list.some((g) => String(g.id) === guideId)) {
-      plans[selectedDayIndex] = [...list, { id: guideId, nombre: guide.nombre }];
+      plans[selectedDayIndex] = [...list, { type: "guia", id: guideId, nombre: guide.nombre, pasos: (guide.items || []).length }];
       persistDayPlans(plans);
     }
     setShowDayPicker(false);
   };
 
-  const selectedDayGuides = dayPlans[selectedDayIndex] || [];
+  const selectedDayItems = dayPlans[selectedDayIndex] || [];
+
+  const openActivityModal = (item, index) => {
+    if (item) {
+      setActivityForm({ titulo: item.titulo || "", hora: item.hora || "", tipo: item.tipo || "rutina" });
+      setEditingActivityIndex(index);
+    } else {
+      setActivityForm({ titulo: "", hora: "", tipo: "rutina" });
+      setEditingActivityIndex(null);
+    }
+    setShowActivityModal(true);
+  };
+
+  const closeActivityModal = () => {
+    setShowActivityModal(false);
+    setEditingActivityIndex(null);
+  };
+
+  const saveActivity = () => {
+    const titulo = activityForm.titulo.trim();
+    if (!titulo) return;
+    const plans = { ...dayPlans };
+    const list = [...(plans[selectedDayIndex] || [])];
+    const entry = {
+      type: "actividad",
+      titulo,
+      hora: activityForm.hora,
+      tipo: activityForm.tipo,
+      completada: false,
+    };
+    if (editingActivityIndex !== null && list[editingActivityIndex]?.type === "actividad") {
+      entry.completada = list[editingActivityIndex].completada;
+      list[editingActivityIndex] = entry;
+    } else {
+      list.push(entry);
+    }
+    plans[selectedDayIndex] = list;
+    persistDayPlans(plans);
+    closeActivityModal();
+  };
+
+  const removeDayItem = (index) => {
+    const plans = { ...dayPlans };
+    const list = [...(plans[selectedDayIndex] || [])];
+    list.splice(index, 1);
+    plans[selectedDayIndex] = list;
+    persistDayPlans(plans);
+  };
+
+  const toggleDayActivity = (index) => {
+    const plans = { ...dayPlans };
+    const list = [...(plans[selectedDayIndex] || [])];
+    if (list[index]?.type === "actividad") {
+      list[index] = { ...list[index], completada: !list[index].completada };
+      plans[selectedDayIndex] = list;
+      persistDayPlans(plans);
+    }
+  };
 
   useEffect(() => {
     const loadBienestar = async () => {
@@ -312,13 +405,6 @@ const Home = () => {
 
   return (
     <div className="home-page-new">
-      {/* Compañero flotante de Auti (solo mobile) */}
-      <AutiFloatingCompanion
-        returnMessage="¡Qué bueno verte de nuevo!"
-        reminder={autiGuideReminder}
-        returnVisit={isReturnVisit}
-        reminderOnceKey={isReturnVisit ? undefined : `auti-reminder-home-${activeChecklist?._id || activeChecklist?.id || 'general'}`}
-      />
       <div className="home-container-new">
         {/* 1. Header Compacto */}
         <header className="home-header-new home-welcome">
@@ -327,6 +413,15 @@ const Home = () => {
             <p className="home-header-subtitle">{isLocalAccount ? 'Tu espacio en AutiSi' : '¿Cómo podemos acompañarte hoy?'}</p>
           </div>
         </header>
+
+        {/* Compañero de Auti: flotante en mobile, integrado debajo del saludo en desktop */}
+        <AutiFloatingCompanion
+          message={isNewAccount ? 'Hola, soy Auti. Estoy acá para acompañarte a tu ritmo.' : undefined}
+          returnMessage="¡Qué bueno verte de nuevo!"
+          reminder={autiGuideReminder}
+          returnVisit={isReturnVisit}
+          reminderOnceKey={isReturnVisit ? undefined : `auti-reminder-home-${activeChecklist?._id || activeChecklist?.id || 'general'}`}
+        />
 
         {/* 2. Accesos principales */}
         <section className={`home-quick-actions-section${isLocalAccount ? ' home-quick-actions-section-local' : ''}`} aria-labelledby="quick-actions-title">
@@ -342,12 +437,15 @@ const Home = () => {
                   key={action.id}
                   type="button"
                   className={`home-quick-action-card${isLocalAccount ? ' home-quick-action-card-local' : ''}`}
-                  style={isLocalAccount ? { backgroundColor: action.iconBg, borderColor: `${action.iconColor}45` } : undefined}
+                  style={{
+                    background: `linear-gradient(135deg, ${action.iconBg} 0%, ${action.iconBg}E0 100%)`,
+                    borderColor: `${action.iconColor}45`,
+                  }}
                   onClick={() => navigate(action.to)}
                   aria-label={`${action.title}. ${action.description}`}
                   role="listitem"
                 >
-                  <div className="home-quick-action-icon" style={{ color: action.iconColor, backgroundColor: isLocalAccount ? 'rgba(255, 255, 255, .82)' : action.iconBg }}>
+                  <div className="home-quick-action-icon" style={{ color: action.iconColor, backgroundColor: `${action.iconColor}26` }}>
                     <ActionIcon size={28} className="home-quick-action-icon-svg" aria-hidden="true" />
                   </div>
                   <div className="home-quick-action-content">
@@ -503,7 +601,7 @@ const Home = () => {
                     >
                       <span className="home-mood-card-dot" aria-hidden="true" />
                       <span className="home-mood-card-media" aria-hidden="true">
-                        <ImagePlus size={22} />
+                        <img src={mood.img} alt="" />
                       </span>
                       <span className="home-mood-card-label">{mood.label}</span>
                     </button>
@@ -596,27 +694,65 @@ const Home = () => {
                     </button>
                   </div>
                 </div>
-              ) : selectedDayGuides.length > 0 ? (
-                <div className="home-day-guides">
-                  {selectedDayGuides.map((guide) => (
-                    <div key={guide.id} className="home-day-guide-card">
-                      <span className="home-day-guide-slot"><Plus size={20} /></span>
-                      <span className="home-day-guide-info">
-                        <strong>{guide.nombre}</strong>
-                        <small>Guía visual de anticipación</small>
-                      </span>
-                      <button
-                        type="button"
-                        className="home-day-guide-open"
-                        onClick={() => navigate('/checklist', { state: { openGuideId: guide.id } })}
-                      >
-                        Abrir guía →
-                      </button>
-                    </div>
-                  ))}
-                  <button type="button" className="home-day-add-more" onClick={openDayPicker}>
-                    <Plus size={15} aria-hidden="true" /> Agregar otra guía
-                  </button>
+              ) : selectedDayItems.length > 0 ? (
+                <div className="home-day-items">
+                  {selectedDayItems.map((item, itemIndex) => {
+                    if (item.type === "actividad") {
+                      const cfg = ACTIVITY_TYPES[item.tipo] || ACTIVITY_TYPES.rutina;
+                      const ActIcon = cfg.icon;
+                      return (
+                        <div key={`act-${itemIndex}`} className={`home-day-item${item.completada ? " is-done" : ""}`}>
+                          <span className="home-day-item-icon" style={{ backgroundColor: cfg.bg, color: cfg.color }}>
+                            <ActIcon size={22} />
+                          </span>
+                          <span className="home-day-item-info">
+                            <strong>{item.titulo}</strong>
+                            <small>{cfg.label}{item.hora ? ` • ${item.hora} hs` : ""}</small>
+                            <em className="home-day-item-tag" style={{ backgroundColor: cfg.bg, color: cfg.color }}>{cfg.label}</em>
+                          </span>
+                          <span className="home-day-item-actions">
+                            <button
+                              type="button"
+                              className={`home-day-item-complete${item.completada ? " is-done" : ""}`}
+                              onClick={() => toggleDayActivity(itemIndex)}
+                            >
+                              {item.completada ? "Completada" : "Completar"} <Check size={13} aria-hidden="true" />
+                            </button>
+                            <button type="button" className="home-day-item-edit" onClick={() => openActivityModal(item, itemIndex)}>
+                              <IconoEditar size={13} aria-hidden="true" /> Editar
+                            </button>
+                            <button type="button" className="home-day-item-close" onClick={() => removeDayItem(itemIndex)} aria-label={`Quitar ${item.titulo} del día`}>
+                              <IconoCerrar size={14} />
+                            </button>
+                          </span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div key={`guia-${item.id || itemIndex}`} className="home-day-item">
+                        <span className="home-day-item-icon" style={{ backgroundColor: "#E8F4FD", color: "#2E7BB8" }}>
+                          <IconoComunidad size={22} />
+                        </span>
+                        <span className="home-day-item-info">
+                          <strong>{item.nombre}</strong>
+                          <small>Guía visual de anticipación</small>
+                          {item.pasos ? <em className="home-day-item-progress">Ver progreso ({item.pasos} pasos)</em> : null}
+                        </span>
+                        <span className="home-day-item-actions">
+                          <button
+                            type="button"
+                            className="home-day-item-link"
+                            onClick={() => navigate('/checklist', { state: { openGuideId: item.id } })}
+                          >
+                            Abrir guía →
+                          </button>
+                          <button type="button" className="home-day-item-close" onClick={() => removeDayItem(itemIndex)} aria-label={`Quitar ${item.nombre} del día`}>
+                            <IconoCerrar size={14} />
+                          </button>
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="home-day-empty-card">
@@ -625,13 +761,77 @@ const Home = () => {
                     <h3>Tu día está despejado por ahora</h3>
                     <p>Si vas a salir o tenés una actividad, podés anticiparla paso a paso.</p>
                   </div>
-                  <button type="button" className="home-day-prepare-btn" onClick={openDayPicker}>
-                    + Preparar actividad
-                  </button>
                 </div>
               )}
             </div>
+            {!showDayPicker && (
+              <div className="home-day-footer">
+                <button type="button" className="home-day-pill" onClick={() => openActivityModal()}>
+                  <Plus size={15} aria-hidden="true" /> Agregar actividad manual
+                </button>
+                <button type="button" className="home-day-pill" onClick={openDayPicker}>
+                  <Plus size={15} aria-hidden="true" /> Agregar guía de anticipación
+                </button>
+              </div>
+            )}
           </div>
+          {showActivityModal && (
+            <div className="home-activity-modal-overlay" onClick={closeActivityModal}>
+              <div
+                className="home-activity-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="home-activity-modal-title"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <h3 id="home-activity-modal-title">{editingActivityIndex !== null ? "Editar actividad" : "Agregar actividad"}</h3>
+                <label className="home-activity-field">
+                  <span>Título</span>
+                  <input
+                    type="text"
+                    value={activityForm.titulo}
+                    onChange={(e) => setActivityForm({ ...activityForm, titulo: e.target.value })}
+                    placeholder="Ej.: Ir a la plaza"
+                    autoFocus
+                  />
+                </label>
+                <label className="home-activity-field">
+                  <span>Hora</span>
+                  <input
+                    type="time"
+                    value={activityForm.hora}
+                    onChange={(e) => setActivityForm({ ...activityForm, hora: e.target.value })}
+                  />
+                </label>
+                <div className="home-activity-field">
+                  <span>Tipo</span>
+                  <div className="home-activity-types">
+                    {Object.entries(ACTIVITY_TYPES).map(([key, cfg]) => {
+                      const TypeIcon = cfg.icon;
+                      const isSelected = activityForm.tipo === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={`home-activity-type${isSelected ? " is-selected" : ""}`}
+                          style={isSelected ? { backgroundColor: cfg.bg, borderColor: cfg.color, color: cfg.color } : undefined}
+                          onClick={() => setActivityForm({ ...activityForm, tipo: key })}
+                        >
+                          <TypeIcon size={16} aria-hidden="true" /> {cfg.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="home-activity-modal-actions">
+                  <button type="button" className="home-activity-cancel" onClick={closeActivityModal}>Cancelar</button>
+                  <button type="button" className="home-activity-save" onClick={saveActivity} disabled={!activityForm.titulo.trim()}>
+                    Guardar
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </section>}
 
         {/* 5. Descubrimiento */}
@@ -641,8 +841,8 @@ const Home = () => {
           </div>
           <div className="home-discovery-list" role="list">
             {[
-              { id: 'comunidad', title: 'Comunidad', description: 'Compartí experiencias y encontrá compañía.', to: '/comunidad', icon: MessageSquare, color: '#43A1F2' },
-              { id: 'profesionales', title: 'Profesionales', description: 'Explorá perfiles y opciones de acompañamiento.', to: '/profesionales', icon: Stethoscope, color: '#43A1F2' },
+              { id: 'comunidad', title: 'Comunidad', description: 'Compartí experiencias y encontrá compañía.', to: '/comunidad', icon: IconoComunidad, color: '#43A1F2' },
+              { id: 'profesionales', title: 'Profesionales', description: 'Explorá perfiles y opciones de acompañamiento.', to: '/profesionales', icon: IconoProfesionales, color: '#43A1F2' },
             ].map((item) => {
               const IconComponent = item.icon;
               return (
@@ -670,7 +870,7 @@ const Home = () => {
           onClick={() => navigate('/espacio-calma')}
           aria-label="Ir a Espacio de Calma"
         >
-          <span className="home-calm-slot" aria-hidden="true"><Plus size={18} /></span>
+          <span className="home-calm-slot" aria-hidden="true"><IconoEspacioCalma size={24} /></span>
           <span className="home-calm-copy">
             <strong>Espacio de Calma</strong>
             <small>Herramientas suaves para acompañarte cuando lo necesites.</small>

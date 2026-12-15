@@ -9,7 +9,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { esLocal } from "../utils/userRoles.js";
 import { guardarLugaresGuardados, leerLugaresGuardados } from "../utils/lugaresGuardados.js";
 import apadeaIcon from "../assets/apadea.png";
-import { MapPin, Star, Check, Search, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Sun, Users, Bookmark, Share2, Accessibility, ArrowLeft, Compass } from 'lucide-react';
+import { MapPin, Star, Check, Navigation, Plus, Settings, User, Building, Activity, Heart, Briefcase, ChevronRight, Minus, X, Volume2, Users, Bookmark, Accessibility, ArrowLeft, Compass } from 'lucide-react';
+import { IconoAmbienteVisual, IconoBuscar, IconoCompartir } from './AppIcons.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 const getReviewComment = (review) => review?.comentario ?? review?.texto ?? "";
@@ -156,20 +157,18 @@ function ClickMarker({ onMapClick, onMapBackgroundClick }) {
 }
 
 const iconoComunidad = L.divIcon({
-  className: "icono-comunidad",
+  className: "icono-circular",
   html: `
-    <div class="pin">
-      <div class="badge">
-        <svg class="glyph" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-          <circle cx="12" cy="7" r="4"></circle>
-        </svg>
-      </div>
+    <div class="marker-circle marker-community">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 3.95833C6.00642 3.95833 1.95833 7.81055 1.95833 12.5625C1.95833 14.3712 2.54564 16.0494 3.54883 17.4365L2.54167 21.0208L6.40625 20.0136C7.75962 20.7485 9.32898 21.1667 11 21.1667C15.9936 21.1667 20.0417 17.3144 20.0417 12.5625C20.0417 7.81055 15.9936 3.95833 11 3.95833Z"/>
+        <path d="M8.08333 12.7083H8.95833"/>
+        <path d="M13.0417 12.7083H13.9167"/>
+      </svg>
     </div>
   `,
-  iconSize: [36, 48],
-  iconAnchor: [18, 48],
-  popupAnchor: [0, -44],
+  iconSize: [44, 44],
+  iconAnchor: [22, 22],
 });
 
 export default function MapaLugares() {
@@ -384,7 +383,7 @@ export default function MapaLugares() {
     { key: 'afluencia', label: 'Afluencia de personas', pattern: /multitud|afluencia|gente|aula|espacio amplio|capacidad|grupo/ },
     { key: 'accesibilidad', label: 'Accesibilidad', pattern: /accesib|silla|movilidad|rampa|ascensor|bano|baño/ },
   ];
-  const SENSORY_ICONS = { ruido: Volume2, iluminacion: Sun, afluencia: Users, accesibilidad: Accessibility };
+  const SENSORY_ICONS = { ruido: Volume2, iluminacion: IconoAmbienteVisual, afluencia: Users, accesibilidad: Accessibility };
 
   const getSensoryInfo = (lugar) => {
     const tags = Array.isArray(lugar?.etiquetasSensoriales) ? lugar.etiquetasSensoriales : [];
@@ -398,7 +397,7 @@ export default function MapaLugares() {
 
   const ENTORNO_OPTIONS = [
     { key: 'ruido', label: 'Ruido', Icon: Volume2 },
-    { key: 'iluminacion', label: 'Iluminación', Icon: Sun },
+    { key: 'iluminacion', label: 'Iluminación', Icon: IconoAmbienteVisual },
     { key: 'afluencia', label: 'Afluencia', Icon: Users },
     { key: 'accesibilidad', label: 'Accesibilidad', Icon: Accessibility },
   ];
@@ -421,8 +420,13 @@ export default function MapaLugares() {
     );
   };
 
+  const getMarkerBaseIcon = (lugar) => {
+    if (lugar.propuestoPor || getCert(lugar) === 'Comunidad') return iconoComunidad;
+    return getCert(lugar) === 'APADEA' ? iconoApadea : getIconForCategory(lugar.tipo);
+  };
+
   const getMarkerIcon = (lugar, esSeleccionado) => {
-    const base = getCert(lugar) === 'APADEA' ? iconoApadea : getIconForCategory(lugar.tipo);
+    const base = getMarkerBaseIcon(lugar);
     if (!esSeleccionado) return base;
     return L.divIcon({ ...base.options, className: `${base.options.className || ''} selected`.trim() });
   };
@@ -1092,7 +1096,7 @@ export default function MapaLugares() {
 
             {/* Desktop Elements - dentro del map-wrapper */}
             <div className={`map-search-desktop ${detalleLugar || showAddForm ? 'hidden' : ''}`}>
-              <Search size={20} className="text-gray-400" aria-hidden="true" />
+              <IconoBuscar size={20} className="text-gray-400" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="¿Qué estás buscando?"
@@ -1111,7 +1115,7 @@ export default function MapaLugares() {
             </div>
 
             <div className={`map-search-compact ${detalleLugar || showAddForm ? 'hidden' : ''}`}>
-              <Search size={20} className="text-gray-400" aria-hidden="true" />
+              <IconoBuscar size={20} className="text-gray-400" aria-hidden="true" />
               <input
                 type="text"
                 placeholder="¿Qué estás buscando?"
@@ -1363,7 +1367,7 @@ export default function MapaLugares() {
           ].map(({ key, label, options }) => (
             <div className="filters-section map-filter-block map-sensory-block" key={key}>
               <span className="map-sensory-icon" aria-hidden="true">
-                {key === 'ruido' ? <Volume2 size={17} /> : key === 'iluminacion' ? <Sun size={17} /> : <Users size={17} />}
+                {key === 'ruido' ? <Volume2 size={17} /> : key === 'iluminacion' ? <IconoAmbienteVisual size={17} /> : <Users size={17} />}
               </span>
               <label className="filters-label" htmlFor={`map-filter-${key}`}>{label}</label>
               <select
@@ -1986,7 +1990,7 @@ export default function MapaLugares() {
                         aria-label="Compartir lugar"
                         title="Compartir"
                       >
-                        <Share2 size={19} />
+                        <IconoCompartir size={19} />
                       </button>
                     </div>
                   </div>
@@ -2137,7 +2141,7 @@ export default function MapaLugares() {
                         aria-label="Compartir lugar"
                         title="Compartir"
                       >
-                        <Share2 size={19} />
+                        <IconoCompartir size={19} />
                       </button>
                     </div>
                   </div>
@@ -2363,7 +2367,7 @@ export default function MapaLugares() {
                         />
                         <Marker
                           position={[Number(detalleLugar.latitud), Number(detalleLugar.longitud)]}
-                          icon={getCert(detalleLugar) === 'APADEA' ? iconoApadea : getIconForCategory(detalleLugar.tipo)}
+                          icon={getMarkerBaseIcon(detalleLugar)}
                         />
                       </MapContainer>
                     </div>

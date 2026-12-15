@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
-import { CheckSquare, Check, Plus, ChevronRight, Heart, Users, HomeIcon, GraduationCap, MoreVertical, X } from "lucide-react";
+import { CheckSquare, Check, Plus, ChevronRight, Heart, GraduationCap, MoreVertical, X } from "lucide-react";
+import { IconoInicio, IconoComunidad, IconoChecklist, IconoBuscar } from "../components/AppIcons.jsx";
 import { PICTOGRAM_PRESETS, getItemPictogram } from "../data/pictogramas.js";
 import { MULBERRY_CATEGORIES, MULBERRY_PREFIX, searchMulberryPictogramas } from "../data/mulberryPictogramas.js";
 import { RUTINA_TEMPLATES } from "../data/rutinasPlantillas.js";
 import "../styles/checklist.css";
+import autiEmocionado from "../assets/auti/emocionado.png";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getTipoUsuario } from "../utils/userRoles.js";
 import AutiFloatingCompanion from "../components/AutiFloatingCompanion";
@@ -41,7 +43,7 @@ api.interceptors.response.use(
 
 const CATEGORY_STYLES = {
   casa: {
-    icon: HomeIcon,
+    icon: IconoInicio,
     colorFondo: "#F0FAF8",
     colorBorde: "#D2ECE7",
     colorIcono: "#59C2BA",
@@ -57,7 +59,7 @@ const CATEGORY_STYLES = {
     label: "Escuela"
   },
   comunidad: {
-    icon: Users,
+    icon: IconoComunidad,
     colorFondo: "#FFF4F1",
     colorBorde: "#F6DDD6",
     colorIcono: "#EC7054",
@@ -65,7 +67,7 @@ const CATEGORY_STYLES = {
     label: "Comunidad"
   },
   personal: {
-    icon: CheckSquare,
+    icon: IconoChecklist,
     colorFondo: "#FFF6F1",
     colorBorde: "#F8D7C8",
     colorIcono: "#EC7054",
@@ -104,6 +106,21 @@ const CATEGORY_STYLES = {
     colorIconoFondo: "#E0F2F1",
     label: "Compras"
   },
+};
+
+const TEMPLATE_BY_ID = Object.fromEntries(RUTINA_TEMPLATES.map((t) => [t.id, t]));
+
+const getTemplatePictograma = (item, checklist) => {
+  const match = String(item?.id || "").match(/^(.+)-(\d+)$/);
+  if (match && TEMPLATE_BY_ID[match[1]]) {
+    const paso = TEMPLATE_BY_ID[match[1]].pasos[Number(match[2]) - 1];
+    if (paso?.pictograma) return paso.pictograma;
+  }
+  const template = RUTINA_TEMPLATES.find(
+    (t) => t.categoria === checklist?.categoria || t.id === checklist?.categoria
+  );
+  if (!template) return null;
+  return template.pasos.find((p) => p.nombre === item?.nombre)?.pictograma || null;
 };
 
 const getUserId = (user) => user?._id || user?.id;
@@ -160,7 +177,6 @@ const ChecklistPersonalizado = () => {
   const [taskToEdit, setTaskToEdit] = useState(null);
   const [taskToDelete, setTaskToDelete] = useState(null);
   const [showChecklistMenu, setShowChecklistMenu] = useState(null);
-  const [startingTemplateId, setStartingTemplateId] = useState(null);
   const [showDeleteChecklistModal, setShowDeleteChecklistModal] = useState(false);
   const [checklistToDelete, setChecklistToDelete] = useState(null);
 
@@ -335,49 +351,17 @@ const ChecklistPersonalizado = () => {
 
   useEffect(() => {
     const guideId = location.state?.openGuideId;
-    if (!guideId || loading) return;
-    const target = checklists.find((c) => String(getChecklistId(c)) === String(guideId));
+    const guideName = location.state?.openGuideName;
+    if ((!guideId && !guideName) || loading) return;
+    const target = guideId
+      ? checklists.find((c) => String(getChecklistId(c)) === String(guideId))
+      : checklists.find((c) => (c.nombre || "").trim().toLowerCase() === String(guideName).trim().toLowerCase());
     if (target) {
       openChecklist(target);
       navigate(location.pathname, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checklists, loading, location.state]);
-
-  const handleStartTemplate = async (template) => {
-    const userId = getUserId(user);
-    if (!userId) {
-      setErrorMsg("No se puede crear la rutina. Usuario no identificado.");
-      return;
-    }
-    if (startingTemplateId) return;
-    setStartingTemplateId(template.id);
-    try {
-      const items = template.pasos.map((paso, index) => ({
-        id: `${template.id}-${index + 1}`,
-        nombre: paso.nombre,
-        descripcion: "",
-        completado: false,
-        pictograma: paso.pictograma,
-      }));
-      const response = await api.post("/api/checklists", {
-        usuarioId: userId,
-        nombre: template.nombre,
-        descripcion: template.descripcion,
-        items,
-        categoria: template.categoria,
-      });
-      const created = response.data;
-      setChecklists((prev) => [created, ...prev]);
-      setErrorMsg("");
-      openChecklist(created);
-    } catch (error) {
-      console.error("Error al iniciar plantilla:", error);
-      setErrorMsg(error.response?.data?.message || "Error al crear la rutina desde la plantilla.");
-    } finally {
-      setStartingTemplateId(null);
-    }
-  };
 
   const handleMoveItem = async (itemId, direction) => {
     const items = [...(selectedChecklist?.items || [])];
@@ -690,9 +674,6 @@ const ChecklistPersonalizado = () => {
   };
 
   const autiPendingCount = (selectedChecklist?.items || []).filter((item) => !item.completado).length;
-  const autiReminder = selectedChecklist && autiPendingCount > 0
-    ? `Te falta${autiPendingCount === 1 ? '' : 'n'} ${autiPendingCount} paso${autiPendingCount === 1 ? '' : 's'} en "${selectedChecklist.nombre}".`
-    : undefined;
 
   const getCompletionPercentage = (checklist) => {
     const items = checklist?.items || [];
@@ -700,6 +681,19 @@ const ChecklistPersonalizado = () => {
     const completed = items.filter((item) => item.completado).length;
     return Math.round((completed / items.length) * 100);
   };
+
+  const isGuideCompleted = Boolean(
+    selectedChecklist &&
+    (selectedChecklist.items || []).length > 0 &&
+    getCompletionPercentage(selectedChecklist) === 100
+  );
+  const autiReminder = !selectedChecklist
+    ? undefined
+    : isGuideCompleted
+      ? `"${selectedChecklist.nombre}": ¡Terminaste la guía!`
+      : autiPendingCount > 0
+        ? `"${selectedChecklist.nombre}": ${autiPendingCount} pendiente${autiPendingCount === 1 ? '' : 's'}.`
+        : undefined;
 
   const getStatusLabel = (checklist) => {
     const items = checklist?.items || [];
@@ -712,6 +706,10 @@ const ChecklistPersonalizado = () => {
 
   const getStyleForChecklist = (checklist) =>
     CATEGORY_STYLES[checklist.categoria] || CATEGORY_STYLES.personal;
+
+  const selectedChecklistStyle = selectedChecklist
+    ? getStyleForChecklist(selectedChecklist)
+    : CATEGORY_STYLES.personal;
 
   const openChecklist = (checklist) => {
     setSelectedChecklist(checklist);
@@ -730,9 +728,11 @@ const ChecklistPersonalizado = () => {
     <div className="checklist-page">
       {/* Compañero flotante de Auti (solo mobile) */}
       <AutiFloatingCompanion
-        key={selectedChecklist ? `checklist-${getChecklistId(selectedChecklist) || selectedChecklist.nombre}` : 'checklist-list'}
+        key={selectedChecklist ? `checklist-${getChecklistId(selectedChecklist) || selectedChecklist.nombre}-${isGuideCompleted ? 'done' : 'pending'}` : 'checklist-list'}
+        message={isGuideCompleted && selectedChecklist ? `"${selectedChecklist.nombre}": ¡Terminaste la guía!` : undefined}
         reminder={autiReminder}
-        reminderOnceKey={selectedChecklist ? `auti-reminder-checklist-${getChecklistId(selectedChecklist) || selectedChecklist.nombre}` : undefined}
+        reminderOnceKey={selectedChecklist ? `auti-reminder-checklist-${getChecklistId(selectedChecklist) || selectedChecklist.nombre}-${isGuideCompleted ? 'done' : 'pending'}` : undefined}
+        mascotSrc={isGuideCompleted ? autiEmocionado : undefined}
       />
       <div className={`checklist-container${isFamilyAccount && !selectedChecklist ? ' checklist-container-family' : ''}`}>
         {!selectedChecklist ? (
@@ -746,54 +746,6 @@ const ChecklistPersonalizado = () => {
 
             {errorMsg && <p className="checklist-error-msg">{errorMsg}</p>}
 
-
-            <section className="checklist-templates" aria-labelledby="checklist-templates-title">
-              <div className="checklist-templates-head">
-                <h2 id="checklist-templates-title">Plantillas visuales</h2>
-                <p>Creadas con pictogramas para anticipar cada paso. Al comenzar se guarda una copia propia que podés personalizar.</p>
-              </div>
-              <div className="checklist-templates-grid">
-                {RUTINA_TEMPLATES.map((template) => {
-                  const style = CATEGORY_STYLES[template.categoria] || CATEGORY_STYLES.personal;
-                  const thumbPaso = template.pasos.find((paso) => typeof paso.pictograma === 'string' && paso.pictograma.startsWith('mulberry:')) || template.pasos[0];
-                  const thumb = getItemPictogram({ pictograma: thumbPaso?.pictograma });
-                  const ThumbIcon = thumb.icon;
-                  return (
-                    <article
-                      key={template.id}
-                      className="checklist-template-card"
-                      style={{ backgroundColor: style.colorFondo, borderColor: style.colorBorde }}
-                    >
-                      <div
-                        className="checklist-template-thumb"
-                        style={{ backgroundColor: style.colorIconoFondo, borderColor: style.colorBorde }}
-                        aria-hidden="true"
-                      >
-                        {thumb.mulberry ? (
-                          <img src={thumb.mulberry.src} alt="" />
-                        ) : (
-                          <ThumbIcon size={26} style={{ color: style.colorIcono }} />
-                        )}
-                      </div>
-                      <div className="checklist-template-body">
-                        <h3 style={{ color: style.colorIcono }}>{template.nombre}</h3>
-                        <p>{template.descripcion}</p>
-                        <span className="checklist-template-meta">{template.pasos.length} pasos</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="checklist-template-start"
-                        style={{ backgroundColor: style.colorIcono }}
-                        disabled={startingTemplateId === template.id}
-                        onClick={() => handleStartTemplate(template)}
-                      >
-                        {startingTemplateId === template.id ? 'Creando…' : 'Comenzar'}
-                      </button>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
 
             {loading ? (
               <p className="checklist-subtitle-new">Cargando checklists...</p>
@@ -818,11 +770,15 @@ const ChecklistPersonalizado = () => {
                         onClick={() => openChecklist(checklist)}
                         style={{
                           backgroundColor: style.colorFondo,
+                          backgroundImage: `linear-gradient(135deg, ${style.colorFondo} 0%, color-mix(in srgb, ${style.colorFondo} 72%, ${style.colorIcono}) 100%)`,
                           borderColor: style.colorBorde,
                         }}
                       >
                         <div className="categoria-icon-container">
-                          <div className="categoria-icon-square">
+                          <div
+                            className="categoria-icon-square"
+                            style={{ backgroundColor: style.colorIconoFondo, borderColor: style.colorBorde }}
+                          >
                             <Icon size={24} style={{ color: style.colorIcono }} aria-hidden="true" />
                           </div>
                         </div>
@@ -995,7 +951,10 @@ const ChecklistPersonalizado = () => {
                         onClick={() => handleToggleItem(itemId)}
                       >
                         {(() => {
-                          const pictogram = getItemPictogram(item);
+                          const pictogram = getItemPictogram({
+                            ...item,
+                            pictograma: item.pictograma || getTemplatePictograma(item, selectedChecklist),
+                          });
                           const PictogramIcon = pictogram.icon;
                           return (
                             <span
@@ -1120,15 +1079,18 @@ const ChecklistPersonalizado = () => {
                                 })}
                             </div>
                             <p className="task-pictogram-picker-title">Biblioteca Mulberry</p>
-                            <input
-                              type="search"
-                              className="task-pictogram-search"
-                              placeholder="Buscar actividad (ej: dientes, cena)"
-                              value={pictogramPickerQuery}
-                              onChange={(e) => setPictogramPickerQuery(e.target.value)}
-                              onClick={(e) => e.stopPropagation()}
-                              aria-label="Buscar pictograma por nombre"
-                            />
+                            <div className="task-pictogram-search-wrap">
+                              <IconoBuscar size={16} className="task-pictogram-search-icon" />
+                              <input
+                                type="search"
+                                className="task-pictogram-search"
+                                placeholder="Buscar actividad (ej: dientes, cena)"
+                                value={pictogramPickerQuery}
+                                onChange={(e) => setPictogramPickerQuery(e.target.value)}
+                                onClick={(e) => e.stopPropagation()}
+                                aria-label="Buscar pictograma por nombre"
+                              />
+                            </div>
                             <div className="task-pictogram-cats" role="group" aria-label="Filtrar por categoría">
                               <button
                                 type="button"
@@ -1204,8 +1166,14 @@ const ChecklistPersonalizado = () => {
             </div>
 
             {getCompletionPercentage(selectedChecklist) === 100 && (selectedChecklist.items || []).length > 0 && (
-              <div className="checklist-completion-state-mobile">
-                <div className="completion-icon-mobile">
+              <div
+                className="checklist-completion-state-mobile"
+                style={{
+                  backgroundColor: `${selectedChecklistStyle.colorIcono}14`,
+                  borderColor: `${selectedChecklistStyle.colorIcono}40`,
+                }}
+              >
+                <div className="completion-icon-mobile" style={{ color: selectedChecklistStyle.colorIcono }}>
                   <CheckSquare size={48} aria-hidden="true" />
                 </div>
                 <h3 className="completion-title-mobile">¡Guía completada!</h3>

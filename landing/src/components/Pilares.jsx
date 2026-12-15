@@ -1,23 +1,26 @@
-import { Accessibility, HeartHandshake, Leaf, MapPin } from 'lucide-react'
+import {
+  IconoAcompanamiento,
+  IconoEspacioCalma,
+  IconoInclusion,
+  IconoMapa,
+} from './AppIcons'
 
 const pillars = [
-  { icon: Accessibility, title: 'Accesibilidad', text: 'Información y herramientas fáciles de recorrer.', tone: 'pillar-blue' },
-  { icon: HeartHandshake, title: 'Autorregulación', text: 'Recursos para acompañar momentos de calma.', tone: 'pillar-coral' },
-  { icon: MapPin, title: 'Inclusión', text: 'Lugares y sus características para elegir.', tone: 'pillar-teal' },
-  { icon: Leaf, title: 'Acompañamiento', text: 'Un espacio para personas, familias y comunidad.', tone: 'pillar-magenta' },
+  { icon: IconoInclusion, title: 'Accesibilidad', text: 'Información y herramientas fáciles de recorrer.', tone: 'blue' },
+  { icon: IconoEspacioCalma, title: 'Autorregulación', text: 'Recursos para acompañar momentos de calma.', tone: 'coral' },
+  { icon: IconoMapa, title: 'Inclusión', text: 'Lugares y sus características para elegir.', tone: 'teal' },
+  { icon: IconoAcompanamiento, title: 'Acompañamiento', text: 'Un espacio para personas, familias y comunidad.', tone: 'magenta' },
 ]
 
 const Pilares = () => (
-  <section className="pillars-section" aria-label="Pilares de AutiSi">
-    <div className="pillars-row">
-      {pillars.map(({ icon: Icon, title, text, tone }) => (
-        <article className="pillar-item" key={title}>
-          <span className={`pillar-icon ${tone}`}><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span>
-          <div><h2>{title}</h2><p>{text}</p></div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <div className="pillars-row" role="group" aria-label="Pilares de AutiSi">
+    {pillars.map(({ icon: Icon, title, text, tone }) => (
+      <article className={`pillar-item pillar-card-${tone}`} key={title}>
+        <span className={`pillar-icon pillar-${tone}`}><Icon size={20} /></span>
+        <div><h2>{title}</h2><p>{text}</p></div>
+      </article>
+    ))}
+  </div>
 )
 
 export default Pilares

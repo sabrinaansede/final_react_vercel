@@ -45,33 +45,42 @@ const Pictogramas = () => {
             <section
               key={routine.id}
               className="pictogramas-routine-card"
-              style={{ borderColor: `${routine.accent}33`, background: '#ffffff' }}
+              style={{ borderColor: `${routine.accent}26`, backgroundColor: '#FFFFFF' }}
               aria-label={routine.title}
             >
               <header className="pictogramas-routine-head">
-                <span className="pictogramas-routine-badge" style={{ backgroundColor: routine.bg, color: routine.accent }}>
+                <span
+                  className="pictogramas-routine-badge"
+                  style={{
+                    backgroundColor: `${routine.accent}1F`,
+                    border: `1px solid ${routine.accent}55`,
+                    color: routine.accent,
+                  }}
+                >
                   {routine.title}
                 </span>
-                <p>{routine.description}</p>
+                <p style={{ color: routine.accent }}>{routine.description}</p>
               </header>
               <ol className="pictogramas-steps">
-                {routine.steps.map((step, index) => {
+                {[...new Map(routine.steps.map((step) => [step.label, step])).values()].map((step, index) => {
                   const mulberry = step.mulberry ? getMulberryPictogram(step.mulberry) : null;
                   const preset = mulberry ? null : (PICTOGRAM_PRESETS[step.pictograma] || PICTOGRAM_PRESETS.general);
                   const StepIcon = preset ? preset.icon : null;
                   return (
-                    <li key={`${routine.id}-${index}`} className="pictogramas-step">
+                    <li
+                      key={`${routine.id}-${index}`}
+                      className="pictogramas-step"
+                      style={{ backgroundColor: '#FFFFFF', borderColor: '#E2E8F0' }}
+                    >
                       <span
                         className="pictogramas-step-icon"
-                        style={mulberry
-                          ? { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', color: '#0F172A' }
-                          : { backgroundColor: preset.bg, borderColor: preset.border, color: preset.color }}
+                        style={{ backgroundColor: '#FFFFFF', borderColor: mulberry ? '#E2E8F0' : preset.border, color: mulberry || step.pictograma === 'pendiente' ? '#94A3B8' : preset.color }}
                         aria-hidden="true"
                       >
                         {mulberry ? (
                           <img className="pictogramas-step-img" src={mulberry.src} alt="" />
                         ) : (
-                          <StepIcon size={22} strokeWidth={1.8} />
+                          <StepIcon size={step.pictograma === 'pendiente' ? 24 : 22} strokeWidth={step.pictograma === 'pendiente' ? 1.75 : 1.8} />
                         )}
                       </span>
                       <span className="pictogramas-step-label">

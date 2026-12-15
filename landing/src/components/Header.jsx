@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { APP_URL } from '../config/appUrl.js'
+import {
+  IconoComunidad,
+  IconoHerramientasEstrategias,
+  IconoInfo,
+  IconoInicio,
+  IconoResenas,
+} from './AppIcons'
 
 const links = [
-  { href: '#inicio', label: 'Inicio' },
-  { href: '#que-es', label: 'Conocé AutiSi' },
-  { href: '#funciones', label: 'Funcionalidades' },
-  { href: '#comunidad', label: 'Sobre nosotros' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '#inicio', label: 'Inicio', icon: IconoInicio },
+  { href: '#que-es', label: 'Conocé AutiSi', icon: IconoInfo },
+  { href: '#funciones', label: 'Funcionalidades', icon: IconoHerramientasEstrategias },
+  { href: '#comunidad', label: 'Sobre nosotros', icon: IconoComunidad },
+  { href: '#contacto', label: 'Contacto', icon: IconoResenas },
 ]
 
 const Header = () => {
@@ -45,8 +52,10 @@ const Header = () => {
           </button>
 
           <div id="primary-navigation" className={`nav-links${isOpen ? ' is-open' : ''}`}>
-            {links.map((link) => (
-              <a key={link.href} href={link.href} onClick={closeMenu}>{link.label}</a>
+            {links.map(({ href, label, icon: Icon }) => (
+              <a key={href} href={href} onClick={closeMenu}>
+                <Icon size={18} className="nav-item-icon" />{label}
+              </a>
             ))}
             <a className="nav-cta" href={APP_URL} onClick={closeMenu}>
               Ingresar <ArrowUpRight size={16} aria-hidden="true" />

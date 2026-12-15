@@ -1,7 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { Menu, X, Home, MapPin, Users, BookOpen, CheckSquare, MessageCircle, MessagesSquare, Mail, User, UserPlus, Info, LayoutDashboard, Lightbulb, Bell, Shapes, Settings } from "lucide-react";
+import { X, BookOpen, MessageCircle, MessagesSquare, Mail, UserPlus, LayoutDashboard, Shapes, Settings } from "lucide-react";
 import AutisiPlusIcon from "./AutisiPlusIcon.jsx";
+import {
+  IconoInicio,
+  IconoMapa,
+  IconoComunidad,
+  IconoInfo,
+  IconoTecnicas,
+  IconoChecklist,
+  IconoNotis,
+  IconoPerfil,
+  IconoFamiiaComunidad,
+  IconoProfesionales,
+  IconoMenu,
+} from "./AppIcons.jsx";
 import logo from "../assets/logo-horizontal.png";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getTipoUsuario } from "../utils/userRoles.js";
@@ -92,7 +105,7 @@ const Navbar = () => {
           {user ? (
             <>
               <NavLink to="/notificaciones" className="nav-link" aria-label="Notificaciones">
-                <Bell size={18} aria-hidden="true" />
+                <IconoNotis size={18} aria-hidden="true" />
                 <span>Notificaciones</span>
               </NavLink>
               <NavLink to="/perfil" className="nav-link" aria-label="Mi perfil">
@@ -113,7 +126,7 @@ const Navbar = () => {
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-navigation"
         >
-          {mobileMenuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
+          {mobileMenuOpen ? <X size={24} aria-hidden="true" /> : <IconoMenu size={24} aria-hidden="true" />}
         </button>
         {user && (
           <Link
@@ -154,33 +167,33 @@ const Navbar = () => {
             </NavLink>
           )}
           <NavLink to="/" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Inicio">
-            <Home size={20} aria-hidden="true" />
+            <IconoInicio size={20} aria-hidden="true" />
             <span>Inicio</span>
           </NavLink>
           {isParent && (
             <NavLink to="/mi-familia" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Mi familia">
-              <Users size={20} aria-hidden="true" />
+              <IconoFamiiaComunidad size={20} aria-hidden="true" />
               <span>Mi familia</span>
             </NavLink>
           )}
           <NavLink to="/mapa" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Mapa de lugares">
-            <MapPin size={20} aria-hidden="true" />
+            <IconoMapa size={20} aria-hidden="true" />
             <span>Mapa</span>
           </NavLink>
           <NavLink to="/comunidad" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Comunidad">
-            <MessageCircle size={20} aria-hidden="true" />
+            <IconoComunidad size={20} aria-hidden="true" />
             <span>Comunidad</span>
           </NavLink>
           {!isLocal && <NavLink to="/informacion-autismo" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Información sobre autismo">
-            <Info size={20} aria-hidden="true" />
+            <IconoInfo size={20} aria-hidden="true" />
             <span>Información</span>
           </NavLink>}
           {isLocal && <NavLink to="/establecimiento-inclusivo" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Guía para establecimientos">
-            <Info size={20} aria-hidden="true" />
+            <IconoInfo size={20} aria-hidden="true" />
             <span>Guía de accesibilidad</span>
           </NavLink>}
           {isLocal && <NavLink to="/mis-lugares-propuestos" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Mis lugares propuestos">
-            <MapPin size={20} aria-hidden="true" />
+            <IconoMapa size={20} aria-hidden="true" />
             <span>Mis lugares propuestos</span>
           </NavLink>}
           {!isLocal && <NavLink to="/pictogramas" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Pictogramas">
@@ -188,7 +201,7 @@ const Navbar = () => {
             <span>Pictogramas</span>
           </NavLink>}
           {!isLocal && <NavLink to="/tecnicas" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Técnicas de autorregulación">
-            <Lightbulb size={20} aria-hidden="true" />
+            <IconoTecnicas size={20} aria-hidden="true" />
             <span>Técnicas</span>
           </NavLink>}
           {!isLocal && <NavLink to="/autisi-plus" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="AutiSi Plus">
@@ -197,21 +210,21 @@ const Navbar = () => {
           </NavLink>}
           <div className="mobile-drawer-divider" role="separator" />
           {!isLocal && <NavLink to="/checklist" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Checklist personalizado">
-            <CheckSquare size={20} aria-hidden="true" />
+            <IconoChecklist size={20} aria-hidden="true" />
             <span>Checklist</span>
           </NavLink>}
           {!isLocal && <NavLink to="/profesionales" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Profesionales">
-            <Users size={20} aria-hidden="true" />
+            <IconoProfesionales size={20} aria-hidden="true" />
             <span>Profesionales</span>
           </NavLink>}
           {user ? (
             <>
               {isLocal && <NavLink to="/notificaciones" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Notificaciones">
-                <Bell size={20} aria-hidden="true" />
+                <IconoNotis size={20} aria-hidden="true" />
                 <span>Notificaciones</span>
               </NavLink>}
               <NavLink to="/perfil" className="nav-link mobile-nav-item" onClick={() => setMobileMenuOpen(false)} aria-label="Mi perfil">
-                <User size={20} aria-hidden="true" />
+                <IconoPerfil size={20} aria-hidden="true" />
                 <span>Perfil</span>
               </NavLink>
             </>

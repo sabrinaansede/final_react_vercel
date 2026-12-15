@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import { ArrowLeft, CalendarDays, HeartPulse, LoaderCircle, MapPin, MoreVertical, Plus, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarDays, HeartPulse, LoaderCircle, MapPin, MoreVertical, Plus, ShieldCheck } from 'lucide-react';
+import { IconoPerfil } from '../components/AppIcons.jsx';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getTipoUsuario } from '../utils/userRoles.js';
@@ -120,7 +121,7 @@ const AcompanamientoFamiliar = () => {
 
             <section className="companion-section" aria-labelledby="companion-profile-title">
               <div className="companion-section-heading"><span>Información disponible</span><h2 id="companion-profile-title">Perfil</h2></div>
-              <article className="companion-profile-card"><span className="companion-profile-avatar"><UserRound size={24} /></span><div><span>Cuenta Persona</span><strong>{profile.persona.nombre}</strong></div><span className="companion-status-pill">Vínculo activo</span></article>
+              <article className="companion-profile-card"><span className="companion-profile-avatar"><IconoPerfil size={24} /></span><div><span>Cuenta Persona</span><strong>{profile.persona.nombre}</strong></div><span className="companion-status-pill">Vínculo activo</span></article>
             </section>
 
             <section className="companion-section" aria-labelledby="companion-emotions-title">

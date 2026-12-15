@@ -1,34 +1,36 @@
 /**
- * Compañero flotante de Auti - solo mobile (<= 768px)
- * Fijo abajo a la derecha, sobre la barra de navegación inferior.
+ * Compañero flotante de Auti - esquina inferior derecha en todas las vistas.
+ * - PC (> 768px): fixed right 20px / bottom 20px, mascota ~116px.
+ * - Mobile (<= 768px): fixed right 14px / bottom ~84px (sobre la barra inferior),
+ *   mascota ~100px (~84px en <= 380px).
  */
 
 .auti-float-companion {
   display: none;
 }
 
-@media (max-width: 768px) {
+/* ── PC / escritorio ─────────────────────────────────────────── */
+@media (min-width: 769px) {
   .auti-float-companion {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 8px;
     position: fixed;
-    right: 14px;
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    right: 20px;
+    bottom: 20px;
     z-index: 20;
     pointer-events: none;
   }
 
-  /* La burbuja solo muestra texto + cierre; no bloquea toques fuera de la × */
   .auti-float-companion__bubble {
     margin: 0;
-    max-width: 210px;
-    min-height: 40px;
+    max-width: 240px;
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 10px 8px 12px;
+    padding: 8px 12px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
@@ -41,7 +43,7 @@
     flex: 1;
     min-width: 0;
     color: #475569;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.4;
     text-align: left;
   }
@@ -74,7 +76,83 @@
 
   .auti-float-companion__mascot {
     display: block;
-    height: 104px;
+    height: 116px;
+    width: auto;
+    flex-shrink: 0;
+    background: transparent;
+    overflow: visible;
+  }
+}
+
+/* ── Mobile (<= 768px) ───────────────────────────────────────── */
+@media (max-width: 768px) {
+  .auti-float-companion {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    position: fixed;
+    right: 14px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  /* La burbuja solo muestra texto + cierre; no bloquea toques fuera de la × */
+  .auti-float-companion__bubble {
+    margin: 0;
+    max-width: 185px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    pointer-events: none;
+  }
+
+  .auti-float-companion__bubble-text {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    color: #475569;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    text-align: left;
+  }
+
+  .auti-float-companion__close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #647C99;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .auti-float-companion__close:hover {
+    background: rgba(186, 230, 253, 0.5);
+    color: #475569;
+  }
+
+  .auti-float-companion__close:focus-visible {
+    outline: 2px solid #43A1F2;
+    outline-offset: 2px;
+  }
+
+  .auti-float-companion__mascot {
+    display: block;
+    height: 100px;
     width: auto;
     flex-shrink: 0;
     background: transparent;
@@ -84,15 +162,16 @@
 
 @media (max-width: 380px) {
   .auti-float-companion__bubble {
-    max-width: 180px;
-    padding: 7px 8px 7px 10px;
+    max-width: 160px;
+    padding: 6px 8px;
+    min-height: 36px;
   }
 
   .auti-float-companion__bubble-text {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
   }
 
   .auti-float-companion__mascot {
-    height: 88px;
+    height: 84px;
   }
 }

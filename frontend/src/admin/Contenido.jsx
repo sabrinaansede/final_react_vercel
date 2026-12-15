@@ -1,17 +1,28 @@
 import React, { useState, useEffect } from 'react';
-import { Search, FileText, Edit, Trash2, X, Info, Book, Heart, Brain, Star, Lightbulb, Plus, Trash } from 'lucide-react';
+import { HelpCircle, GraduationCap } from 'lucide-react';
+import { IconoBuscar, IconoRecursos, IconoEditar, IconoEliminar, IconoCerrar, IconoInfo, IconoLibro, IconoCorazon, IconoCerebro, IconoEstrella, IconoIdea, IconoMas, IconoComprension, IconoAcompanamiento, IconoFamiiaComunidad, IconoHerramientasEstrategias, IconoComunidadExperiencias } from '../components/AppIcons.jsx';
 import AdminPageLayout from './AdminPageLayout.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
 const ICON_OPTIONS = [
-  { name: 'Info', label: 'Información', component: Info },
-  { name: 'Book', label: 'Libro', component: Book },
-  { name: 'Heart', label: 'Salud', component: Heart },
-  { name: 'Brain', label: 'Desarrollo', component: Brain },
-  { name: 'Star', label: 'Destacado', component: Star },
-  { name: 'Lightbulb', label: 'Consejo', component: Lightbulb },
+  { name: 'Info', label: 'Información', component: IconoInfo },
+  { name: 'Book', label: 'Libro', component: IconoLibro },
+  { name: 'Heart', label: 'Salud', component: IconoCorazon },
+  { name: 'Brain', label: 'Desarrollo', component: IconoCerebro },
+  { name: 'Star', label: 'Destacado', component: IconoEstrella },
+  { name: 'Lightbulb', label: 'Consejo', component: IconoIdea },
+  { name: 'Ayuda', label: '¿Qué es?', component: HelpCircle },
+  { name: 'Comprension', label: 'Comprensión', component: IconoComprension },
+  { name: 'IconoAcompanamiento', label: 'Cómo acompañar', legacyNames: ['Acompanamiento'], component: IconoAcompanamiento },
+  { name: 'Familias', label: 'Familias', component: IconoFamiiaComunidad },
+  { name: 'Escuela', label: 'Escuela', component: GraduationCap },
+  { name: 'Herramientas', label: 'Herramientas', component: IconoHerramientasEstrategias },
+  { name: 'ComunidadExperiencias', label: 'Comunidad', component: IconoComunidadExperiencias },
 ];
+
+const findIconOption = (iconName) =>
+  ICON_OPTIONS.find((i) => i.name === iconName || i.legacyNames?.includes(iconName));
 
 const AdminContenido = () => {
   const [articulos, setArticulos] = useState([]);
@@ -149,13 +160,13 @@ const AdminContenido = () => {
         title="Gestión de Contenido"
         description="Administra los artículos del centro de información"
         actionButton={(
-          <button onClick={openNewForm} className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors">
+          <button onClick={openNewForm} className="admin-btn admin-btn--primary admin-btn--sm">
             Crear Artículo
           </button>
         )}
       >
-        <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-gray-200 bg-white">
-          <div className="w-8 h-8 rounded-full border-3 border-gray-200 border-t-[#43A1F2] animate-spin" />
+        <div className="admin-loading">
+          <div className="admin-spinner" />
         </div>
       </AdminPageLayout>
     );
@@ -168,64 +179,65 @@ const AdminContenido = () => {
       actionButton={
         <button 
           onClick={openNewForm}
-          className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors"
+          className="admin-btn admin-btn--primary admin-btn--sm"
         >
           Crear Artículo
         </button>
       }
     >
-      <div className="space-y-8">
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="admin-content__search-row flex gap-4">
-            <div className="admin-content__search-field flex-1 relative">
-              <Search className="admin-content__search-icon absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} aria-hidden="true" />
-              <input
-                type="text"
-                placeholder="Buscar artículos..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="admin-content__search-input w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
-              />
+      <div className="admin-content">
+        <div className="admin-card">
+          <div className="admin-card__body">
+            <div className="admin-content__search-row">
+              <div className="admin-content__search-field">
+                <IconoBuscar className="admin-content__search-icon" size={20} aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder="Buscar artículos..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="admin-content__search-input"
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {showForm && (
-          <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
+          <div className="admin-card">
+            <div className="admin-card__header admin-card__header--tinted">
+              <div className="admin-card__heading">
+                <span className="admin-icon-tile admin-icon-tile--gradient"><IconoRecursos size={20} /></span>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">
+                  <h3 className="admin-card__title">
                     {editingArticulo ? 'Editar Artículo' : 'Nuevo Artículo'}
                   </h3>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="admin-card__subtitle">
                     {editingArticulo ? 'Actualiza la información del artículo' : 'Completa los datos para agregar un nuevo artículo'}
                   </p>
                 </div>
-                <button onClick={closeForm} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                  <X size={20} className="text-gray-500" />
-                </button>
               </div>
+              <button onClick={closeForm} className="admin-icon-btn" aria-label="Cerrar formulario">
+                <IconoCerrar size={20} />
+              </button>
             </div>
-            <div className="p-6">
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="admin-card__body admin-card__body--roomy">
+              <form onSubmit={handleSubmit} className="admin-form">
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="admin-grid-fields">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">ID</label>
+                    <label className="admin-field-label">ID</label>
                     <input
                       name="id"
                       defaultValue={editingArticulo?.id}
                       required
-                      className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Ícono</label>
+                    <label className="admin-field-label">Ícono</label>
                     <select
                       name="icon"
-                      defaultValue={editingArticulo?.icon || 'Info'}
-                      className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                      defaultValue={editingArticulo ? (findIconOption(editingArticulo.icon)?.name || 'IconoInfo') : 'IconoInfo'}
                     >
                       {ICON_OPTIONS.map((icon) => (
                         <option key={icon.name} value={icon.name}>{icon.label}</option>
@@ -235,114 +247,110 @@ const AdminContenido = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Título</label>
+                  <label className="admin-field-label">Título</label>
                   <input
                     name="title"
                     defaultValue={editingArticulo?.title}
                     required
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Introducción</label>
+                  <label className="admin-field-label">Introducción</label>
                   <textarea
                     name="intro"
                     defaultValue={editingArticulo?.intro}
                     rows="3"
                     required
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Destacado</label>
+                  <label className="admin-field-label">Destacado</label>
                   <input
                     name="highlight"
                     defaultValue={editingArticulo?.highlight}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Artículos relacionados (IDs separados por coma)</label>
+                  <label className="admin-field-label">Artículos relacionados (IDs separados por coma)</label>
                   <input
                     name="related"
                     defaultValue={editingArticulo?.related?.join(', ')}
                     placeholder="que-es-autismo, mitos-realidades"
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
 
-                <div className="border-t border-gray-200 pt-6">
-                  <div className="flex items-center justify-between mb-4">
+                <div className="admin-form-section">
+                  <div className="admin-record__title-row">
                     <div>
-                      <h4 className="text-sm font-semibold text-gray-900">Secciones del artículo</h4>
-                      <p className="text-xs text-gray-500 mt-0.5">Cada sección tiene un título, un texto opcional y una lista de puntos (uno por línea).</p>
+                      <h4 className="admin-section-title">Secciones del artículo</h4>
+                      <p className="admin-help">Cada sección tiene un título, un texto opcional y una lista de puntos (uno por línea).</p>
                     </div>
                     <button
                       type="button"
                       onClick={addSection}
-                      className="flex items-center gap-1.5 px-3 py-1.5 border border-[#43A1F2] text-[#43A1F2] rounded-lg text-sm font-medium hover:bg-[#EAF4FC] transition-colors"
+                      className="admin-btn admin-btn--outline admin-btn--sm"
                     >
-                      <Plus size={16} /> Agregar sección
+                      <IconoMas size={16} /> Agregar sección
                     </button>
                   </div>
-                  <div className="space-y-4">
+                  <div className="admin-stack">
                     {sections.map((section, index) => (
-                      <div key={index} className="border border-gray-200 rounded-xl p-4 space-y-3 bg-gray-50/50">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Sección {index + 1}</span>
+                      <div key={index} className="admin-section-block">
+                        <div className="admin-record__title-row">
+                          <span className="admin-section-tag">Sección {index + 1}</span>
                           <button
                             type="button"
                             onClick={() => removeSection(index)}
-                            className="p-1.5 hover:bg-red-50 rounded-lg transition-colors"
+                            className="admin-icon-btn admin-icon-btn--danger"
                             title="Eliminar sección"
+                            aria-label="Eliminar sección"
                           >
-                            <Trash size={15} className="text-red-500" />
+                            <IconoEliminar size={15} />
                           </button>
                         </div>
                         <input
                           value={section.title}
                           onChange={(e) => updateSection(index, 'title', e.target.value)}
                           placeholder="Título de la sección"
-                          className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                         />
                         <textarea
                           value={section.text}
                           onChange={(e) => updateSection(index, 'text', e.target.value)}
                           placeholder="Texto de la sección (opcional)"
                           rows="2"
-                          className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                          className="admin-no-resize"
                         />
                         <textarea
                           value={section.list}
                           onChange={(e) => updateSection(index, 'list', e.target.value)}
                           placeholder="Lista de puntos (uno por línea, opcional)"
                           rows="3"
-                          className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
+                          className="admin-no-resize"
                         />
                       </div>
                     ))}
                     {sections.length === 0 && (
-                      <p className="text-sm text-gray-400 text-center py-4 border border-dashed border-gray-200 rounded-xl">
+                      <p className="admin-empty-note">
                         Este artículo no tiene secciones todavía.
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                <div className="admin-form-footer admin-form-footer--spacious">
                   <button
                     type="button"
                     onClick={closeForm}
-                    className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                    className="admin-btn admin-btn--ghost"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-2 bg-[#43A1F2] text-white rounded-full text-sm font-medium hover:bg-[#2E7BB8] transition-colors"
+                    className="admin-btn admin-btn--primary"
                   >
                     {editingArticulo ? 'Actualizar' : 'Guardar'}
                   </button>
@@ -352,54 +360,56 @@ const AdminContenido = () => {
           </div>
         )}
 
-        <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="p-6 border-b border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900">Listado de Artículos</h3>
-            <p className="text-sm text-gray-500 mt-1">{filteredArticulos.length} artículos registrados</p>
+        <div className="admin-card">
+          <div className="admin-card__header">
+            <h3 className="admin-card__title">Listado de Artículos</h3>
+            <p className="admin-card__subtitle">{filteredArticulos.length} artículos registrados</p>
           </div>
-          <div className="divide-y divide-gray-200">
+          <div>
             {filteredArticulos.map((articulo) => {
-              const IconComponent = ICON_OPTIONS.find(i => i.name === articulo.icon)?.component || FileText;
+              const IconComponent = findIconOption(articulo.icon)?.component || IconoRecursos;
               return (
-                <div key={articulo.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#43A1F2] to-[#2E7BB8] flex items-center justify-center text-white flex-shrink-0">
-                        <IconComponent size={24} />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-base font-semibold text-gray-900 mb-2">{articulo.title}</h4>
-                        <p className="text-sm text-gray-600 line-clamp-2">{articulo.intro}</p>
-                        {articulo.highlight && (
-                          <p className="text-sm text-[#43A1F2] font-medium mt-2">{articulo.highlight}</p>
-                        )}
-                      </div>
+                <div key={articulo.id} className="admin-content__article-row">
+                  <div className="admin-content__article-main">
+                    <span className="admin-icon-tile admin-icon-tile--md admin-content__article-icon">
+                      <IconComponent size={22} aria-hidden="true" />
+                    </span>
+                    <div className="admin-content__article-body">
+                      <h4 className="admin-item-title admin-content__article-title">{articulo.title}</h4>
+                      <p className="admin-record__desc">{articulo.intro}</p>
+                      {articulo.highlight && (
+                        <p className="admin-content__article-highlight">{articulo.highlight}</p>
+                      )}
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEdit(articulo)}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                        title="Editar"
-                      >
-                        <Edit size={18} className="text-gray-600" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(articulo._id)}
-                        className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Eliminar"
-                      >
-                        <Trash2 size={18} className="text-red-600" />
-                      </button>
-                    </div>
+                  </div>
+                  <div className="admin-content__article-actions">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(articulo)}
+                      className="admin-content__article-action"
+                      title="Editar"
+                      aria-label="Editar artículo"
+                    >
+                      <IconoEditar size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(articulo._id)}
+                      className="admin-content__article-action admin-content__article-action--danger"
+                      title="Eliminar"
+                      aria-label="Eliminar artículo"
+                    >
+                      <IconoEliminar size={18} />
+                    </button>
                   </div>
                 </div>
               );
             })}
           </div>
           {filteredArticulos.length === 0 && (
-            <div className="text-center py-12">
-              <FileText size={48} className="mx-auto text-gray-300 mb-4" />
-              <p className="text-gray-500">No se encontraron artículos</p>
+            <div className="admin-empty">
+              <IconoRecursos size={48} className="admin-empty__icon" />
+              <p>No se encontraron artículos</p>
             </div>
           )}
         </div>

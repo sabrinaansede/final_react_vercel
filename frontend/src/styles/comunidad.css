@@ -564,6 +564,14 @@
   gap: 12px;
 }
 
+.comunidad-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
 .comunidad-post-avatar {
   display: flex;
   align-items: center;
@@ -787,20 +795,23 @@
   color: #19365B;
 }
 
-.comunidad-action-btn.liked {
-  color: #ec7054;
+.comunidad-action-btn.liked,
+.comunidad-action-btn.saved {
+  background-color: transparent;
 }
 
 .comunidad-action-btn.liked svg {
+  color: #ec7054;
   fill: #ec7054;
 }
 
-.comunidad-action-btn.saved {
-  color: #7d1b58;
+.comunidad-action-btn.saved svg {
+  color: #43A1F2;
+  fill: #43A1F2;
 }
 
-.comunidad-action-btn.saved svg {
-  fill: #7d1b58;
+.comunidad-action-btn.is-comments-open svg {
+  color: #43A1F2;
 }
 
 .comunidad-comments-section {
@@ -1959,7 +1970,75 @@
 .comunidad-profile-primary:disabled { opacity: .65; cursor: wait; }
 
 .comunidad-profile-edit-form { display: grid; gap: 9px; }
+.comunidad-profile-edit-form h1 {
+  margin: 0 0 2px;
+  color: #19365b;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
 .comunidad-profile-edit-form label { color: #334155; font-size: 14px; font-weight: 600; }
+
+.comunidad-profile-photo-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.comunidad-profile-photo-preview {
+  display: grid;
+  flex: 0 0 64px;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.comunidad-profile-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+.comunidad-profile-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comunidad-profile-photo-input { display: none; }
+
+.comunidad-profile-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+
+.comunidad-profile-photo-btn:hover:not(:disabled) {
+  border-color: #43a1f2;
+  color: #2e7bb8;
+}
+
+.comunidad-profile-photo-btn--danger:hover:not(:disabled) {
+  border-color: #fca5a5;
+  color: #b42318;
+}
+
+.comunidad-profile-photo-btn:disabled { opacity: .6; cursor: default; }
 
 .comunidad-profile-edit-form input {
   width: 100%;
@@ -2249,14 +2328,7 @@
   color: #2E7BB8;
 }
 
-/* Guardar: celeste en vez de magenta */
-.comunidad-action-btn.saved {
-  color: #43A1F2;
-}
-
-.comunidad-action-btn.saved svg {
-  fill: #43A1F2;
-}
+/* Guardar: ícono relleno celeste */
 
 /* Botón flotante Nueva publicación */
 .comunidad-fab {
@@ -2365,8 +2437,8 @@
   line-height: 1.4;
 }
 .comunidad-action-btn.liked .comunidad-action-count {
-  color: #ec7054;
-  background: rgba(236, 112, 84, .12);
+  color: #64748B;
+  background: #f1f5f9;
 }
 @media (max-width: 768px) {
   .comunidad-action-count {

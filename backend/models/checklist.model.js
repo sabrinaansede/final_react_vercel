@@ -17,7 +17,7 @@ const checklistSchema = new Schema({
   },
   categoria: {
     type: String,
-    enum: ["casa", "escuela", "comunidad", "personal", "trabajo", "salud", "hobbies", "compras"],
+    enum: ["casa", "escuela", "comunidad", "personal", "trabajo", "salud", "hobbies", "compras", "sensorial", "comunicacion", "transiciones", "familia", "calma"],
     default: "personal",
   },
   esPlantilla: {

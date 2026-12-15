@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import axios from "axios";
-import { Heart, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { IconoEmociones } from "../components/AppIcons.jsx";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
@@ -108,7 +109,7 @@ const HistorialEmociones = () => {
                   {grupo.items.map((registro) => (
                     <div key={registro._id} className="activity-item">
                       <div className="activity-icon">
-                        <Heart size={18} />
+                        <IconoEmociones size={18} />
                       </div>
                       <div className="activity-details">
                         <p className="activity-message">{registro.emocion}</p>

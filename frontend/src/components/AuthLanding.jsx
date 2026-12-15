@@ -3,7 +3,7 @@ import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import logo from "../assets/logo-horizontal.png";
-import communityIllustration from "../assets/autismo/comunidad.png";
+import communityIllustration from "../assets/autismo.png";
 import { Eye, EyeOff, Check } from "lucide-react";
 import { PERFILES_ONBOARDING } from "../utils/userRoles.js";
 import "./AuthLanding.css";
@@ -44,6 +44,9 @@ const AuthLanding = ({ initialTab = "login" }) => {
   };
 
   const continuarDespuesDelRegistro = (tipoUsuario) => {
+    try {
+      sessionStorage.setItem('autiJustRegistered', '1');
+    } catch {}
     const nextRoute = tipoUsuario === 'padre' ? '/' : '/onboarding/preferences';
     setTimeout(() => navigate(nextRoute, { replace: true }), 500);
   };
@@ -178,9 +181,6 @@ const AuthLanding = ({ initialTab = "login" }) => {
               alt="AutiSi Logo"
               className="auth-header-logo"
             />
-            <p className="auth-header-subtitle">
-              Tu calma, a tu manera
-            </p>
             <h1 className="auth-header-title">
               {activeTab === "registro" ? "Crear tu cuenta" : "Iniciar sesión"}
             </h1>

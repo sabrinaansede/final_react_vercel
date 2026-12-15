@@ -3,15 +3,8 @@ import { X } from 'lucide-react';
 import AutiMascotSvg from './AutiMascotSvg';
 import './AutiSideBubbleBanner.css';
 
-/**
- * Estados del acompañante basados en la interacción con la checklist
- */
 export type AutiChecklistState = 'idle' | 'completed' | 'completed-all' | 'unchecked';
 
-/**
- * Ilustraciones de Auti disponibles
- * Archivos en src/assets/auti/ resueltos con import.meta.glob (Vite)
- */
 export const AUTI_ILLUSTRATIONS = {
   estatico: {
     file: 'estatico.png',
@@ -48,10 +41,6 @@ export const AUTI_ILLUSTRATIONS = {
 
 export type AutiIllustrationKey = keyof typeof AUTI_ILLUSTRATIONS;
 
-// Resolución de ilustraciones vía Vite: los archivos viven en src/assets/auti/
-// y se importan como módulos para que el bundler emita las URLs correctas.
-// Si un archivo todavía no está en el proyecto, se usa el fallback (si existe)
-// o se muestra el placeholder.
 const illustrationModules = import.meta.glob('../assets/auti/*.{jpeg,jpg,png,webp}', {
   eager: true,
   import: 'default',
@@ -66,9 +55,6 @@ const resolveIllustrationSrc = (file?: string, fallbackFile?: string): string =>
   return '';
 };
 
-/**
- * Mensajes del acompañante según el estado del checklist
- */
 export const AUTI_CHECKLIST_MESSAGES: Record<AutiChecklistState, { illustration: AutiIllustrationKey; message: string }> = {
   idle: {
     illustration: 'estatico',
@@ -99,27 +85,12 @@ interface AutiSideBubbleBannerProps {
   message?: string;
   /** Callback cuando se oculta el banner */
   onHide?: () => void;
-  /** Si es true, muestra el botón de ocultar */
   showHide?: boolean;
-  /** Clases CSS adicionales */
   className?: string;
 }
-
-/**
- * Banner lateral con burbuja de diálogo de Auti
- * 
- * Características:
- * - Ilustración de Auti a la izquierda con sombra base
- * - Burbuja de diálogo a la derecha con punta apuntando hacia el personaje
- * - Control discreto: solo botón para ocultar
- * - Responsive: desktop/tablet en fila, mobile apilado
- * - Actualizaciones in-place al interactuar con el checklist
- * - Sin temporizadores automáticos, animaciones continuas, popups, modales ni overlays bloqueantes
- * - Accesibilidad: role="status", aria-live="polite"
- */
 export const AutiSideBubbleBanner: React.FC<AutiSideBubbleBannerProps> = ({
   checklistState = 'idle',
-  illustrationSrc: customIllustrationSrc,
+  illustrationSrc: customIllustrationSrc,       
   illustrationAlt: customIllustrationAlt,
   message: customMessage,
   onHide,
@@ -135,7 +106,6 @@ export const AutiSideBubbleBanner: React.FC<AutiSideBubbleBannerProps> = ({
   const illustrationAlt = customIllustrationAlt || illustration.alt;
   const currentMessage = customMessage || stateConfig.message;
 
-  // Ocultar el banner
   const handleHide = useCallback(() => {
     setIsVisible(false);
     if (onHide) {
@@ -149,22 +119,19 @@ export const AutiSideBubbleBanner: React.FC<AutiSideBubbleBannerProps> = ({
 
   return (
     <div className={`auti-side-bubble-banner auti-side-bubble-banner--${checklistState} ${className}`}>
-      {/* Ilustración de Auti de pie, sin recuadro ni fondo */}
-      <div className="auti-side-bubble-banner__illustration">
+      <div className="auti-side-bubble-banner__illustration"> 
         {illustrationSrc && (
           <AutiMascotSvg
             src={illustrationSrc}
             alt={illustrationAlt}
             className="auti-side-bubble-banner__illustration-img"
             onError={(e) => {
-              // Fallback si la imagen no carga - ocultar el elemento
               (e.target as HTMLImageElement).style.display = 'none';
             }}
           />
         )}
       </div>
 
-      {/* Burbuja de diálogo */}
       <div className="auti-side-bubble-banner__bubble">
         <div className="auti-side-bubble-banner__bubble-inner">
           <p
@@ -175,8 +142,7 @@ export const AutiSideBubbleBanner: React.FC<AutiSideBubbleBannerProps> = ({
             {currentMessage}
           </p>
         </div>
-        
-        {/* Controles del banner - solo botón para ocultar */}
+      
         {showHide && (
           <div className="auti-side-bubble-banner__controls">
             <button

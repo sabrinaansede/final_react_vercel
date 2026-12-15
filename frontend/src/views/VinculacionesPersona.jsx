@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { Check, Clock3, Copy, Link2, LoaderCircle, RefreshCw, ShieldCheck, X } from 'lucide-react';
+import { Check, Clock3, Copy, LoaderCircle, ShieldCheck, X } from 'lucide-react';
+import { IconoActualizar, IconoVinculosFamiliares } from '../components/AppIcons.jsx';
 import './VinculacionesPersona.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com';
@@ -97,15 +98,15 @@ const VinculacionesPersona = ({ token }) => {
   return (
     <section className="link-person-page" aria-labelledby="link-person-title">
       <div className="link-person-heading">
-        <span className="link-person-icon"><Link2 size={22} aria-hidden="true" /></span>
+        <span className="link-person-icon"><IconoVinculosFamiliares size={22} aria-hidden="true" /></span>
         <div><span className="link-person-eyebrow">Acompañamiento autorizado</span><h2 id="link-person-title">Vínculos familiares</h2><p>Vos decidís qué solicitudes aceptar y podés finalizar un vínculo cuando quieras.</p></div>
-        <button type="button" className="link-person-refresh" onClick={loadData} disabled={loading} aria-label="Actualizar solicitudes y vínculos"><RefreshCw size={17} />Actualizar</button>
+        <button type="button" className="link-person-refresh" onClick={loadData} disabled={loading} aria-label="Actualizar solicitudes y vínculos"><IconoActualizar size={17} />Actualizar</button>
       </div>
 
       <article className="link-person-invitation">
         <div className="link-person-invitation-copy"><h3>Invitá a un familiar</h3><p>Generá un código temporal. El perfil del familiar debe tener guardado el email de tu cuenta AutiSi para comprobar que corresponde a vos.</p></div>
         <button type="button" className="link-person-primary" onClick={generateInvitation} disabled={busyId === 'invitation'}>
-          {busyId === 'invitation' ? <LoaderCircle className="link-person-spinner" size={17} /> : <Link2 size={17} />}
+          {busyId === 'invitation' ? <LoaderCircle className="link-person-spinner" size={17} /> : <IconoVinculosFamiliares size={17} />}
           {busyId === 'invitation' ? 'Generando…' : 'Generar código'}
         </button>
         {invitation && <div className="link-person-code-wrap"><span className="link-person-code-label"><Clock3 size={15} />Vence {formatDate(invitation.fechaVencimiento)}</span><div className="link-person-code-row"><code>{invitation.codigo}</code><button type="button" onClick={copyInvitation} aria-label="Copiar código de invitación"><Copy size={17} />{copied ? 'Copiado' : 'Copiar'}</button></div><small>Se muestra solo en esta sesión. No se envía ningún email; compartí el código directamente con tu familiar.</small></div>}

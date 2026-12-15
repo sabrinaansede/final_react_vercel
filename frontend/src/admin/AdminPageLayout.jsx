@@ -1,30 +1,30 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity,
-  Bell,
-  Eye,
-  FileText,
-  LogOut,
-  MapPin,
-  Menu,
-  MessageSquare,
-  Stethoscope,
-  Users,
-  X,
-} from 'lucide-react';
+  IconoInicio,
+  IconoRecursos,
+  IconoCerrarSesion,
+  IconoMapa,
+  IconoMenu,
+  IconoComunidad,
+  IconoProfesionales,
+  IconoPerfil,
+  IconoCerrar,
+  IconoNotis,
+} from '../components/AppIcons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import logo from '../assets/logo-horizontal.png';
+import verAutisiIcon from '../assets/iconos/admin/ver.svg';
 import './AdminDashboard.css';
 
 const menuItems = [
-  { id: 'resumen', label: 'Resumen', icon: Activity, path: '/admin' },
-  { id: 'profesionales', label: 'Profesionales', icon: Stethoscope, path: '/admin/profesionales' },
-  { id: 'contenido', label: 'Contenido', icon: FileText, path: '/admin/contenido' },
-  { id: 'notificaciones', label: 'Notificaciones', icon: Bell, path: '/admin/notificaciones' },
-  { id: 'lugares', label: 'Lugares', icon: MapPin, path: '/admin/lugares' },
-  { id: 'comunidad', label: 'Comunidad', icon: MessageSquare, path: '/admin/comunidad' },
-  { id: 'usuarios', label: 'Usuarios', icon: Users, path: '/admin/usuarios' },
+  { id: 'resumen', label: 'Resumen', icon: IconoInicio, path: '/admin' },
+  { id: 'profesionales', label: 'Profesionales', icon: IconoProfesionales, path: '/admin/profesionales' },
+  { id: 'contenido', label: 'Contenido', icon: IconoRecursos, path: '/admin/contenido' },
+  { id: 'notificaciones', label: 'Notificaciones', icon: IconoNotis, path: '/admin/notificaciones' },
+  { id: 'lugares', label: 'Lugares', icon: IconoMapa, path: '/admin/lugares' },
+  { id: 'comunidad', label: 'Comunidad', icon: IconoComunidad, path: '/admin/comunidad' },
+  { id: 'usuarios', label: 'Usuarios', icon: IconoPerfil, path: '/admin/usuarios' },
 ];
 
 const AdminPageLayout = ({ children, title, description, actionButton, mobileTitle, mobileDescription }) => {
@@ -64,7 +64,7 @@ const AdminPageLayout = ({ children, title, description, actionButton, mobileTit
             aria-label="Cerrar menú"
             onClick={() => setSidebarOpen(false)}
           >
-            <X size={19} />
+            <IconoCerrar size={19} />
           </button>
         </div>
 
@@ -92,7 +92,7 @@ const AdminPageLayout = ({ children, title, description, actionButton, mobileTit
             onClick={() => { navigate('/'); setSidebarOpen(false); }}
             className="admin-page-layout__public-link"
           >
-            <Eye size={18} aria-hidden="true" />
+            <img className="admin-page-layout__public-icon" src={verAutisiIcon} alt="" width="18" height="18" aria-hidden="true" />
             <span>Ver AutiSi</span>
           </button>
         </div>
@@ -108,7 +108,7 @@ const AdminPageLayout = ({ children, title, description, actionButton, mobileTit
             </span>
           </div>
           <button type="button" onClick={handleLogout} className="admin-page-layout__logout">
-            <LogOut size={17} aria-hidden="true" />
+            <IconoCerrarSesion size={20} aria-hidden="true" />
             <span>Cerrar sesión</span>
           </button>
         </div>
@@ -123,11 +123,10 @@ const AdminPageLayout = ({ children, title, description, actionButton, mobileTit
               aria-label="Abrir menú"
               onClick={() => setSidebarOpen(true)}
             >
-              <Menu size={19} />
+              <IconoMenu size={24} />
             </button>
-            <div className="admin-page-layout__mobile-brand" aria-label="AutiSi">
-              <span className="admin-page-layout__brand-mark">A</span>
-              <strong>AutiSi</strong>
+            <div className="admin-page-layout__mobile-brand">
+              <img className="admin-page-layout__mobile-logo" src={logo} alt="AutiSi" />
             </div>
             <div className="admin-page-layout__heading admin-page-layout__heading--mobile-hidden">
               <h1>{title}</h1>
@@ -137,10 +136,13 @@ const AdminPageLayout = ({ children, title, description, actionButton, mobileTit
           </div>
         </header>
         <div className="admin-page-layout__content">
-          {(resolvedMobileTitle || resolvedMobileDescription) && (
+          {(resolvedMobileTitle || resolvedMobileDescription || actionButton) && (
             <div className="admin-page-layout__mobile-page-heading">
-              {resolvedMobileTitle && <h1>{resolvedMobileTitle}</h1>}
-              {resolvedMobileDescription && <p>{resolvedMobileDescription}</p>}
+              <div className="admin-page-layout__mobile-heading-text">
+                {resolvedMobileTitle && <h1>{resolvedMobileTitle}</h1>}
+                {resolvedMobileDescription && <p>{resolvedMobileDescription}</p>}
+              </div>
+              {actionButton && <div className="admin-page-layout__mobile-action">{actionButton}</div>}
             </div>
           )}
           {children}

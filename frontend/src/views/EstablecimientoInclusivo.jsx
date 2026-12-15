@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Accessibility, AudioLines, MessageCircle, Signpost, UsersRound } from 'lucide-react';
+import { AudioLines, Signpost, UsersRound } from 'lucide-react';
+import { IconoComunidad, IconoInclusion } from '../components/AppIcons.jsx';
 import teaceptoTimeline from '../assets/icons/lineatiempo_TEA-560x149.jpg';
 import './EstablecimientoInclusivo.css';
 
@@ -17,13 +18,13 @@ const PRACTICES = [
     accent: '#8E7CC0',
   },
   {
-    icon: MessageCircle,
+    icon: IconoComunidad,
     title: 'Comunicá con claridad y paciencia',
     text: 'Usá indicaciones directas, explicá los pasos del servicio y dejá tiempo para responder. Preguntá qué tipo de ayuda sirve, en vez de asumirlo.',
     accent: '#59C2BA',
   },
   {
-    icon: Accessibility,
+    icon: IconoInclusion,
     title: 'Hacé más previsible la experiencia',
     text: 'Si cambia una fila, un espacio o una forma de atención, avisalo con la mayor anticipación posible. Una explicación sencilla puede ayudar a prepararse.',
     accent: '#EC7054',

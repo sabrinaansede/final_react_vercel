@@ -1230,14 +1230,9 @@ body {
   align-items: center;
   gap: 16px;
   padding: 18px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  box-shadow: 0 2px 10px rgba(30, 64, 100, 0.05);
-}
-.profile-family-dashboard .profile-v2-header {
   background: rgba(67, 161, 242, 0.1);
-  border-color: rgba(67, 161, 242, 0.22);
+  border: 1px solid rgba(67, 161, 242, 0.22);
+  border-radius: 20px;
   box-shadow: 0 4px 14px rgba(67, 161, 242, 0.1);
 }
 .profile-v2-avatar {
@@ -1248,7 +1243,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(67, 161, 242, 0.12);
+  background: #ffffff;
   border: 1px solid rgba(67, 161, 242, 0.22);
   color: #2E7BB8;
   font-size: 22px;
@@ -1262,13 +1257,13 @@ body {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #647C99;
+  color: #3D5A80;
 }
 .profile-v2-identity h1 {
   margin: 2px 0 4px;
   font-size: var(--font-size-h1);
   font-weight: 700;
-  color: #0F172A;
+  color: #43A1F2;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -1276,8 +1271,8 @@ body {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(67, 161, 242, 0.12);
-  border: 1px solid rgba(67, 161, 242, 0.22);
+  background: #ffffff;
+  border: 1px solid rgba(67, 161, 242, 0.4);
   color: #2E7BB8;
   font-size: var(--font-size-label);
   font-weight: 600;
@@ -1289,9 +1284,11 @@ body {
   gap: 6px;
   margin: 6px 0 0;
   font-size: var(--font-size-meta);
-  color: #647C99;
+  color: #52657A;
   overflow-wrap: anywhere;
 }
+.profile-v2-email svg,
+.profile-v2-since svg { color: #43A1F2; flex: 0 0 auto; }
 .profile-v2-actions {
   display: flex;
   flex-direction: row;
@@ -1306,15 +1303,15 @@ body {
   height: 38px;
   padding: 0;
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #334155;
+  border: 1px solid rgba(67, 161, 242, 0.22);
+  background: rgba(67, 161, 242, 0.12);
+  color: #43A1F2;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .profile-v2-btn:hover {
   border-color: rgba(67, 161, 242, 0.4);
-  background: rgba(67, 161, 242, 0.08);
+  background: rgba(67, 161, 242, 0.2);
   color: #2E7BB8;
 }
 .profile-v2-btn:focus-visible,
@@ -1336,39 +1333,10 @@ body {
   margin: 0 0 12px;
   font-size: var(--font-size-h2);
   font-weight: 700;
-  color: #0F172A;
+  color: #444443;
 }
 .profile-v2-local-description { margin: 0 0 10px; color: #647C99; font-size: var(--font-size-meta); line-height: 1.5; }
 .profile-v2-local-action { border-radius: 12px; }
-.profile-v2-prefs {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.profile-v2-pref {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: #f8fafc;
-  border: 1px solid #eef2f7;
-}
-.profile-v2-pref-icon {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.profile-v2-pref-copy { display: flex; flex-direction: column; min-width: 0; }
-.profile-v2-pref-copy strong { font-size: var(--font-size-body); font-weight: 600; color: #0F172A; }
-.profile-v2-pref-copy small { font-size: var(--font-size-meta); color: #647C99; }
 
 .profile-v2-activity {
   display: flex;
@@ -1387,7 +1355,7 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-  padding: 12px;
+  padding: 16px 12px 12px;
   border-radius: 16px;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
@@ -1399,7 +1367,7 @@ body {
   border-color: rgba(67, 161, 242, 0.4);
   transform: translateY(-1px);
 }
-.profile-v2-act.is-empty { opacity: 0.65; cursor: default; }
+.profile-v2-act.is-empty { cursor: default; }
 .profile-v2-act-top {
   width: 100%;
   display: flex;
@@ -1414,7 +1382,7 @@ body {
   align-items: center;
   justify-content: center;
 }
-.profile-v2-act-count { font-size: 22px; font-weight: 700; color: #0F172A; }
+.profile-v2-act-count { font-size: 22px; font-weight: 700; color: #43A1F2; }
 .profile-v2-act-title { font-size: var(--font-size-meta); font-weight: 600; color: #334155; }
 .profile-v2-act-last {
   font-size: var(--font-size-label);
@@ -1428,20 +1396,18 @@ body {
   overflow: hidden;
 }
 
-.profile-v2-spaces { margin-top: 20px; }
+.profile-v2-spaces { margin-top: 24px; }
 .profile-v2-section-title {
   margin: 0 0 4px;
   font-size: var(--font-size-h2);
   font-weight: 700;
-  color: #0F172A;
+  color: #444443;
 }
 .profile-v2-group {
-  margin: 14px 0 6px;
+  margin: 16px 0 6px;
   font-size: var(--font-size-label);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: #647C99;
+  font-weight: 600;
+  color: #52657A;
 }
 .profile-v2-list {
   list-style: none;
@@ -1470,7 +1436,7 @@ body {
   flex: 0 0 34px;
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1510,7 +1476,7 @@ body {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 24px;
   padding: 13px;
   border-radius: 14px;
   border: 1px solid #fecaca;
@@ -1533,7 +1499,6 @@ body {
   .profile-v2-header { flex-wrap: wrap; }
   .profile-v2-actions { margin-left: auto; }
   .profile-v2-btn { width: 36px; height: 36px; }
-  .profile-v2-prefs { grid-template-columns: 1fr; }
 }
 
 /* =============================
@@ -1564,11 +1529,15 @@ body {
 
   .profile-v2-card { margin-top: 12px; padding: 14px; }
   .profile-v2-card-title { margin-bottom: 10px; }
-  .profile-v2-prefs { gap: 8px; }
-  .profile-v2-pref { padding: 8px 10px; gap: 8px; }
-  .profile-v2-pref-icon { flex-basis: 30px; width: 30px; height: 30px; }
 
-  .profile-v2-act { flex: 0 0 132px; padding: 10px; gap: 5px; }
+  .profile-v2-activity {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
+  .profile-v2-act { flex: none; min-width: 0; padding: 12px 10px 10px; gap: 5px; }
   .profile-v2-act-icon { width: 30px; height: 30px; }
   .profile-v2-act-count { font-size: 18px; }
 

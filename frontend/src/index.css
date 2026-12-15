@@ -760,7 +760,7 @@ body {
   .navbar-inner { display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
   .mobile-menu-button { order: 0; margin-left: 0; }
   .navbar-brand { order: 1; margin: 0 0 0 auto; display: flex; align-items: center; }
-  .navbar-logo { height: 52px; width: auto; max-width: 160px; }
+  .navbar-logo { height: 34px; width: auto; max-width: 120px; }
 
   /* Ocultar los botones principales (Ver mapa, Ver técnicas, Contacto) en móvil
      porque ya están accesibles desde las mini-cards */
@@ -770,8 +770,8 @@ body {
 /* Responsive improvements for very small screens */
 @media (max-width: 360px) {
   .navbar-logo {
-    height: 44px;
-    max-width: 120px;
+    height: 32px;
+    max-width: 110px;
   }
 
   .navbar-inner {
@@ -915,8 +915,8 @@ body {
   }
   
   .navbar-logo {
-    height: 52px;
-    max-width: 160px;
+    height: 34px;
+    max-width: 120px;
   }
   
   .nav-links {
@@ -1017,7 +1017,7 @@ body {
     text-align: left;
   }
 
-  .mobile-drawer-logo{height:76px;width:auto;max-width:200px;object-fit:contain;display:block}
+  .mobile-drawer-logo{height:40px;width:auto;max-width:140px;object-fit:contain;display:block}
 
   .mobile-user-name{font-weight:800;color:var(--color-ink);font-size:16px}
 
@@ -1076,7 +1076,7 @@ body {
   @media (max-height: 620px) {
     .nav-links.mobile-open { gap: 2px; }
     .mobile-drawer-header { padding-bottom: 7px; margin-bottom: 2px; }
-    .mobile-drawer-logo { height: 64px; }
+    .mobile-drawer-logo { height: 34px; }
     .nav-links.mobile-open .mobile-nav-item,
     .nav-links.mobile-open > .nav-button { min-height: 42px; padding-top: 7px; padding-bottom: 7px; }
   }
@@ -1297,7 +1297,7 @@ body {
   }
   .mobile-menu-button { order: 0; margin-left: 0; }
   .navbar-brand { order: 1; margin: 0 0 0 8px; }
-  .navbar .navbar-brand .navbar-logo { width: auto; height: auto; max-width: 125px; }
+  .navbar .navbar-brand .navbar-logo { width: auto; height: 34px; max-width: 120px; }
   .navbar.mobile-menu-open .navbar-brand { visibility: hidden; }
   .mobile-settings-link {
     order: 2;
@@ -1317,5 +1317,5 @@ body {
   .nav-links.mobile-open .mobile-drawer-header { position: relative; justify-content: center; margin-bottom: 16px; }
   .nav-links.mobile-open .mobile-drawer-brand { justify-content: center; margin: 0 auto; }
   .nav-links.mobile-open .mobile-drawer-close { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
-  .nav-links.mobile-open .mobile-drawer-logo { width: auto; height: auto; max-width: 125px; }
+  .nav-links.mobile-open .mobile-drawer-logo { width: auto; height: 40px; max-width: 140px; }
 }

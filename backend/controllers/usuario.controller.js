@@ -161,7 +161,7 @@ const obtenerPerfilComunidad = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ message: 'El perfil solicitado no es válido.' });
     }
-    const usuario = await Usuario.findById(id).select('_id nombre createdAt tipoUsuario');
+    const usuario = await Usuario.findById(id).select('_id nombre avatarUrl createdAt tipoUsuario');
     if (!usuario) return res.status(404).json({ message: 'No encontramos este perfil.' });
     return res.json({ data: usuario });
   } catch (error) {
@@ -177,7 +177,7 @@ const actualizarPerfil = async (req, res) => {
       return res.status(401).json({ message: "Usuario no autenticado" });
     }
 
-    const { nombre, telefono, tipoUsuario } = req.body || {};
+    const { nombre, telefono, tipoUsuario, avatarUrl } = req.body || {};
 
     // Bloquear explícitamente cambios a isAdmin
     if (req.body?.isAdmin !== undefined) {
@@ -198,6 +198,17 @@ const actualizarPerfil = async (req, res) => {
     if (telefono !== undefined) {
       const telefonoLimpio = String(telefono || "").trim();
       usuario.telefono = telefonoLimpio || undefined;
+    }
+
+    if (avatarUrl !== undefined) {
+      const avatarLimpio = String(avatarUrl || "").trim();
+      if (avatarLimpio && !/^(https?:\/\/|data:image\/(png|jpe?g|webp);base64,)/i.test(avatarLimpio)) {
+        return res.status(400).json({ message: "La foto de perfil tiene un formato no válido" });
+      }
+      if (avatarLimpio.length > 500000) {
+        return res.status(400).json({ message: "La foto de perfil es demasiado grande" });
+      }
+      usuario.avatarUrl = avatarLimpio || "";
     }
 
     await usuario.save();
@@ -375,9 +386,22 @@ const eliminarPersonaACargo = async (req, res) => {
   }
 };
 
+const listarUsuariosAdmin = async (req, res) => {
+  try {
+    const usuarios = await Usuario.find()
+      .select('-password')
+      .sort({ createdAt: -1 });
+    res.json({ data: usuarios });
+  } catch (error) {
+    console.error("Error al listar usuarios:", error);
+    res.status(500).json({ message: "Error al obtener los usuarios" });
+  }
+};
+
 export {
   crearUsuario,
   listarUsuario,
+  listarUsuariosAdmin,
   getUserById,
   deleteUserById,
   // updeteUserById, // Eliminado por seguridad - no permite actualización arbitraria

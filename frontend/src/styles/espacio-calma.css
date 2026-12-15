@@ -1,0 +1,146 @@
+/**
+ * Espacio de Calma - vista de bajo estímulo visual.
+ * Colores suaves, bloques separados, texto breve alineado a la izquierda.
+ */
+
+.calma-page {
+  min-height: 100vh;
+  background: #F7FAFC;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px var(--page-padding-horizontal-mobile, 20px) var(--page-padding-bottom-mobile, 96px);
+}
+
+.calma-header {
+  max-width: 720px;
+  margin: 0 auto 24px;
+}
+
+.calma-header h1 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  color: var(--color-ink, #444443);
+  font-weight: 700;
+}
+
+.calma-header p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #6B7280);
+}
+
+.calma-section {
+  max-width: 720px;
+  margin: 0 auto 20px;
+}
+
+.calma-section-title {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #6B7280);
+}
+
+.calma-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calma-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-md, 16px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  text-decoration: none;
+  color: inherit;
+  min-height: 64px;
+  box-sizing: border-box;
+}
+
+.calma-card:hover {
+  border-color: var(--pastel-blue-dark, #BAE6FD);
+}
+
+.calma-card:focus-visible {
+  outline: 2px solid var(--color-brand, #43A1F2);
+  outline-offset: 2px;
+}
+
+.calma-card-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--pastel-blue, #E0F2FE);
+  color: var(--color-brand, #43A1F2);
+}
+
+.calma-card-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.calma-card-copy strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-ink, #444443);
+  line-height: 1.3;
+}
+
+.calma-card-copy small {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #6B7280);
+  line-height: 1.4;
+}
+
+.calma-card-arrow {
+  flex-shrink: 0;
+  color: var(--color-text-light, #9CA3AF);
+}
+
+.calma-card-number {
+  flex-shrink: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-brand, #43A1F2);
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 768px) {
+  .calma-page {
+    padding: 32px 32px 120px;
+  }
+
+  .calma-header {
+    margin-bottom: 28px;
+  }
+
+  .calma-header h1 {
+    font-size: 1.8rem;
+  }
+
+  .calma-section {
+    margin-bottom: 24px;
+  }
+
+  .calma-card {
+    padding: 16px 18px;
+  }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowRight, Check, CheckCircle2, CircleHelp, Link2, LoaderCircle, Pencil, Plus, Trash2, UsersRound, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, CircleHelp, Link2, LoaderCircle, Plus, Trash2, UsersRound, X } from 'lucide-react';
+import { IconoEditar } from '../components/AppIcons.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getTipoUsuario } from '../utils/userRoles.js';
 import VinculacionesFamilia from './VinculacionesFamilia.jsx';
@@ -174,7 +175,7 @@ const MiFamilia = () => {
                 <span className="family-detail-avatar" aria-hidden="true">{initials(fullName(selectedPerson))}</span>
                 <div className="family-detail-identity"><span className="family-page-eyebrow">Perfil guardado en tu cuenta</span><h2>{fullName(selectedPerson)}</h2><p>Información para organizar el acompañamiento.</p></div>
                 <div className="family-detail-actions">
-                  <button type="button" className="family-add-button" onClick={() => startEdit(selectedPerson)}><Pencil size={17} />Editar información</button>
+                  <button type="button" className="family-add-button" onClick={() => startEdit(selectedPerson)}><IconoEditar size={17} />Editar información</button>
                   <button type="button" className="family-delete-detail-button" onClick={() => setPendingDelete(selectedPerson)}><Trash2 size={17} />Eliminar perfil</button>
                 </div>
               </article>
@@ -222,7 +223,7 @@ const MiFamilia = () => {
                       <div className="family-profile-info"><h4>{fullName(person)}</h4><span className="family-profile-status"><Check size={14} />Perfil guardado</span>{person.notas && <p>{person.notas}</p>}</div>
                     </Link>
                     <div className="family-profile-actions">
-                      <button type="button" onClick={() => startEdit(person)} aria-label={`Editar ${fullName(person)}`}><Pencil size={16} /><span>Editar</span></button>
+                      <button type="button" onClick={() => startEdit(person)} aria-label={`Editar ${fullName(person)}`}><IconoEditar size={16} /><span>Editar</span></button>
                       <button type="button" className="family-delete-button" onClick={() => setPendingDelete(person)} aria-label={`Eliminar ${fullName(person)}`}><Trash2 size={16} /><span>Eliminar</span></button>
                     </div>
                   </article>

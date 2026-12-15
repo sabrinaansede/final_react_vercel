@@ -35,13 +35,13 @@ const FAQ = () => {
   }
 
   return (
-    <section id="faq" className="py-20 bg-white">
+    <section id="faq" className="section-anchor py-14 sm:py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl sm:text-5xl font-extrabold text-navy mb-4">
+        <div className="text-center mb-10">
+          <h2 className="text-4xl sm:text-5xl font-extrabold text-primary mb-4">
             Preguntas Frecuentes
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto text-lg">
+          <p className="text-gray-500 max-w-2xl mx-auto text-lg">
             Todo lo que necesitás saber sobre AutiSi.
           </p>
         </div>
@@ -58,7 +58,7 @@ const FAQ = () => {
                 aria-controls={`faq-answer-${index}`}
                 className="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-gray-50 transition-colors"
               >
-                <span className="text-base font-bold text-navy pr-4">
+                <span className="text-base font-bold text-gray-700 pr-4">
                   {faq.question}
                 </span>
                 <span className="text-primary text-2xl font-light flex-shrink-0" aria-hidden="true">

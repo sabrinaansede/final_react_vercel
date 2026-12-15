@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { ArrowUpRight, CheckCircle2, HeartHandshake, Mail, MessageCircle, Send } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Mail, MessageCircle, Send } from "lucide-react";
+import { IconoAcompanamiento } from "../components/AppIcons.jsx";
 import "../styles/contacto.css";
 
 const Contacto = () => {
@@ -70,7 +71,7 @@ const Contacto = () => {
           </section>
 
           <aside className="contact-about-card" aria-labelledby="contact-about-title">
-            <span className="contact-about-icon"><HeartHandshake size={22} /></span>
+            <span className="contact-about-icon"><IconoAcompanamiento size={22} /></span>
             <span className="contact-eyebrow">AUTISI, EN COMUNIDAD</span>
             <h2 id="contact-about-title">Cada aporte ayuda a crecer</h2>
             <p>AutiSi reúne herramientas, información y conexiones para acompañar a personas autistas, familias y quienes forman parte de su entorno.</p>

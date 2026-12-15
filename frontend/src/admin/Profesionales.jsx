@@ -1,16 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { Search, MapPin, Mail, Phone, Stethoscope, Edit, Trash2, X } from 'lucide-react';
+import { IconoBuscar, IconoUbicacion, IconoMail, IconoTelefono, IconoProfesionales, IconoEditar, IconoEliminar, IconoFlechaAbajo, IconoFlechaArriba } from '../components/AppIcons.jsx';
 import AdminPageLayout from './AdminPageLayout.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
 
+const SPECIALTY_COLORS = {
+  'Psicología': { color: '#43A1F2', background: '#EDF7FF', border: '#C6E4FF' },
+  'Fonoaudiología': { color: '#2FA8A0', background: '#EAF9F7', border: '#BDEDE8' },
+  'Terapia Ocupacional': { color: '#EC7054', background: '#FFF0ED', border: '#FFD6CC' },
+  'Psicomotricidad': { color: '#B07C0F', background: '#FBF3DF', border: '#F0DFC0' },
+  'Psicopedagogía': { color: '#2E7BB8', background: '#EAF5FF', border: '#C6E4FF' },
+  'Neuropediatría': { color: '#B95B3E', background: '#FDF0EC', border: '#F3D9CF' },
+};
+
 const AdminProfesionales = () => {
   const [profesionales, setProfesionales] = useState([]);
-  const [showForm, setShowForm] = useState(true);
+  const [showForm, setShowForm] = useState(false);
   const [editingProfesional, setEditingProfesional] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterEspecialidad, setFilterEspecialidad] = useState('');
+  const [formEspecialidad, setFormEspecialidad] = useState('');
 
   useEffect(() => {
     fetchProfesionales();
@@ -77,6 +87,7 @@ const AdminProfesionales = () => {
 
   const handleEdit = (profesional) => {
     setEditingProfesional(profesional);
+    setFormEspecialidad(profesional.especialidad || '');
     setShowForm(true);
   };
 
@@ -111,13 +122,13 @@ const AdminProfesionales = () => {
         title="Gestión de Profesionales"
         description="Administra los profesionales de la plataforma"
         actionButton={(
-          <button onClick={() => setShowForm(true)} className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors">
+          <button onClick={() => { setFormEspecialidad(''); setEditingProfesional(null); setShowForm(true); }} className="admin-btn admin-btn--primary admin-btn--sm">
             Agregar Profesional
           </button>
         )}
       >
-        <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-gray-200 bg-white">
-          <div className="w-8 h-8 rounded-full border-3 border-gray-200 border-t-[#43A1F2] animate-spin" />
+        <div className="admin-loading">
+          <div className="admin-spinner" />
         </div>
       </AdminPageLayout>
     );
@@ -129,32 +140,33 @@ const AdminProfesionales = () => {
       description="Administra los profesionales de la plataforma"
       actionButton={
         <button 
-          onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-[#43A1F2] text-white text-sm font-medium rounded-full hover:bg-[#2E7BB8] transition-colors"
+          onClick={() => { setFormEspecialidad(''); setEditingProfesional(null); setShowForm(true); }}
+          className="admin-btn admin-btn--primary admin-btn--sm"
         >
           Agregar Profesional
         </button>
       }
     >
       <div className="admin-professionals">
-        {/* Search and Filter Bar */}
-        <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="admin-professionals__search-row flex gap-4">
-            <div className="admin-professionals__search-field flex-1 relative">
-              <Search className="admin-professionals__search-icon absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} aria-hidden="true" />
-              <input
-                type="text"
-                placeholder="Buscar por nombre, apellido o especialidad..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="admin-professionals__search-input w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
-              />
-            </div>
-            <select
-              value={filterEspecialidad}
-              onChange={(e) => setFilterEspecialidad(e.target.value)}
-              className="px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
-            >
+        {/* IconoBuscar and Filter Bar */}
+        <div className="admin-card">
+          <div className="admin-card__body">
+            <div className="admin-professionals__search-row">
+              <div className="admin-professionals__search-field">
+                <IconoBuscar className="admin-professionals__search-icon" size={20} aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder="Buscar por nombre, apellido o especialidad..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="admin-professionals__search-input"
+                />
+              </div>
+              <select
+                value={filterEspecialidad}
+                onChange={(e) => setFilterEspecialidad(e.target.value)}
+                className="admin-select-filter"
+              >
               <option value="">Todas las especialidades</option>
               <option value="Psicología">Psicología</option>
               <option value="Terapia Ocupacional">Terapia Ocupacional</option>
@@ -164,84 +176,87 @@ const AdminProfesionales = () => {
               <option value="Neuropediatría">Neuropediatría</option>
             </select>
           </div>
+          </div>
         </div>
 
         {/* Form Card */}
-        {showForm && (
-          <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-            <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-[#f8fafc] to-white">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#43A1F2] to-[#2E7BB8] flex items-center justify-center text-white">
-                    <Stethoscope size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-gray-900">
-                      {editingProfesional ? 'Editar Profesional' : 'Nuevo Profesional'}
-                    </h3>
-                    <p className="text-sm text-gray-500 mt-0.5">
-                      {editingProfesional ? 'Actualiza la información del profesional' : 'Completa los datos para agregar un nuevo profesional'}
-                    </p>
-                  </div>
+        <div className="admin-card">
+            <div className="admin-card__header admin-card__header--tinted">
+              <div className="admin-card__heading">
+                {(() => {
+                  const s = SPECIALTY_COLORS[formEspecialidad];
+                  return (
+                    <span
+                      className="admin-icon-tile"
+                      style={s
+                        ? { background: s.background, color: s.color, border: `1px solid ${s.border}` }
+                        : { background: '#FFF0ED', color: '#EC7054', border: '1px solid #FFD6CC' }}
+                    >
+                      <IconoProfesionales size={22} aria-hidden="true" />
+                    </span>
+                  );
+                })()}
+                <div>
+                  <h3 className="admin-card__title">
+                    {editingProfesional ? 'Editar Profesional' : 'Nuevo Profesional'}
+                  </h3>
+                  <p className="admin-card__subtitle">
+                    {editingProfesional ? 'Actualiza la información del profesional' : 'Completa los datos para agregar un nuevo profesional'}
+                  </p>
                 </div>
-                <button
-                  onClick={() => {
-                    setShowForm(false);
-                    setEditingProfesional(null);
-                  }}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <X size={20} className="text-gray-500" />
-                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowForm((v) => !v)}
+                className="admin-icon-btn"
+                aria-expanded={showForm}
+                aria-controls="admin-professional-form-body"
+                aria-label={showForm ? 'Contraer formulario' : 'Expandir formulario'}
+              >
+                {showForm ? <IconoFlechaArriba size={20} /> : <IconoFlechaAbajo size={20} />}
+              </button>
             </div>
-            <div className="p-8">
-              <form onSubmit={handleSubmit} className="space-y-8">
+            {showForm && (
+            <div className="admin-card__body admin-card__body--roomy" id="admin-professional-form-body">
+              <form onSubmit={handleSubmit} className="admin-form">
                 {/* Información Personal */}
-                <div className="bg-[#f8fafc] rounded-xl p-6">
-                  <h4 className="text-base font-semibold text-gray-900 mb-5 flex items-center gap-2">
-                    <div className="w-1 h-5 bg-[#43A1F2] rounded-full"></div>
-                    Información Personal
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="admin-form-section">
+                  <h4 className="admin-section-title">Información Personal</h4>
+                  <div className="admin-grid-fields">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
+                      <label className="admin-field-label">Nombre</label>
                       <input
                         name="nombre"
                         defaultValue={editingProfesional?.nombre}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all"
                         placeholder="Ingresa el nombre"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Apellido</label>
+                      <label className="admin-field-label">Apellido</label>
                       <input
                         name="apellido"
                         defaultValue={editingProfesional?.apellido}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all"
                         placeholder="Ingresa el apellido"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                      <label className="admin-field-label">Email</label>
                       <input
                         name="email"
                         type="email"
                         defaultValue={editingProfesional?.email}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all"
                         placeholder="ejemplo@email.com"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                      <label className="admin-field-label">Teléfono</label>
                       <input
                         name="telefono"
                         defaultValue={editingProfesional?.telefono}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all"
                         placeholder="+54 11 1234-5678"
                       />
                     </div>
@@ -249,19 +264,16 @@ const AdminProfesionales = () => {
                 </div>
 
                 {/* Información Profesional */}
-                <div className="bg-[#f8fafc] rounded-xl p-6">
-                  <h4 className="text-base font-semibold text-gray-900 mb-5 flex items-center gap-2">
-                    <div className="w-1 h-5 bg-[#43A1F2] rounded-full"></div>
-                    Información Profesional
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="admin-form-section">
+                  <h4 className="admin-section-title">Información Profesional</h4>
+                  <div className="admin-grid-fields">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Especialidad</label>
+                      <label className="admin-field-label">Especialidad</label>
                       <select
                         name="especialidad"
                         defaultValue={editingProfesional?.especialidad}
+                        onChange={(e) => setFormEspecialidad(e.target.value)}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all bg-white"
                       >
                         <option value="">Seleccionar especialidad...</option>
                         <option value="Psicología">Psicología</option>
@@ -273,12 +285,11 @@ const AdminProfesionales = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Ubicación</label>
+                      <label className="admin-field-label">Ubicación</label>
                       <select
                         name="ubicacion"
                         defaultValue={editingProfesional?.ubicacion}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all bg-white"
                       >
                         <option value="">Seleccionar ubicación...</option>
                         <option value="CABA">CABA</option>
@@ -288,12 +299,11 @@ const AdminProfesionales = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Modalidad</label>
+                      <label className="admin-field-label">Modalidad</label>
                       <select
                         name="modalidad"
                         defaultValue={editingProfesional?.modalidad}
                         required
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all bg-white"
                       >
                         <option value="">Seleccionar modalidad...</option>
                         <option value="presencial">Presencial</option>
@@ -302,119 +312,116 @@ const AdminProfesionales = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Experiencia</label>
+                      <label className="admin-field-label">Experiencia</label>
                       <input
                         name="experiencia"
                         defaultValue={editingProfesional?.experiencia}
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all"
                         placeholder="Ej: 5 años de experiencia"
                       />
                     </div>
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Horarios</label>
+                    <div className="admin-grid-fields__span">
+                      <label className="admin-field-label">Horarios</label>
                       <input
                         name="horarios"
                         defaultValue={editingProfesional?.horarios}
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all"
                         placeholder="Ej: Lunes a Viernes 9:00-18:00"
                       />
                     </div>
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
+                    <div className="admin-grid-fields__span">
+                      <label className="admin-field-label">Descripción</label>
                       <textarea
                         name="descripcion"
                         defaultValue={editingProfesional?.descripcion}
-                        rows="4"
-                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent transition-all resize-none"
+                        rows="3"
+                        className="admin-no-resize"
                         placeholder="Describe brevemente la experiencia y enfoque del profesional..."
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 pt-6 border-t border-gray-200">
+                <div className="admin-form-footer admin-form-footer--spacious">
                   <button
                     type="button"
                     onClick={() => {
                       setShowForm(false);
                       setEditingProfesional(null);
                     }}
-                    className="px-6 py-3 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                    className="admin-btn admin-btn--ghost"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-gradient-to-r from-[#43A1F2] to-[#2E7BB8] text-white rounded-lg text-sm font-medium hover:from-[#2E7BB8] hover:to-[#43A1F2] transition-all shadow-md"
+                    className="admin-btn admin-btn--primary"
                   >
                     {editingProfesional ? 'Actualizar Profesional' : 'Guardar Profesional'}
                   </button>
                 </div>
               </form>
             </div>
+            )}
           </div>
-        )}
 
         {/* Profesionales List */}
-        <div className="bg-white rounded-xl border border-gray-200 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
-          <div className="p-6 border-b border-gray-200">
-            <h3 className="text-lg font-bold text-gray-900">Listado de Profesionales</h3>
-            <p className="text-sm text-gray-500 mt-1">{filteredProfesionales.length} profesionales registrados</p>
+        <div className="admin-card">
+          <div className="admin-card__header">
+            <h3 className="admin-card__title">Listado de Profesionales</h3>
+            <p className="admin-card__subtitle">{filteredProfesionales.length} profesionales registrados</p>
           </div>
-          <div className="divide-y divide-gray-200">
+          <div>
             {filteredProfesionales.map((prof) => (
-              <div key={prof._id} className="p-6 hover:bg-gray-50 transition-colors">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#43A1F2] to-[#2E7BB8] flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                      {prof.nombre?.charAt(0) || ''}{prof.apellido?.charAt(0) || ''}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h4 className="text-base font-semibold text-gray-900">
-                          {prof.nombre} {prof.apellido}
-                        </h4>
-                        <span className="px-2 py-1 bg-blue-50 text-blue-600 text-xs font-medium rounded-full">
-                          {prof.especialidad}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-500">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin size={14} />
-                          {prof.ubicacion}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Mail size={14} />
-                          {prof.email}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Phone size={14} />
-                          {prof.telefono}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Stethoscope size={14} />
-                          {prof.modalidad}
-                        </div>
+              <div key={prof._id} className="admin-record">
+                <div className="admin-record__row">
+                  <div className="admin-record__main">
+                    {(() => {
+                      const s = SPECIALTY_COLORS[prof.especialidad];
+                      return (
+                        <>
+                          <span
+                            className="admin-avatar"
+                            style={s ? { background: s.background, color: s.color, border: `1px solid ${s.border}` } : undefined}
+                          >
+                            {prof.nombre?.charAt(0) || ''}{prof.apellido?.charAt(0) || ''}
+                          </span>
+                          <div className="admin-record__body">
+                            <div className="admin-record__title-row">
+                              <h4 className="admin-item-title">{prof.nombre} {prof.apellido}</h4>
+                              <span
+                                className={s ? 'admin-badge' : 'admin-badge admin-tone--blue'}
+                                style={s ? { background: s.background, color: s.color, border: `1px solid ${s.border}` } : undefined}
+                              >{prof.especialidad}</span>
+                            </div>
+                      <div className="admin-record__meta">
+                        <span className="admin-record__meta-item"><IconoUbicacion size={14} />{prof.ubicacion}</span>
+                        <span className="admin-record__meta-item"><IconoMail size={14} />{prof.email}</span>
+                        <span className="admin-record__meta-item"><IconoTelefono size={14} />{prof.telefono}</span>
+                        <span className="admin-record__meta-item"><IconoProfesionales size={14} />{prof.modalidad}</span>
                       </div>
                       {prof.descripcion && (
-                        <p className="text-sm text-gray-600 mt-2 line-clamp-2">{prof.descripcion}</p>
+                        <p className="admin-record__desc">{prof.descripcion}</p>
                       )}
-                    </div>
+                          </div>
+                        </>
+                      );
+                    })()}
                   </div>
-                  <div className="flex gap-2">
+                  <div className="admin-record__side">
                     <button
                       onClick={() => handleEdit(prof)}
-                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="admin-icon-btn"
                       title="Editar"
+                      aria-label="Editar profesional"
                     >
-                      <Edit size={18} className="text-gray-600" />
+                      <IconoEditar size={18} />
                     </button>
                     <button
                       onClick={() => handleDelete(prof._id)}
-                      className="p-2 hover:bg-red-50 rounded-lg transition-colors"
+                      className="admin-icon-btn admin-icon-btn--danger"
                       title="Eliminar"
+                      aria-label="Eliminar profesional"
                     >
-                      <Trash2 size={18} className="text-red-600" />
+                      <IconoEliminar size={18} />
                     </button>
                   </div>
                 </div>
@@ -422,9 +429,9 @@ const AdminProfesionales = () => {
             ))}
           </div>
           {filteredProfesionales.length === 0 && (
-            <div className="text-center py-12">
-              <Stethoscope size={48} className="mx-auto text-gray-300 mb-4" />
-              <p className="text-gray-500">No se encontraron profesionales</p>
+            <div className="admin-empty">
+              <IconoProfesionales size={48} className="admin-empty__icon" />
+              <p>No se encontraron profesionales</p>
             </div>
           )}
         </div>

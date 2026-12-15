@@ -6,7 +6,7 @@ export const RUTINA_TEMPLATES = [
   {
     id: 'escuela',
     nombre: 'En la escuela',
-    descripcion: 'De la mochila al recreo: una secuencia visual para anticipar la jornada.',
+    descripcion: 'De la mochila al recreo: pasos listos para seguir y anticipar la jornada.',
     categoria: 'escuela',
     pasos: [
       { nombre: 'Llegar al colegio', pictograma: 'pendiente' },
@@ -20,7 +20,7 @@ export const RUTINA_TEMPLATES = [
   {
     id: 'casa',
     nombre: 'En casa',
-    descripcion: 'Rutinas de casa con pictogramas claros para cada momento del día.',
+    descripcion: 'Pasos de casa para cada momento del día, listos para personalizar.',
     categoria: 'casa',
     pasos: [
       { nombre: 'Desayunar', pictograma: 'mulberry:desayunar' },
@@ -47,7 +47,7 @@ export const RUTINA_TEMPLATES = [
   {
     id: 'personal',
     nombre: 'Cuidado personal',
-    descripcion: 'Higiene y autocuidado con pasos visuales fáciles de seguir.',
+    descripcion: 'Higiene y autocuidado: pasos simples para seguir a tu ritmo.',
     categoria: 'personal',
     pasos: [
       { nombre: 'Despertarse', pictograma: 'mulberry:despertarse' },

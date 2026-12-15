@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Star, MapPin, MessageSquare, Trash2, Edit, X, MoreVertical, ArrowLeft } from "lucide-react";
+import { Star, MapPin, Trash2, X, MoreVertical, ArrowLeft } from "lucide-react";
+import { IconoResenas, IconoEditar } from "../components/AppIcons.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./misresenas.css";
 
@@ -231,7 +232,7 @@ const MisResenas = () => {
         {!loading && reseñas.length === 0 && (
           <div className="mis-resenas-empty">
             <span className="mis-resenas-empty-icon" aria-hidden="true">
-              <MessageSquare size={26} strokeWidth={1.6} />
+              <IconoResenas size={26} />
             </span>
             <h2>Aún no has dejado reseñas.</h2>
             <p>Cuando visites un lugar del mapa, tu opinión va a aparecer acá.</p>
@@ -408,7 +409,7 @@ const MisResenas = () => {
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 md:h-9 md:px-4 rounded-lg border border-[#E2E8F0] bg-white cursor-pointer transition-all hover:bg-[#F1F5F9] text-[#43A1F2] text-xs md:text-sm font-medium"
                         onClick={() => iniciarEdicion(r)}
                       >
-                        <Edit size={16} aria-hidden="true" />
+                        <IconoEditar size={16} aria-hidden="true" />
                         Editar
                       </button>
                       <div className="relative">

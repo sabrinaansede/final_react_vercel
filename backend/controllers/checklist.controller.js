@@ -46,6 +46,68 @@ const CHECKLIST_PLANTILLAS = [
       { id: "comunidad-5", nombre: "Ir acompañado si lo necesitás", descripcion: "Pedí apoyo para sentirte más seguro.", completado: false },
     ],
   },
+  {
+    categoria: "sensorial",
+    esPlantilla: true,
+    nombre: "Gestión sensorial",
+    descripcion: "Estrategias para regular la entrada de estímulos y cuidar el bienestar sensorial.",
+    items: [
+      { id: "sensorial-1", nombre: "Identificar estímulos que molestan", descripcion: "Sonidos, luces, texturas u olores intensos.", completado: false },
+      { id: "sensorial-2", nombre: "Usar auriculares o tapones", descripcion: "Reducí el ruido cuando haga falta.", completado: false },
+      { id: "sensorial-3", nombre: "Ajustar la iluminación", descripcion: "Evitá luces muy intensas o parpadeantes.", completado: false },
+      { id: "sensorial-4", nombre: "Tener un objeto táctil", descripcion: "Algo suave o texturizado para calmarte.", completado: false },
+      { id: "sensorial-5", nombre: "Buscar un espacio tranquilo", descripcion: "Un lugar con menos estímulos para descansar.", completado: false },
+    ],
+  },
+  {
+    categoria: "comunicacion",
+    esPlantilla: true,
+    nombre: "Comunicación clara",
+    descripcion: "Formas de comunicarse de manera directa, respetuosa y accesible.",
+    items: [
+      { id: "comunicacion-1", nombre: "Usar frases cortas y concretas", descripcion: "Mensajes simples y directos.", completado: false },
+      { id: "comunicacion-2", nombre: "Apoyarse en pictogramas", descripcion: "Lo visual ayuda a entender mejor.", completado: false },
+      { id: "comunicacion-3", nombre: "Esperar el tiempo de respuesta", descripcion: "No apurar ni interrumpir.", completado: false },
+      { id: "comunicacion-4", nombre: "Respetar otras formas de comunicación", descripcion: "Gestos, escritura o conductas también comunican.", completado: false },
+    ],
+  },
+  {
+    categoria: "transiciones",
+    esPlantilla: true,
+    nombre: "Transiciones y cambios",
+    descripcion: "Ayudas para anticipar cambios de actividad y reducir la ansiedad.",
+    items: [
+      { id: "transiciones-1", nombre: "Avisar con anticipación", descripcion: "Contá qué va a pasar antes de que ocurra.", completado: false },
+      { id: "transiciones-2", nombre: "Usar una agenda visual", descripcion: "Mostrá el orden del día.", completado: false },
+      { id: "transiciones-3", nombre: "Dar tiempo de preparación", descripcion: "Un aviso previo facilita el cambio.", completado: false },
+      { id: "transiciones-4", nombre: "Tener un plan alternativo", descripcion: "Por si algo no sale como estaba previsto.", completado: false },
+    ],
+  },
+  {
+    categoria: "familia",
+    esPlantilla: true,
+    nombre: "Acuerdos en familia",
+    descripcion: "Rutinas y acuerdos compartidos para convivir mejor en casa.",
+    items: [
+      { id: "familia-1", nombre: "Definir rutinas visibles", descripcion: "Horarios y tareas claros para todos.", completado: false },
+      { id: "familia-2", nombre: "Hacer acuerdos juntos", descripcion: "Reglas pensadas entre todos.", completado: false },
+      { id: "familia-3", nombre: "Reservar tiempo de descanso", descripcion: "Cada uno necesita su espacio.", completado: false },
+      { id: "familia-4", nombre: "Celebra los avances", descripcion: "Reconocé los logros, grandes o chicos.", completado: false },
+    ],
+  },
+  {
+    categoria: "calma",
+    esPlantilla: true,
+    nombre: "Calma y regulación",
+    descripcion: "Técnicas simples para recuperar la calma en momentos de saturación.",
+    items: [
+      { id: "calma-1", nombre: "Respirar con técnica 4-7-8", descripcion: "Inhalar 4, sostener 7, exhalar 8.", completado: false },
+      { id: "calma-2", nombre: "Usar un objeto de presión", descripcion: "Una manta pesada o una pelota para apretar.", completado: false },
+      { id: "calma-3", nombre: "Contar hasta diez", descripcion: "Una pausa breve antes de reaccionar.", completado: false },
+      { id: "calma-4", nombre: "Buscar agua o algo fresco", descripcion: "Un estímulo suave ayuda a resetear.", completado: false },
+      { id: "calma-5", nombre: "Retirarse a un lugar seguro", descripcion: "Alejarse del estímulo que molesta.", completado: false },
+    ],
+  },
 ];
 
 const getAuthUserId = (req) => req.user?.id || req.user?._id;
@@ -54,7 +116,7 @@ const ensurePlantillasForUser = async (usuarioId) => {
   const existentes = await Checklist.find({
     usuario: usuarioId,
     esPlantilla: true,
-    categoria: { $in: ["casa", "escuela", "comunidad"] },
+    categoria: { $in: ["casa", "escuela", "comunidad", "sensorial", "comunicacion", "transiciones", "familia", "calma"] },
   }).select("categoria");
 
   const categoriasPresentes = new Set(existentes.map((c) => c.categoria));

@@ -70,7 +70,7 @@ export const PICTOGRAM_ROUTINES = [
     id: 'escuela',
     title: 'En la escuela',
     description: 'De la mochila al recreo: una secuencia visual para anticipar la jornada.',
-    accent: '#2E7BB8',
+    accent: '#43A1F2',
     bg: '#EAF5FF',
     steps: [
       { label: 'Llegar al colegio', pictograma: 'pendiente' },
@@ -128,8 +128,8 @@ export const PICTOGRAM_ROUTINES = [
     id: 'libre',
     title: 'Tiempo libre',
     description: 'Elegí una actividad, disfrutala y cerrá la rutina con calma.',
-    accent: '#047857',
-    bg: '#E8F5E9',
+    accent: '#B45309',
+    bg: '#FFFBEB',
     steps: [
       { label: 'Elegir la actividad', pictograma: 'pendiente' },
       { label: 'Escuchar música', pictograma: 'pendiente' },

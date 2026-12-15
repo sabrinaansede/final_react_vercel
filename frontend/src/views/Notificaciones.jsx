@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Bell, CheckCircle, AlertTriangle, Info, X, Trash2, Filter, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Info, X, Trash2, Filter, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import { IconoNotis, IconoHorario } from '../components/AppIcons.jsx';
 import '../styles/Notificaciones.css';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
@@ -27,6 +28,7 @@ const Notificaciones = () => {
       title: 'Cambio de horarios',
       message: 'El Shopping Abasto ha modificado sus horarios de atención para personas con TEA. Ahora disponible de 10:00 a 18:00.',
       type: 'warning',
+      icon: IconoHorario,
       createdAt: 'Hace 1 día',
       read: true,
       url: '/mapa',
@@ -182,14 +184,14 @@ const Notificaciones = () => {
         <div className="notificaciones-list">
           {filteredNotifications.length === 0 ? (
             <div className="notifications-empty">
-              <Bell size={48} className="notifications-empty-icon" />
+              <IconoNotis size={48} className="notifications-empty-icon" />
               <p className="notifications-empty-text">No hay notificaciones que coincidan con los filtros seleccionados.</p>
             </div>
           ) : (
             <>
               {filteredNotifications.map((notification) => {
                 const typeConfig = notificationTypes[notification.type];
-                const Icon = typeConfig.icon;
+                const Icon = notification.icon || typeConfig.icon;
                 const isExpanded = expandedId === notification.id;
                 const showExpandButton = isLongText(notification.message);
 

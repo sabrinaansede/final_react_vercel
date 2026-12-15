@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { ArrowLeft, Bell, ChevronRight, Eye, KeyRound, LockKeyhole, LogOut, Pencil, Shield, UserRound, Settings } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Clock, Eye, KeyRound, LockKeyhole, Shield, Settings, Volume2 } from 'lucide-react';
+import { IconoAmbienteVisual, IconoNotis, IconoEditar, IconoTexturas, IconoPerfil, IconoCerrarSesion } from '../components/AppIcons.jsx';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ETIQUETAS_TIPO, getTipoUsuario } from '../utils/userRoles.js';
 import './Configuracion.css';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
+
+const SENSORY_PREFS = [
+  { icon: Volume2, label: 'Necesidades auditivas', value: 'Volumen moderado', accent: '#0F766E' },
+  { icon: IconoAmbienteVisual, label: 'Ambiente visual', value: 'Luz suave', accent: '#B45309' },
+  { icon: IconoTexturas, label: 'Texturas y contacto', value: 'Toques suaves', accent: '#BE123C' },
+  { icon: Clock, label: 'Rutinas y avisos', value: 'Con anticipación', accent: '#7E22CE' },
+];
 
 const readStoredUser = () => {
   try {
@@ -89,7 +97,7 @@ const Configuracion = () => {
         </div>
         <div className="configuration-options-grid">
           <button type="button" className="configuration-option tone-blue" onClick={() => navigate('/notificaciones')}>
-            <span className="configuration-option-icon is-blue"><Bell size={19} aria-hidden="true" /></span>
+            <span className="configuration-option-icon is-blue"><IconoNotis size={19} aria-hidden="true" /></span>
             <span className="configuration-option-copy">
               <strong>Notificaciones</strong>
               <small>Consultá tus avisos en AutiSi.</small>
@@ -117,6 +125,28 @@ const Configuracion = () => {
         </div>
       </section>
 
+      <section className="configuration-section" aria-labelledby="configuration-sensory-title">
+        <div className="configuration-section-heading">
+          <h2 id="configuration-sensory-title">Preferencias sensoriales</h2>
+        </div>
+        <div className="configuration-sensory-grid">
+          {SENSORY_PREFS.map((pref) => {
+            const PrefIcon = pref.icon;
+            return (
+              <article key={pref.label} className="configuration-sensory-item">
+                <span className="configuration-sensory-icon" style={{ color: pref.accent, backgroundColor: `${pref.accent}14` }}>
+                  <PrefIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="configuration-sensory-copy">
+                  <strong>{pref.label}</strong>
+                  <small>{pref.value}</small>
+                </span>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       <section className="configuration-section" aria-labelledby="configuration-account-title">
         <div className="configuration-section-heading">
           <h2 id="configuration-account-title">Mi cuenta</h2>
@@ -124,7 +154,7 @@ const Configuracion = () => {
         <div className="configuration-account-grid">
           <article className="configuration-account-card">
             <div className="configuration-account-heading">
-              <span className="configuration-option-icon is-blue"><UserRound size={19} aria-hidden="true" /></span>
+              <span className="configuration-option-icon is-blue"><IconoPerfil size={19} aria-hidden="true" /></span>
               <div><h3>Datos personales</h3><p>Información de tu cuenta AutiSi.</p></div>
             </div>
             <dl className="configuration-account-data">
@@ -133,7 +163,7 @@ const Configuracion = () => {
               <div><dt>Tipo de cuenta</dt><dd>{ETIQUETAS_TIPO[getTipoUsuario(userData)] || 'No disponible'}</dd></div>
             </dl>
             <button type="button" className="configuration-action" onClick={() => navigate('/perfil/comunidad')}>
-              <Pencil size={15} aria-hidden="true" />
+              <IconoEditar size={15} aria-hidden="true" />
               Editar perfil
             </button>
           </article>
@@ -200,11 +230,11 @@ const Configuracion = () => {
 
           <article className="configuration-account-card">
             <div className="configuration-account-heading">
-              <span className="configuration-option-icon is-coral"><LogOut size={19} aria-hidden="true" /></span>
+              <span className="configuration-option-icon is-coral"><IconoCerrarSesion size={22} aria-hidden="true" /></span>
               <div><h3>Gestión de cuenta</h3><p>Acciones de acceso disponibles.</p></div>
             </div>
             <button type="button" className="configuration-action is-danger" onClick={() => { logout(); navigate('/login', { replace: true }); }}>
-              <LogOut size={15} aria-hidden="true" />
+              <IconoCerrarSesion size={17} aria-hidden="true" />
               Cerrar sesión
             </button>
           </article>

@@ -1,6 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Shield, Search, Star, CheckCircle, Users, MapPin, Mail, Phone, Brain, MessageSquare, ArrowRight, ArrowLeft, SlidersHorizontal, GraduationCap, HandHeart, Calendar, Filter, Map, ChevronDown, X, Mic, Activity, Move, Stethoscope, Heart, Clock, DollarSign, ShieldCheck, Video, Monitor, BookOpen, Sparkles } from 'lucide-react'
+import { Star, Users, Mail, ArrowRight, ArrowLeft, X, Heart, Monitor, BookOpen, Brain, Mic, HandHeart, Activity, GraduationCap, Stethoscope } from 'lucide-react'
+import {
+  IconoBuscar,
+  IconoFiltros,
+  IconoHorario,
+  IconoOnline,
+  IconoPerfil,
+  IconoTelefono,
+  IconoUbicacion,
+} from '../components/AppIcons.jsx'
 import '../styles/profesionales.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com'
@@ -116,6 +125,8 @@ const Profesionales = () => {
     { name: 'Psicopedagogía', icon: GraduationCap, color: '#2E7BB8', background: '#EAF5FF', border: '#C6E4FF' },
     { name: 'Neuropediatría', icon: Stethoscope, color: '#B95B3E', background: '#FDF0EC', border: '#F3D9CF' },
   ]
+  const specialtyStyleMap = Object.fromEntries(specialtyFilters.map((s) => [s.name, s]))
+  const getSpecialtyStyle = (name) => specialtyStyleMap[name] || null
   return (
     <section className="profesionales-page-new">
       <div className="profesionales-layout-new">
@@ -135,12 +146,12 @@ const Profesionales = () => {
             onSubmit={(event) => event.preventDefault()}
           >
           <div className={`search-bar-new ${showAdvancedFilters ? 'search-bar-expanded-new' : ''}`}>
-            <Search size={19} />
+            <IconoBuscar size={19} />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por nombre, especialidad, ubicación o palabra clave..."
+              placeholder="Buscar profesional..."
               aria-label="Buscar profesionales por nombre, especialidad, ubicacion o palabra clave"
             />
             <button
@@ -148,13 +159,41 @@ const Profesionales = () => {
               type="button"
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             >
-              <Filter size={18} />
+              <IconoFiltros size={16} />
               Filtros
               {activeFilterCount > 0 && <span className="filter-count-new">{activeFilterCount}</span>}
             </button>
           </div>
           <button type="submit" className="prof-search-btn">Buscar</button>
           </form>
+
+          {/* Chips rápidos de especialidad */}
+          <section className="specialties-section-new" aria-label="Filtro rápido por especialidad">
+            <p className="specialties-filter-label">Filtrá por especialidad:</p>
+            <div className="specialties-row-new" role="group">
+              <button
+                type="button"
+                className={`specialty-chip-new ${filters.especialidad === '' ? 'selected' : ''}`}
+                style={{ '--specialty-color': '#43A1F2', '--specialty-bg': '#EDF7FF', '--specialty-border': '#C6E4FF' }}
+                onClick={() => setFilters((prev) => ({ ...prev, especialidad: '' }))}
+                aria-pressed={filters.especialidad === ''}
+              >
+                <span className="specialty-chip-label">Todos</span>
+              </button>
+              {specialtyFilters.map(({ name, color, background, border }) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={`specialty-chip-new ${filters.especialidad === name ? 'selected' : ''}`}
+                  style={{ '--specialty-color': color, '--specialty-bg': background, '--specialty-border': border }}
+                  onClick={() => setFilters((prev) => ({ ...prev, especialidad: prev.especialidad === name ? '' : name }))}
+                  aria-pressed={filters.especialidad === name}
+                >
+                  <span className="specialty-chip-label">{name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
           {/* Filtros avanzados integrados en el flujo de la página */}
           {showAdvancedFilters && (
@@ -273,44 +312,6 @@ const Profesionales = () => {
             </section>
           )}
 
-          <section className="specialties-section-new" id="especialidades-profesionales" aria-label="Especialidades">
-            <div className="specialties-row-new">
-              <button
-                type="button"
-                className={`specialty-chip-new ${!filters.especialidad ? 'selected' : ''}`}
-                style={{ '--specialty-color': '#43A1F2', '--specialty-bg': '#EAF5FF', '--specialty-border': '#C6E4FF' }}
-                onClick={() => setFilters({ ...filters, especialidad: '' })}
-                aria-pressed={!filters.especialidad}
-              >
-                <span className="specialty-chip-icon-wrap"><Sparkles size={15} strokeWidth={1.8} /></span>
-                <span className="specialty-chip-label">Todas</span>
-              </button>
-              {specialtyFilters.map(({ name, icon: Icon, color, background, border }) => (
-                <button
-                  type="button"
-                  key={name}
-                  className={`specialty-chip-new ${filters.especialidad === name ? 'selected' : ''}`}
-                  style={{ '--specialty-color': color, '--specialty-bg': background, '--specialty-border': border }}
-                  onClick={() => setFilters({ ...filters, especialidad: filters.especialidad === name ? '' : name })}
-                  aria-pressed={filters.especialidad === name}
-                >
-                  <span className="specialty-chip-icon-wrap">
-                    <Icon size={26} strokeWidth={1.8} />
-                  </span>
-                  <span className="specialty-chip-label">{name}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="professional-guidance-wide-new">
-            <div className="guidance-copy-new">
-              <h2>¿No sabés qué buscar?</h2>
-              <p>Explorá nuestras especialidades y encontrá el acompañamiento ideal.</p>
-            </div>
-            <button type="button" onClick={() => document.getElementById('especialidades-profesionales')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Ver especialidades <ArrowRight size={16} /></button>
-          </section>
-
           <div className="professionals-content-layout-new">
             <section className="professionals-list-section-new" id="resultados-profesionales">
               <div className="list-header-new">
@@ -329,11 +330,13 @@ const Profesionales = () => {
 
               <div className="professionals-grid-new">
                 {visibleProfesionales.length > 0 ? (
-                  visibleProfesionales.map((prof) => (
+                  visibleProfesionales.map((prof) => {
+                    const specialtyStyle = getSpecialtyStyle(prof.especialidad)
+                    return (
                     <article key={prof._id || prof.id} className="professional-card-new">
                       <div className="professional-photo-panel-new">
-                        <div className="professional-avatar-new">
-                          {prof.foto ? <img src={prof.foto} alt={`${prof.nombre || ''} ${prof.apellido || ''}`.trim()} /> : <div className="avatar-placeholder-new">{prof.nombre?.[0]?.toUpperCase() || <Users size={28} />}</div>}
+                        <div className="professional-avatar-new" style={specialtyStyle ? { background: specialtyStyle.background, border: `1px solid ${specialtyStyle.border}` } : undefined}>
+                          {prof.foto ? <img src={prof.foto} alt={`${prof.nombre || ''} ${prof.apellido || ''}`.trim()} /> : <div className="avatar-placeholder-new" style={specialtyStyle ? { color: specialtyStyle.color } : undefined}>{prof.nombre?.[0]?.toUpperCase() || <Users size={28} />}</div>}
                         </div>
                         <span className="professional-photo-accent-new" aria-hidden="true" />
                       </div>
@@ -352,15 +355,15 @@ const Profesionales = () => {
                         {prof.especialidad && <span className="specialty-badge-new">{prof.especialidad}</span>}
                         {prof.descripcion && <p className="professional-bio-new">{prof.descripcion}</p>}
                         <div className="professional-meta-new">
-                          {prof.ubicacion && <span className="meta-item-new"><MapPin size={14} />{prof.ubicacion}</span>}
-                          {prof.modalidad && <span className="meta-item-new"><Video size={14} />{prof.modalidad === 'presencial' ? 'Presencial' : prof.modalidad === 'virtual' ? 'Online' : 'Presencial y online'}</span>}
+                          {prof.ubicacion && <span className="meta-item-new" style={specialtyStyle ? { background: specialtyStyle.background, color: specialtyStyle.color, border: `1px solid ${specialtyStyle.border}` } : undefined}><IconoUbicacion size={14} />{prof.ubicacion}</span>}
+                          {prof.modalidad && <span className="meta-item-new" style={specialtyStyle ? { background: specialtyStyle.background, color: specialtyStyle.color, border: `1px solid ${specialtyStyle.border}` } : undefined}>{prof.modalidad === 'presencial' ? <IconoPerfil size={14} /> : prof.modalidad === 'virtual' ? <IconoOnline size={14} /> : <Monitor size={14} />}{prof.modalidad === 'presencial' ? 'Presencial' : prof.modalidad === 'virtual' ? 'Online' : 'Presencial y online'}</span>}
+                          <button className="view-profile-btn-new" onClick={() => handleView(prof)}>Ver perfil <ArrowRight size={16} /></button>
                         </div>
-                      </div>
-                      <div className="professional-footer-new">
-                        <button className="view-profile-btn-new" onClick={() => handleView(prof)}>Ver perfil <ArrowRight size={16} /></button>
+                        {prof.horarios && <p className="professional-schedule-new meta-item-new" style={specialtyStyle ? { background: specialtyStyle.background, color: specialtyStyle.color, border: `1px solid ${specialtyStyle.border}` } : undefined}><IconoHorario size={14} />{prof.horarios}</p>}
                       </div>
                     </article>
-                  ))
+                    )
+                  })
                 ) : (
                   <div className="empty-state-new">
                     <p>No encontramos profesionales con esos filtros. Probá con otra búsqueda.</p>
@@ -407,7 +410,7 @@ const Profesionales = () => {
                   {selected.calificacion > 0 && (
                     <span className="profile-rating-new"><Star size={15} fill="currentColor" /> {selected.calificacion.toFixed(1)}</span>
                   )}
-                  {selected.ubicacion && <span><MapPin size={15} /> {selected.ubicacion}</span>}
+                  {selected.ubicacion && <span><IconoUbicacion size={15} /> {selected.ubicacion}</span>}
                   {selected.modalidad && <span>{selected.modalidad === 'presencial' ? 'Presencial' : selected.modalidad === 'virtual' ? 'Online' : 'Presencial y online'}</span>}
                 </div>
               </div>
@@ -440,20 +443,20 @@ const Profesionales = () => {
                   <section className="profile-info-card-new profile-contact-card-new">
                     <h3>Contacto</h3>
                     {selected.email && <a className="profile-contact-link-new profile-contact-primary-new" href={`mailto:${selected.email}`}><Mail size={17} /> Enviar un mensaje</a>}
-                    {selected.telefono && <a className="profile-contact-link-new" href={`tel:${selected.telefono}`}><Phone size={17} /> {selected.telefono}</a>}
+                    {selected.telefono && <a className="profile-contact-link-new" href={`tel:${selected.telefono}`}><IconoTelefono size={17} /> {selected.telefono}</a>}
                   </section>
                 )}
                 {(selected.modalidad || selected.ubicacion) && (
                   <section className="profile-info-card-new">
                     <h3>Atención</h3>
-                    {selected.modalidad && <p className="profile-detail-row-new">{selected.modalidad === 'presencial' ? <Users size={17} /> : selected.modalidad === 'virtual' ? <Video size={17} /> : <Monitor size={17} />}<span>{selected.modalidad === 'presencial' ? 'Presencial' : selected.modalidad === 'virtual' ? 'Online' : 'Presencial y online'}</span></p>}
-                    {selected.ubicacion && <p className="profile-detail-row-new"><MapPin size={17} /><span>{selected.ubicacion}</span></p>}
+                    {selected.modalidad && <p className="profile-detail-row-new">{selected.modalidad === 'presencial' ? <IconoPerfil size={17} /> : selected.modalidad === 'virtual' ? <IconoOnline size={17} /> : <Monitor size={17} />}<span>{selected.modalidad === 'presencial' ? 'Presencial' : selected.modalidad === 'virtual' ? 'Online' : 'Presencial y online'}</span></p>}
+                    {selected.ubicacion && <p className="profile-detail-row-new"><IconoUbicacion size={17} /><span>{selected.ubicacion}</span></p>}
                   </section>
                 )}
                 {selected.horarios && (
                   <section className="profile-info-card-new">
                     <h3>Disponibilidad</h3>
-                    <p className="profile-detail-row-new"><Clock size={17} /><span>{selected.horarios}</span></p>
+                    <p className="profile-detail-row-new"><IconoHorario size={17} /><span>{selected.horarios}</span></p>
                   </section>
                 )}
               </aside>

@@ -47,6 +47,10 @@ const usuarioSchema = new Schema({
   telefono: {
     type: String,
   },
+  avatarUrl: {
+    type: String,
+    default: "",
+  },
   tipoUsuario: {
     type: String,
     enum: TIPOS_USUARIO,

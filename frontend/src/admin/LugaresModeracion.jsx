@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MapPin, Clock, CheckCircle, XCircle, Filter, Search, Calendar, User, X, ExternalLink, LoaderCircle, Pencil, Trash2 } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
+import { IconoMapa, IconoPendiente, IconoAprobado, IconoRechazados, IconoFiltros, IconoBuscar, IconoPerfil, IconoCerrar, IconoExterno, IconoEditar, IconoEliminar } from '../components/AppIcons.jsx';
 import AdminPageLayout from './AdminPageLayout.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
@@ -344,7 +345,7 @@ const LugaresModeracion = () => {
       <span className="admin-moderation__stat-icon">
         <Icono size={18} aria-hidden="true" />
       </span>
-      <div className="min-w-0">
+      <div className="admin-min-w-0">
         <p className="admin-moderation__stat-value">{valor}</p>
         <p className="admin-moderation__stat-label">{titulo}</p>
       </div>
@@ -362,7 +363,7 @@ const LugaresModeracion = () => {
               <span className={`admin-moderation__badge ${getEstadoBadge(lugar.estado)}`}>{getEstadoLabel(lugar.estado)}</span>
             </div>
             <div className="admin-moderation__address">
-              <MapPin size={16} />
+              <IconoMapa size={16} />
               <span>{lugar.direccion || 'Dirección no disponible'}{lugar.provincia ? ` · ${lugar.provincia}` : ''}</span>
             </div>
           </div>
@@ -383,17 +384,17 @@ const LugaresModeracion = () => {
         <div className="admin-moderation__actions admin-moderation__actions--compact">
           {lugar.estado === 'pendiente' && <>
             <button type="button" onClick={() => handleAbrirAprobacion(lugar)} disabled={isProcessing} className="admin-moderation__button admin-moderation__button--sm admin-moderation__button--approve">
-              <CheckCircle size={15} /> Aprobar
+              <IconoAprobado size={15} /> Aprobar
             </button>
             <button type="button" onClick={() => handleAbrirRechazo(lugar)} disabled={isProcessing} className="admin-moderation__button admin-moderation__button--sm admin-moderation__button--reject">
-              <XCircle size={15} /> Rechazar
+              <IconoRechazados size={15} /> Rechazar
             </button>
           </>}
-          <button type="button" onClick={() => handleVerDetalles(lugar._id)} className="admin-moderation__button admin-moderation__button--sm">
+          <button type="button" onClick={() => handleVerDetalles(lugar._id)} className="admin-moderation__button admin-moderation__button--sm admin-moderation__button--primary">
             Ver detalles
           </button>
           <button type="button" onClick={() => handleAbrirEdicion(lugar)} className="admin-moderation__button admin-moderation__button--sm" title="Editar lugar">
-            <Pencil size={15} /> Editar
+            <IconoEditar size={15} /> Editar
           </button>
           <button
             type="button"
@@ -402,7 +403,7 @@ const LugaresModeracion = () => {
             title="Eliminar lugar"
             aria-label="Eliminar lugar"
           >
-            <Trash2 size={16} />
+            <IconoEliminar size={16} />
           </button>
         </div>
       </article>
@@ -412,8 +413,8 @@ const LugaresModeracion = () => {
   if (loading && !isProcessing) {
     return (
       <AdminPageLayout title="Moderación de lugares" description="Revisá las propuestas de lugares inclusivos y ayudanos a construir un mapa confiable para toda la comunidad.">
-        <div className="flex min-h-[220px] items-center justify-center">
-          <div className="w-10 h-10 border-3 border-gray-200 border-t-[#43A1F2] rounded-full animate-spin"></div>
+        <div className="admin-loading">
+          <div className="admin-spinner" />
         </div>
       </AdminPageLayout>
     );
@@ -428,26 +429,26 @@ const LugaresModeracion = () => {
               titulo="Lugares pendientes"
               valor={stats.pendientes}
               tone="pending"
-              icono={Clock}
+              icono={IconoPendiente}
             />
             <StatCard
               titulo="Lugares aprobados"
               valor={stats.aprobados}
               tone="approved"
-              icono={CheckCircle}
+              icono={IconoAprobado}
             />
             <StatCard
               titulo="Lugares rechazados"
               valor={stats.rechazados}
               tone="rejected"
-              icono={XCircle}
+              icono={IconoRechazados}
             />
           </div>
 
           {/* Filtros y búsqueda */}
-          <div className="admin-moderation__toolbar">
+          <div className="admin-moderation__toolbar admin-moderation__toolbar--bare">
             <div className="admin-moderation__filters">
-                <Filter size={17} className="shrink-0 text-slate-500" />
+                <IconoFiltros size={17} className="admin-icon--slate" />
                 <div className="admin-moderation__filter-list">
                 {[
                   { label: 'Todos', value: 'todos' },
@@ -470,7 +471,7 @@ const LugaresModeracion = () => {
                 </div>
               </div>
               <div className="admin-moderation__search">
-                <Search size={17} className="admin-moderation__search-icon" />
+                <IconoBuscar size={17} className="admin-moderation__search-icon" />
                 <input
                   type="text"
                   placeholder="Buscar lugar..."
@@ -489,7 +490,7 @@ const LugaresModeracion = () => {
           {/* Lista de lugares */}
           {lugaresFiltrados.length === 0 && !loadError ? (
             <div className="admin-moderation__empty">
-              <MapPin size={34} className="admin-moderation__empty-icon" />
+              <IconoMapa size={34} className="admin-moderation__empty-icon" />
               <h2>No hay lugares</h2>
               <p>
                 {busqueda ? 'No se encontraron lugares que coincidan con tu búsqueda.' : `No hay lugares ${filtro === 'todos' ? '' : filtro} en este momento.`}
@@ -504,10 +505,10 @@ const LugaresModeracion = () => {
           )}
           {approvalSuccess && (
             <div className="admin-moderation__success" role="status" aria-live="polite">
-              <CheckCircle size={18} aria-hidden="true" />
+              <IconoAprobado size={18} aria-hidden="true" />
               <span>{approvalSuccess}</span>
               <button type="button" onClick={() => setApprovalSuccess('')} aria-label="Cerrar notificación">
-                <X size={16} aria-hidden="true" />
+                <IconoCerrar size={16} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -525,7 +526,7 @@ const LugaresModeracion = () => {
                 className="admin-place-details__close"
                 aria-label="Cerrar detalles"
               >
-                <X size={24} />
+                <IconoCerrar size={24} />
               </button>
             </header>
 
@@ -542,7 +543,7 @@ const LugaresModeracion = () => {
                 <section className="admin-place-details__primary">
                   <h3>{lugarSeleccionado.nombre}</h3>
                   <div className="admin-place-details__address">
-                    <MapPin size={16} aria-hidden="true" />
+                    <IconoMapa size={16} aria-hidden="true" />
                     <span>{lugarSeleccionado.direccion || 'Dirección no disponible'}</span>
                   </div>
                   {lugarSeleccionado.provincia && (
@@ -550,16 +551,16 @@ const LugaresModeracion = () => {
                   )}
 
                   <div className="admin-place-details__badges">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getEstadoBadge(lugarSeleccionado.estado)}`}>
+                    <span className={`admin-moderation__badge ${getEstadoBadge(lugarSeleccionado.estado)}`}>
                       {getEstadoLabel(lugarSeleccionado.estado)}
                     </span>
                     {lugarSeleccionado.tipo && (
-                      <span className="px-2 py-1 rounded-md text-xs bg-blue-50 text-blue-700">
+                      <span className="admin-moderation__badge admin-moderation__badge--neutral">
                         {lugarSeleccionado.tipo}
                       </span>
                     )}
                     {lugarSeleccionado.certificacion && (
-                      <span className="px-2 py-1 rounded-md text-xs bg-green-50 text-green-700">
+                      <span className="admin-moderation__badge admin-moderation__badge--approved">
                         {lugarSeleccionado.certificacion}
                       </span>
                     )}
@@ -590,7 +591,7 @@ const LugaresModeracion = () => {
                   <section className="admin-place-details__section">
                     <h4>Propuesto por</h4>
                     <div className="admin-place-details__proposer">
-                      <User size={16} aria-hidden="true" />
+                      <IconoPerfil size={16} aria-hidden="true" />
                       <span>{lugarSeleccionado.propuestoPor.nombre || lugarSeleccionado.propuestoPor.email}</span>
                     </div>
                   </section>
@@ -605,7 +606,7 @@ const LugaresModeracion = () => {
                       rel="noopener noreferrer"
                       className="admin-place-details__map-link"
                     >
-                      <ExternalLink size={16} aria-hidden="true" />
+                      <IconoExterno size={16} aria-hidden="true" />
                       Ver en Google Maps
                     </a>
                   </section>
@@ -617,21 +618,21 @@ const LugaresModeracion = () => {
                     <div className="admin-place-details__history">
                       {lugarSeleccionado.historialModeracion.map((registro, index) => (
                         <div key={index} className="admin-place-details__history-item">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className={`px-2 py-1 rounded text-xs font-medium ${getEstadoBadge(registro.estado)}`}>
+                          <div className="admin-history-row">
+                            <span className={`admin-moderation__badge ${getEstadoBadge(registro.estado)}`}>
                               {getEstadoLabel(registro.estado)}
                             </span>
-                            <span className="text-xs text-gray-500">
+                            <span className="admin-history-date">
                               {new Date(registro.fechaRevision).toLocaleDateString('es-AR')}
                             </span>
                           </div>
                           {registro.administrador && (
-                            <div className="text-xs text-gray-600 mb-1">
+                            <div className="admin-history-note">
                               Por: {registro.administrador.nombre || registro.administrador.email}
                             </div>
                           )}
                           {registro.motivo && (
-                            <div className="text-xs text-gray-600">
+                            <div className="admin-history-note">
                               Motivo: {registro.motivo}
                             </div>
                           )}
@@ -661,7 +662,7 @@ const LugaresModeracion = () => {
                 onClick={() => handleAbrirEdicion(lugarSeleccionado)}
                 className="admin-place-details__action"
               >
-                <Pencil size={18} />
+                <IconoEditar size={18} />
                 Editar
               </button>
               <button
@@ -669,7 +670,7 @@ const LugaresModeracion = () => {
                 onClick={() => handleAbrirEliminacion(lugarSeleccionado)}
                 className="admin-place-details__action admin-place-details__action--reject"
               >
-                <Trash2 size={18} />
+                <IconoEliminar size={18} />
                 Eliminar
               </button>
               {lugarSeleccionado.estado === 'pendiente' && (
@@ -679,7 +680,7 @@ const LugaresModeracion = () => {
                     onClick={() => handleAbrirAprobacion(lugarSeleccionado)}
                     className="admin-place-details__action admin-place-details__action--approve"
                   >
-                    <CheckCircle size={18} />
+                    <IconoAprobado size={18} />
                     Aprobar
                   </button>
                   <button
@@ -691,7 +692,7 @@ const LugaresModeracion = () => {
                     }}
                     className="admin-place-details__action admin-place-details__action--reject"
                   >
-                    <XCircle size={18} />
+                    <IconoRechazados size={18} />
                     Rechazar
                   </button>
                 </>
@@ -714,17 +715,17 @@ const LugaresModeracion = () => {
                 className="admin-place-details__close"
                 aria-label="Cerrar confirmación"
               >
-                <X size={22} aria-hidden="true" />
+                <IconoCerrar size={22} aria-hidden="true" />
               </button>
             </header>
             <div className="admin-place-details__body admin-place-approve__body">
               <span className="admin-place-approve__icon" aria-hidden="true">
-                <CheckCircle size={25} />
+                <IconoAprobado size={25} />
               </span>
               <div className="admin-place-approve__place">
                 <h3>{lugarAprobar.nombre || 'Lugar sin nombre'}</h3>
                 {lugarAprobar.direccion && (
-                  <p><MapPin size={15} aria-hidden="true" />{lugarAprobar.direccion}</p>
+                  <p><IconoMapa size={15} aria-hidden="true" />{lugarAprobar.direccion}</p>
                 )}
               </div>
               <p className="admin-place-approve__message">
@@ -782,12 +783,12 @@ const LugaresModeracion = () => {
                 className="admin-place-details__close"
                 aria-label="Cerrar rechazo"
               >
-                <X size={22} aria-hidden="true" />
+                <IconoCerrar size={22} aria-hidden="true" />
               </button>
             </header>
             <div className="admin-place-details__body admin-place-reject__body">
               <div className="admin-place-reject__place">
-                <MapPin size={19} aria-hidden="true" />
+                <IconoMapa size={19} aria-hidden="true" />
                 <div>
                   <h3>{lugarARechazar?.nombre}</h3>
                   <p>Por favor, indicá el motivo por el que estás rechazando esta propuesta.</p>
@@ -858,117 +859,107 @@ const LugaresModeracion = () => {
                 className="admin-place-details__close"
                 aria-label="Cerrar edición"
               >
-                <X size={22} aria-hidden="true" />
+                <IconoCerrar size={22} aria-hidden="true" />
               </button>
             </header>
             <div className="admin-place-details__body admin-place-reject__body">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Nombre *</label>
+              <div className="admin-grid-fields">
+                <div className="admin-grid-fields__span">
+                  <label className="admin-field-label">Nombre *</label>
                   <input
                     type="text"
                     value={editForm.nombre}
                     onChange={(e) => setEditForm({ ...editForm, nombre: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Dirección</label>
+                <div className="admin-grid-fields__span">
+                  <label className="admin-field-label">Dirección</label>
                   <input
                     type="text"
                     value={editForm.direccion}
                     onChange={(e) => setEditForm({ ...editForm, direccion: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Provincia</label>
+                  <label className="admin-field-label">Provincia</label>
                   <input
                     type="text"
                     value={editForm.provincia}
                     onChange={(e) => setEditForm({ ...editForm, provincia: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Tipo</label>
+                  <label className="admin-field-label">Tipo</label>
                   <input
                     type="text"
                     value={editForm.tipo}
                     onChange={(e) => setEditForm({ ...editForm, tipo: e.target.value })}
                     placeholder="Ej: Parque, Café, Biblioteca"
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Latitud</label>
+                  <label className="admin-field-label">Latitud</label>
                   <input
                     type="number"
                     step="any"
                     value={editForm.latitud}
                     onChange={(e) => setEditForm({ ...editForm, latitud: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Longitud</label>
+                  <label className="admin-field-label">Longitud</label>
                   <input
                     type="number"
                     step="any"
                     value={editForm.longitud}
                     onChange={(e) => setEditForm({ ...editForm, longitud: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Certificación</label>
+                  <label className="admin-field-label">Certificación</label>
                   <input
                     type="text"
                     value={editForm.certificacion}
                     onChange={(e) => setEditForm({ ...editForm, certificacion: e.target.value })}
                     placeholder="Ej: APADEA"
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Estado</label>
+                  <label className="admin-field-label">Estado</label>
                   <select
                     value={editForm.estado}
                     onChange={(e) => setEditForm({ ...editForm, estado: e.target.value })}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent bg-white"
                   >
                     <option value="pendiente">Pendiente</option>
                     <option value="aprobado">Aprobado</option>
                     <option value="rechazado">Rechazado</option>
                   </select>
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Etiquetas sensoriales (separadas por coma)</label>
+                <div className="admin-grid-fields__span">
+                  <label className="admin-field-label">Etiquetas sensoriales (separadas por coma)</label>
                   <input
                     type="text"
                     value={editForm.etiquetasSensoriales}
                     onChange={(e) => setEditForm({ ...editForm, etiquetasSensoriales: e.target.value })}
                     placeholder="Ej: Ruido reducido, Iluminación regulable"
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">Descripción</label>
+                <div className="admin-grid-fields__span">
+                  <label className="admin-field-label">Descripción</label>
                   <textarea
                     value={editForm.descripcion}
                     onChange={(e) => setEditForm({ ...editForm, descripcion: e.target.value })}
                     rows="3"
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent resize-none"
+                    className="admin-no-resize"
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1.5">URL de foto (opcional)</label>
+                <div className="admin-grid-fields__span">
+                  <label className="admin-field-label">URL de foto (opcional)</label>
                   <input
                     type="text"
                     value={editForm.foto}
                     onChange={(e) => setEditForm({ ...editForm, foto: e.target.value })}
                     placeholder="https://..."
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent"
                   />
                 </div>
               </div>
@@ -1015,12 +1006,12 @@ const LugaresModeracion = () => {
                 className="admin-place-details__close"
                 aria-label="Cerrar eliminación"
               >
-                <X size={22} aria-hidden="true" />
+                <IconoCerrar size={22} aria-hidden="true" />
               </button>
             </header>
             <div className="admin-place-details__body admin-place-reject__body">
               <div className="admin-place-reject__place">
-                <MapPin size={19} aria-hidden="true" />
+                <IconoMapa size={19} aria-hidden="true" />
                 <div>
                   <h3>{lugarAEliminar.nombre || 'Lugar sin nombre'}</h3>
                   <p>Esta acción eliminará el lugar, sus reseñas y no se puede deshacer. Si fue propuesto por un usuario, recibirá una notificación.</p>

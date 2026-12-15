@@ -37,7 +37,7 @@ export const crearPost = async (req, res) => {
       postType: postType || null
     });
     await newPost.save();
-    await newPost.populate('user', 'nombre');
+    await newPost.populate('user', 'nombre avatarUrl');
 
     // Emitir via Socket.IO si está disponible
     try {
@@ -56,7 +56,7 @@ export const crearPost = async (req, res) => {
 
 export const listarPosts = async (req, res) => {
   try {
-    const posts = await Post.find().populate('user', 'nombre').sort({ createdAt: -1 }).limit(200);
+    const posts = await Post.find().populate('user', 'nombre avatarUrl').sort({ createdAt: -1 }).limit(200);
     res.status(200).json({ data: posts });
   } catch (err) {
     console.error(err);
@@ -72,7 +72,7 @@ export const listarPostsPorUsuario = async (req, res) => {
     }
     const posts = await Post.find({ user: userId })
       .select('author category text imageUrl createdAt likes commentsCount tags postType user')
-      .populate('user', 'nombre')
+      .populate('user', 'nombre avatarUrl')
       .sort({ createdAt: -1 })
       .limit(100);
     return res.status(200).json({ data: posts });
@@ -306,7 +306,7 @@ export const toggleSave = async (req, res) => {
 export const listarComentarios = async (req, res) => {
   try {
     const { postId } = req.params;
-    const comments = await Comment.find({ post: postId }).populate('user', 'nombre').sort({ createdAt: -1 });
+    const comments = await Comment.find({ post: postId }).populate('user', 'nombre avatarUrl').sort({ createdAt: -1 });
     res.status(200).json({ data: comments });
   } catch (err) {
     console.error('Error listar comentarios:', err);
@@ -333,7 +333,7 @@ export const crearComentario = async (req, res) => {
       parentComment: parentComment || null,
     });
     await newComment.save();
-    await newComment.populate('user', 'nombre');
+    await newComment.populate('user', 'nombre avatarUrl');
 
     // Actualizar contador de comentarios en el post
     const post = await Post.findById(postId);

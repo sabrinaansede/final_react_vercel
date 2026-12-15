@@ -12,8 +12,10 @@ import {
   crearPersonaACargo,
   actualizarPersonaACargo,
   eliminarPersonaACargo,
+  listarUsuariosAdmin,
 } from "../controllers/usuario.controller.js";
 import { authenticateToken } from "../middlewares/auth.middleware.js";
+import { isAdmin } from "../middlewares/admin.middleware.js";
 import { getJwtSecret } from "../config/jwtSecret.js";
 import { limitLoginByAccount, limitLoginByIp, limitRegistrationByIp } from "../middlewares/authRateLimit.middleware.js";
 
@@ -147,6 +149,9 @@ router.post("/login", limitLoginByIp, limitLoginByAccount, async (req, res) => {
     res.status(500).json({ message: "Error al iniciar sesión" });
   }
 });
+
+// Listado de usuarios para el panel de administración (sin contraseña)
+router.get("/", authenticateToken, isAdmin, listarUsuariosAdmin);
 
 router.get('/publico/:id', obtenerPerfilComunidad);
 router.get("/me", authenticateToken, obtenerPerfil);

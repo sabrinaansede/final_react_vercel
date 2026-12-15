@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Trash2, X, MessageSquare, Heart, Calendar, AlertTriangle, CheckCircle, ChevronDown, ChevronUp, User, MapPin } from 'lucide-react';
+
+import { IconoBuscar, IconoEliminar, IconoComunidad, IconoAdvertencia, IconoAprobado, IconoPerfil, IconoCerrar } from '../components/AppIcons.jsx';
 import AdminPageLayout from './AdminPageLayout.jsx';
 
 const API_URL = import.meta.env.VITE_API_URL || "https://autisi-backend.onrender.com";
@@ -138,7 +139,6 @@ const ComunidadAdmin = () => {
           <div className="admin-moderation__place-info">
             <h3 className="admin-moderation__place-name">{post.author || 'Usuario'}</h3>
             <div className="admin-moderation__address">
-              <Calendar size={16} />
               <span>Publicado: {formatDate(post.createdAt)}</span>
             </div>
           </div>
@@ -158,7 +158,7 @@ const ComunidadAdmin = () => {
               <button
                 type="button"
                 onClick={() => toggleText(post._id)}
-                className="mt-1 text-[13px] font-medium text-[#43A1F2] hover:text-[#2E7BB8] transition-colors"
+                className="admin-text-link admin-mt-1"
               >
                 {isExpanded ? 'Ver menos' : 'Ver publicación completa'}
               </button>
@@ -170,28 +170,29 @@ const ComunidadAdmin = () => {
           <img
             src={post.imageUrl.startsWith('http') ? post.imageUrl : `${import.meta.env.VITE_API_URL || API_URL}${post.imageUrl}`}
             alt="Imagen de la publicación"
-            className="mt-3 max-h-64 w-auto max-w-full rounded-lg border border-gray-200 object-cover"
+            className="admin-post-image"
             loading="lazy"
           />
         )}
 
-        <div className="admin-moderation__metadata">
-          {post.tags?.map((tag, i) => (
-            <span key={i} className="admin-moderation__tag">{tag}</span>
-          ))}
-          <span className="admin-moderation__date">
-            {post.likes || 0} me gusta · {post.commentsCount || 0} comentarios
-            {post.imageUrl && !isExpanded ? ' · Con imagen' : ''}
-          </span>
-        </div>
+        <div className="admin-moderation__footer">
+          <div className="admin-moderation__metadata">
+            {post.tags?.map((tag, i) => (
+              <span key={i} className="admin-moderation__tag">{tag}</span>
+            ))}
+            <span className="admin-moderation__date">
+              {post.likes || 0} me gusta
+              {post.imageUrl && !isExpanded ? ' · Con imagen' : ''}
+            </span>
+          </div>
 
-        <div className="admin-moderation__actions">
+          <div className="admin-moderation__actions">
           <button
             type="button"
             onClick={() => toggleComments(post)}
-            className="admin-moderation__button"
+            className="admin-moderation__button admin-moderation__button--primary"
           >
-            <MessageSquare size={17} />
+            <IconoComunidad size={17} />
             {commentsOpen ? 'Ocultar comentarios' : `Ver comentarios (${post.commentsCount || 0})`}
           </button>
           <button
@@ -199,51 +200,47 @@ const ComunidadAdmin = () => {
             onClick={() => openDeleteModal(post)}
             className="admin-moderation__button admin-moderation__button--reject"
           >
-            <Trash2 size={17} /> Eliminar
+            <IconoEliminar size={17} /> Eliminar
           </button>
+          </div>
         </div>
 
         {commentsOpen && (
-          <div className="mt-3 pt-3 border-t border-gray-100">
+          <div className="admin-comments">
             {commentsMap[post._id]?.loading && (
-              <div className="flex items-center gap-2 py-3 text-sm text-gray-400">
-                <div className="w-4 h-4 rounded-full border-2 border-gray-200 border-t-[#43A1F2] animate-spin" />
+              <div className="admin-comments__loading">
+                <span className="admin-spinner admin-spinner--sm" />
                 Cargando comentarios...
               </div>
             )}
             {commentsMap[post._id]?.error && (
-              <p className="py-3 text-sm text-red-500">{commentsMap[post._id].error}</p>
+              <p className="admin-comments__error">{commentsMap[post._id].error}</p>
             )}
             {commentsMap[post._id]?.data && (
               commentsMap[post._id].data.length === 0 ? (
-                <p className="py-2 text-sm text-gray-400">Esta publicación no tiene comentarios.</p>
+                <p className="admin-comments__empty">Esta publicación no tiene comentarios.</p>
               ) : (
-                <div className="flex flex-col gap-2.5">
-                  {commentsMap[post._id].data.map((comment) => (
-                    <div key={comment._id} className="bg-gray-50 border border-gray-100 rounded-lg px-3.5 py-2.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#EAF4FC] text-[#2E7BB8]">
-                          <User size={12} />
-                        </span>
-                        <span className="text-[13px] font-semibold text-gray-800">
-                          {comment.author || comment.user?.nombre || 'Usuario'}
-                        </span>
-                        <span className="text-[11px] text-gray-400 flex items-center gap-1">
-                          <Calendar size={11} />
-                          {formatDate(comment.createdAt)}
-                        </span>
-                        {comment.isUseful && (
-                          <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[#E7F5F3] text-[#2FA8A0] font-medium">
-                            Útil
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600 mt-1 whitespace-pre-wrap break-words leading-relaxed">
-                        {comment.text}
-                      </p>
+                commentsMap[post._id].data.map((comment) => (
+                  <div key={comment._id} className="admin-comment">
+                    <div className="admin-comment__head">
+                      <span className="admin-comment__avatar">
+                        <IconoPerfil size={12} />
+                      </span>
+                      <span className="admin-comment__author">
+                        {comment.author || comment.user?.nombre || 'Usuario'}
+                      </span>
+                      <span className="admin-comment__date">
+                        {formatDate(comment.createdAt)}
+                      </span>
+                      {comment.isUseful && (
+                        <span className="admin-comment__tag">Útil</span>
+                      )}
                     </div>
-                  ))}
-                </div>
+                    <p className="admin-comment__text">
+                      {comment.text}
+                    </p>
+                  </div>
+                ))
               )
             )}
           </div>
@@ -259,8 +256,11 @@ const ComunidadAdmin = () => {
     >
       <div className="admin-moderation">
         <div className="admin-moderation__toolbar">
+          <span className="admin-moderation__toolbar-count">
+            {filteredPosts.length} {filteredPosts.length === 1 ? 'publicación' : 'publicaciones'}
+          </span>
           <div className="admin-moderation__search">
-            <Search size={18} className="admin-moderation__search-icon" />
+            <IconoBuscar size={18} className="admin-moderation__search-icon" />
             <input
               type="text"
               placeholder="Buscar publicaciones..."
@@ -271,18 +271,18 @@ const ComunidadAdmin = () => {
         </div>
 
         {feedback && (
-          <div className={`admin-moderation__notice ${feedback.type === 'success' ? '!border-emerald-200 !bg-emerald-50 !text-emerald-700' : ''}`}>
+          <div className={`admin-moderation__notice ${feedback.type === 'success' ? 'admin-moderation__notice--success' : ''}`}>
             {feedback.message}
           </div>
         )}
 
         {loading ? (
-          <div className="flex min-h-[220px] items-center justify-center">
-            <div className="w-10 h-10 border-3 border-gray-200 border-t-[#43A1F2] rounded-full animate-spin"></div>
+          <div className="admin-loading">
+            <div className="admin-spinner" />
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="admin-moderation__empty">
-            <MessageSquare size={48} className="admin-moderation__empty-icon" />
+            <IconoComunidad size={48} className="admin-moderation__empty-icon" />
             <h2>Sin publicaciones</h2>
             <p>{searchTerm ? 'No hay resultados para tu búsqueda.' : 'Todavía no hay publicaciones en la comunidad.'}</p>
           </div>
@@ -298,35 +298,35 @@ const ComunidadAdmin = () => {
       {/* Modal de confirmación con motivo */}
       {postAEliminar && (
         <div className="admin-place-details__overlay">
-          <div className="admin-place-details__dialog" style={{ width: 'min(100%, 480px)' }}>
+          <div className="admin-place-details__dialog admin-place-details__dialog--sm">
             <div className="admin-place-details__header">
               <h2>Eliminar publicación</h2>
               <button type="button" onClick={() => setPostAEliminar(null)} className="admin-place-details__close">
-                <X size={18} />
+                <IconoCerrar size={18} />
               </button>
             </div>
-            <div className="admin-place-details__body" style={{ padding: '20px 22px' }}>
-              <p className="text-sm text-gray-600 mb-1">
+            <div className="admin-place-details__body">
+              <p className="admin-modal-line">
                 <strong>{postAEliminar.author || 'Usuario'}</strong> · {formatDate(postAEliminar.createdAt)}
               </p>
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="admin-modal-line--muted">
                 La publicación y sus comentarios se eliminarán permanentemente. El autor recibirá una notificación.
               </p>
 
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Motivo de la eliminación <span className="text-gray-400 font-normal">(se envía al usuario)</span>
+              <label className="admin-modal-label">
+                Motivo de la eliminación <span>(se envía al usuario)</span>
               </label>
               <textarea
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 rows="3"
                 placeholder="Ej: publicación que no respeta las normas de la comunidad"
-                className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#43A1F2] focus:border-transparent resize-none"
+                className="admin-modal-textarea"
               />
 
               {feedback && (
-                <div className={`mt-3 flex items-center gap-2 px-3 py-2 rounded-lg text-sm ${feedback.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
-                  {feedback.type === 'success' ? <CheckCircle size={16} /> : <AlertTriangle size={16} />}
+                <div className={`admin-modal-feedback ${feedback.type === 'success' ? 'admin-modal-feedback--success' : 'admin-modal-feedback--error'}`}>
+                  {feedback.type === 'success' ? <IconoAprobado size={16} /> : <IconoAdvertencia size={16} />}
                   {feedback.message}
                 </div>
               )}

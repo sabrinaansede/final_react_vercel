@@ -8,10 +8,9 @@ const DescargarApp = () => (
       <h2>Empezá a descubrir AutiSi.</h2>
       <p>Conocé un espacio pensado para acercarte herramientas y descubrir experiencias a tu manera.</p>
       <div className="final-cta-actions">
-        <a className="button button-light" href={APP_URL}>Explorar AutiSi <ArrowRight size={18} aria-hidden="true" /></a>
+        <a className="button button-primary" href={APP_URL}>Explorar AutiSi <ArrowRight size={18} aria-hidden="true" /></a>
         <a className="final-cta-login" href={`${APP_URL}/registro`}>Crear una cuenta <ExternalLink size={15} aria-hidden="true" /></a>
       </div>
-      <span className="final-cta-mark" aria-hidden="true">A</span>
     </div>
   </section>
 )

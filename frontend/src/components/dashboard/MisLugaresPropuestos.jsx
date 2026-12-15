@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Clock, CheckCircle, Info, Filter, Search, Calendar, ExternalLink, AlertCircle, ChevronRight, X } from 'lucide-react';
+import { MapPin, Clock, CheckCircle, Info, Filter, Calendar, ExternalLink, AlertCircle, ChevronRight, X } from 'lucide-react';
+import {
+  IconoBuscar,
+  IconoAlternativasSensoriales,
+  IconoAprobado,
+  IconoContaQueEsperas,
+  IconoPendiente,
+  IconoRechazados,
+} from '../AppIcons.jsx';
 import './MisLugaresPropuestos.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://autisi-backend.onrender.com';
@@ -9,19 +17,19 @@ const ESTADOS_PROPUESTA = {
   pendiente: {
     etiqueta: 'En revisión',
     clase: 'pending',
-    icono: Clock,
+    icono: IconoPendiente,
     mensaje: 'El equipo de AutiSi está revisando tu propuesta',
   },
   aprobado: {
     etiqueta: 'Publicado',
     clase: 'approved',
-    icono: CheckCircle,
+    icono: IconoAprobado,
     mensaje: '¡Este lugar ya forma parte del mapa inclusivo de AutiSi!',
   },
   rechazado: {
     etiqueta: 'No aprobado',
     clase: 'rejected',
-    icono: Info,
+    icono: IconoRechazados,
     mensaje: 'Esta propuesta no fue aprobada.',
   },
 };
@@ -154,14 +162,14 @@ const MisLugaresPropuestos = () => {
     return coincideBusqueda;
   });
 
-  const StatCard = ({ titulo, valor, tone, icono: Icono }) => (
+  const StatCard = ({ titulo, valor, tone, Icon: StatIcon }) => (
     <div className={`mlp-stat-card mlp-stat-card--${tone}`}>
       <div className="mlp-stat-content">
         <p className="mlp-stat-label">{titulo}</p>
         <p className="mlp-stat-value">{valor}</p>
       </div>
       <div className="mlp-stat-icon">
-        <Icono size={20} strokeWidth={2} aria-hidden="true" />
+        <StatIcon size={20} strokeWidth={2} aria-hidden="true" />
       </div>
     </div>
   );
@@ -212,7 +220,10 @@ const MisLugaresPropuestos = () => {
           <span>{estado.mensaje}</span>
         </div>
         {lugar.estado === 'rechazado' && motivoRechazo && (
-          <p className="mlp-rejection-reason"><strong>Motivo:</strong> {motivoRechazo}</p>
+          <p className="mlp-rejection-reason">
+            <IconoContaQueEsperas size={15} aria-hidden="true" />
+            <span><strong>Motivo:</strong> {motivoRechazo}</span>
+          </p>
         )}
 
         <div className="mlp-card-actions">
@@ -261,19 +272,19 @@ const MisLugaresPropuestos = () => {
           titulo="Pendientes"
           valor={stats.pendientes}
           tone="pending"
-          icono={Clock}
+          Icon={IconoPendiente}
         />
         <StatCard
           titulo="Aprobados"
           valor={stats.aprobados}
           tone="approved"
-          icono={CheckCircle}
+          Icon={IconoAprobado}
         />
         <StatCard
           titulo="Rechazados"
           valor={stats.rechazados}
           tone="rejected"
-          icono={Info}
+          Icon={IconoRechazados}
         />
       </div>
 
@@ -295,7 +306,7 @@ const MisLugaresPropuestos = () => {
           ))}
         </div>
         <div className="mlp-search-container">
-          <Search size={18} className="mlp-search-icon" />
+          <IconoBuscar size={18} className="mlp-search-icon" />
           <input
             type="text"
             placeholder="Buscar lugar..."
@@ -386,7 +397,10 @@ const MisLugaresPropuestos = () => {
 
               {lugarSeleccionado.etiquetasSensoriales && lugarSeleccionado.etiquetasSensoriales.length > 0 && (
                 <div className="mlp-modal-section">
-                  <h4 className="mlp-modal-section-title">Etiquetas sensoriales</h4>
+                  <h4 className="mlp-modal-section-title">
+                    <IconoAlternativasSensoriales size={16} aria-hidden="true" />
+                    Etiquetas sensoriales
+                  </h4>
                   <div className="mlp-modal-tags">
                     {lugarSeleccionado.etiquetasSensoriales.map((etiqueta, index) => (
                       <span key={index} className="mlp-modal-tag">

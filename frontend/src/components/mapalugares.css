@@ -34,6 +34,10 @@
   background: linear-gradient(135deg, #EC7054 0%, #D65A3E 100%);
 }
 
+.marker-community {
+  background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+}
+
 .marker-default {
   background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
 }
@@ -43,6 +47,13 @@
   transform: scale(1.2);
   box-shadow: 0 6px 20px rgba(67, 161, 242, 0.5);
 }
+
+.leaflet-marker-icon.selected .marker-professional { box-shadow: 0 6px 20px rgba(46, 123, 184, 0.5); }
+.leaflet-marker-icon.selected .marker-space { box-shadow: 0 6px 20px rgba(47, 168, 160, 0.5); }
+.leaflet-marker-icon.selected .marker-activity { box-shadow: 0 6px 20px rgba(236, 112, 84, 0.45); }
+.leaflet-marker-icon.selected .marker-service { box-shadow: 0 6px 20px rgba(182, 91, 62, 0.45); }
+.leaflet-marker-icon.selected .marker-community { box-shadow: 0 6px 20px rgba(234, 88, 12, 0.5); }
+.leaflet-marker-icon.selected .marker-default { box-shadow: 0 6px 20px rgba(75, 85, 99, 0.4); }
 
 /* Mejorar apariencia de markers antiguos */
 .icono-apadea .pin,
@@ -3510,12 +3521,21 @@
 .marker-activity svg { color: #A96E12; }
 .marker-service { background: #FDF0EC; }
 .marker-service svg { color: #B95B3E; }
+.marker-community { background: #FFF7ED; }
+.marker-community svg { color: #EA580C; }
 .marker-default { background: #F1F5F9; }
 .marker-default svg { color: #64748B; }
 .leaflet-marker-icon.selected .marker-circle {
   transform: scale(1.15);
   box-shadow: 0 0 0 3px rgba(67, 161, 242, 0.35), 0 4px 12px rgba(15, 35, 60, 0.18);
 }
+
+.leaflet-marker-icon.selected .marker-professional { box-shadow: 0 0 0 3px rgba(46, 123, 184, 0.35), 0 4px 12px rgba(15, 35, 60, 0.18); }
+.leaflet-marker-icon.selected .marker-space { box-shadow: 0 0 0 3px rgba(47, 168, 160, 0.35), 0 4px 12px rgba(15, 35, 60, 0.18); }
+.leaflet-marker-icon.selected .marker-activity { box-shadow: 0 0 0 3px rgba(236, 112, 84, 0.32), 0 4px 12px rgba(15, 35, 60, 0.18); }
+.leaflet-marker-icon.selected .marker-service { box-shadow: 0 0 0 3px rgba(182, 91, 62, 0.32), 0 4px 12px rgba(15, 35, 60, 0.18); }
+.leaflet-marker-icon.selected .marker-community { box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35), 0 4px 12px rgba(15, 35, 60, 0.18); }
+.leaflet-marker-icon.selected .marker-default { box-shadow: 0 0 0 3px rgba(75, 85, 99, 0.3), 0 4px 12px rgba(15, 35, 60, 0.18); }
 
 /* ===== Filtros sensoriales rápidos ===== */
 .map-sensory-chips {

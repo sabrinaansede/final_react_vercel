@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Heart, MapPin, Trash2 } from "lucide-react";
+import { IconoGuardados } from "../components/AppIcons.jsx";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { guardarLugaresGuardados, leerLugaresGuardados } from "../utils/lugaresGuardados.js";
@@ -74,7 +75,7 @@ export default function LugaresGuardados() {
         </button>
 
         <header className="lugares-guardados-header">
-          <div className="lugares-guardados-heading-icon" aria-hidden="true"><Heart size={23} /></div>
+          <div className="lugares-guardados-heading-icon" aria-hidden="true"><IconoGuardados size={23} /></div>
           <div>
             <h1>Lugares guardados</h1>
             <p>Tus lugares favoritos del mapa, reunidos en un solo lugar.</p>
@@ -98,7 +99,7 @@ export default function LugaresGuardados() {
 
         {!cargando && !error && lugaresGuardados.length === 0 && (
           <div className="lugares-guardados-state lugares-guardados-state--empty">
-            <div className="lugares-guardados-empty-icon" aria-hidden="true"><Heart size={25} /></div>
+            <div className="lugares-guardados-empty-icon" aria-hidden="true"><IconoGuardados size={25} /></div>
             <h2>Todavía no guardaste lugares</h2>
             <p>Explorá el mapa y tocá el corazón de un lugar para encontrarlo acá después.</p>
             <button type="button" onClick={() => navigate("/mapa")}>Explorar el mapa</button>

@@ -4,22 +4,24 @@ import { useSocket } from '../context/SocketContext.jsx';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
-  Heart,
   ImagePlus,
-  MessageCircle,
-  Bookmark,
   MoreHorizontal,
-  Edit,
   Trash2,
   X,
-  Search,
-  Bell,
   Reply,
   ThumbsUp,
   ArrowLeft,
-  Share2,
   SquarePen,
 } from 'lucide-react';
+import {
+  IconoComunidad,
+  IconoBuscar,
+  IconoCompartir,
+  IconoNotis,
+  IconoMeGusta,
+  IconoGuardados,
+  IconoEditar,
+} from '../components/AppIcons.jsx';
 import '../styles/comunidad.css';
 
 
@@ -57,6 +59,73 @@ const TAGS = [
   'Vida cotidiana',
   'Recursos y herramientas',
 ];
+
+const TAG_COLORS = {
+  'Rutinas': { bg: '#E7F5F3', color: '#0F766E' },
+  'Escuela': { bg: '#EAF5FF', color: '#277EC6' },
+  'Comunicación': { bg: '#F5F3FF', color: '#6D28D9' },
+  'Experiencias sensoriales': { bg: '#FFF0ED', color: '#C2410C' },
+  'Lugares inclusivos': { bg: '#E8F5E9', color: '#047857' },
+  'Vida cotidiana': { bg: '#FFFBEB', color: '#B45309' },
+  'Recursos y herramientas': { bg: '#FDF0EC', color: '#BE123C' },
+};
+
+const AVATAR_COLORS = [
+  { bg: '#EAF5FF', color: '#277EC6' },
+  { bg: '#E7F5F3', color: '#0F766E' },
+  { bg: '#FFF0ED', color: '#C2410C' },
+  { bg: '#F5F3FF', color: '#6D28D9' },
+  { bg: '#FFFBEB', color: '#B45309' },
+  { bg: '#E8F5E9', color: '#047857' },
+  { bg: '#FDF0EC', color: '#BE123C' },
+  { bg: '#E0F2FE', color: '#0369A1' },
+];
+
+const hashString = (value) =>
+  String(value || '')
+    .split('')
+    .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+
+const getTagStyle = (tag) =>
+  TAG_COLORS[tag] || AVATAR_COLORS[hashString(tag) % AVATAR_COLORS.length];
+
+const AVATAR_HUES = [
+  '#277EC6',
+  '#0F766E',
+  '#C2410C',
+  '#6D28D9',
+  '#B45309',
+  '#047857',
+  '#BE123C',
+  '#0369A1',
+];
+
+const API_BASE = import.meta.env.VITE_API_URL || import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000';
+
+const avatarImageUrl = (avatarUrl) => {
+  if (!avatarUrl) return null;
+  if (/^https?:|^data:/i.test(avatarUrl)) return avatarUrl;
+  return `${API_BASE}${avatarUrl.startsWith('/') ? '' : '/'}${avatarUrl}`;
+};
+
+const getAvatarLetters = (name = '') =>
+  (name || 'U').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+
+const renderAvatarContent = (name, avatarUrl) => {
+  const src = avatarImageUrl(avatarUrl);
+  return src
+    ? <img src={src} alt="" className="comunidad-avatar-img" loading="lazy" />
+    : getAvatarLetters(name);
+};
+
+const getAvatarStyle = (name) => {
+  const color = AVATAR_HUES[hashString(name) % AVATAR_HUES.length];
+  return {
+    color,
+    backgroundColor: `color-mix(in srgb, ${color} 14%, #FFFFFF)`,
+    boxShadow: `inset 0 0 0 1px ${color}30`,
+  };
+};
 
 const getCommentId = (comment) => {
   const id = comment?._id || comment?.id;
@@ -571,7 +640,9 @@ const Comunidad = () => {
   };
 
   const isPostOwner = (post) => {
-    return post.author === userName;
+    const postUserName = post.user?.nombre || post.author;
+    const currentUserName = usuario?.nombre || userName;
+    return postUserName === currentUserName || postUserName === userName;
   };
 
   const toggleSave = async (id) => {
@@ -626,7 +697,7 @@ const Comunidad = () => {
       .filter((post) => {
         // Filtro por vista de descubrimiento
         if (activeDiscover === 'guardados' && !post.saved) return false;
-        if (activeDiscover === 'mias' && post.author !== userName) return false;
+        if (activeDiscover === 'mias' && (post.user?.nombre || post.author) !== (usuario?.nombre || userName)) return false;
         if (activeDiscover === 'preguntas' && post.postType !== 'pregunta' && post.postType !== 'recomendacion' && post.postType !== 'consulta') return false;
 
         // Filtro por etiqueta
@@ -661,7 +732,7 @@ const Comunidad = () => {
           <header className="comunidad-topbar">
             <h1 className="sr-only">Comunidad</h1>
             <div className="comunidad-topbar-search">
-              <Search size={18} className="comunidad-search-icon" />
+              <IconoBuscar size={18} className="comunidad-search-icon" />
               <input
                 className="comunidad-search-input"
                 type="search"
@@ -682,7 +753,7 @@ const Comunidad = () => {
                 title="Publicaciones guardadas"
                 aria-label="Publicaciones guardadas"
               >
-                <Bookmark size={20} aria-hidden="true" />
+                <IconoGuardados size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -691,7 +762,7 @@ const Comunidad = () => {
                 title="Notificaciones"
                 aria-label="Notificaciones"
               >
-                <Bell size={20} aria-hidden="true" />
+                <IconoNotis size={20} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -699,8 +770,9 @@ const Comunidad = () => {
                 title="Mi perfil de Comunidad"
                 aria-label="Abrir mi perfil de Comunidad"
                 onClick={() => navigate(usuario?._id ? `/comunidad/usuarios/${usuario._id}` : '/perfil')}
+                style={getAvatarStyle(usuario?.nombre || usuario?.email || 'Yo')}
               >
-                {userInitials}
+                {renderAvatarContent(userName, usuario?.avatarUrl)}
               </button>
             </div>
           </header>
@@ -737,8 +809,8 @@ const Comunidad = () => {
                   setTimeout(() => textareaRef.current?.focus(), 100);
                 }}
               >
-                <div className="comunidad-avatar-small">
-                  {userInitials}
+                <div className="comunidad-avatar-small" style={getAvatarStyle(usuario?.nombre || usuario?.email || 'Yo')}>
+                  {renderAvatarContent(userName, usuario?.avatarUrl)}
                 </div>
                 <div className="comunidad-composer-placeholder">
                   ¿Qué querés compartir hoy?
@@ -772,8 +844,8 @@ const Comunidad = () => {
             ) : (
               <div className="comunidad-composer-expanded">
                 <div className="comunidad-composer-header">
-                  <div className="comunidad-avatar-small">
-                    {userInitials}
+                  <div className="comunidad-avatar-small" style={getAvatarStyle(usuario?.nombre || usuario?.email || 'Yo')}>
+                    {renderAvatarContent(userName, usuario?.avatarUrl)}
                   </div>
                   <button
                     onClick={() => {
@@ -895,7 +967,7 @@ const Comunidad = () => {
           {/* Posts Feed */}
           {(detailPostId ? posts.filter((item) => String(item._id || item.id) === String(detailPostId)) : filteredPosts).length === 0 ? (
               <div className="comunidad-empty-state">
-                <MessageCircle size={48} className="comunidad-empty-icon" />
+                <IconoComunidad size={48} className="comunidad-empty-icon" />
                 <h2 className="comunidad-empty-title">
                   {detailPostId && !postsLoaded ? 'Cargando publicación…' : detailPostId ? 'No encontramos esta publicación' : activeDiscover === 'guardados' ? 'No hay publicaciones guardadas' :
                    activeDiscover === 'paravos' ? 'Todavía no hay contenido recomendado' :
@@ -925,11 +997,11 @@ const Comunidad = () => {
                         aria-disabled={!post.user?._id && !post.user}
                         aria-label={post.user?._id || post.user ? `Ver perfil de ${post.author || 'usuario'}` : undefined}
                       >
-                        <div className="comunidad-post-avatar">
-                          {(post.author || 'Usuario').split(' ').map((segment) => segment[0]).join('').slice(0, 2).toUpperCase()}
+                        <div className="comunidad-post-avatar" style={getAvatarStyle(post.user?.nombre || post.author || 'Usuario')}>
+                          {renderAvatarContent(post.user?.nombre || post.author || 'Usuario', post.user?.avatarUrl)}
                         </div>
                         <div className="comunidad-post-author-info">
-                          <p className="comunidad-post-author-name">{post.author}</p>
+                          <p className="comunidad-post-author-name">{post.user?.nombre || post.author}</p>
                         <div className="comunidad-post-meta">
                           <span className="comunidad-post-time">
                             {getTimeAgo(post.createdAt || post.date || Date.now())}
@@ -973,7 +1045,7 @@ const Comunidad = () => {
                                     }}
                                     className="comunidad-post-menu-item"
                                   >
-                                    <Edit size={16} aria-hidden="true" />
+                                    <IconoEditar size={16} aria-hidden="true" />
                                     Editar
                                   </button>
                                   <button
@@ -999,7 +1071,7 @@ const Comunidad = () => {
                                 }}
                                 className="comunidad-post-menu-item"
                               >
-                                <Share2 size={16} aria-hidden="true" />
+                                <IconoCompartir size={16} aria-hidden="true" />
                                 Compartir
                               </button>
                             </div>
@@ -1062,7 +1134,7 @@ const Comunidad = () => {
                   {post.tags && post.tags.length > 0 && (
                     <div className="comunidad-post-tags">
                       {post.tags.map((tag, idx) => (
-                        <span key={idx} className="comunidad-post-tag">
+                        <span key={idx} className="comunidad-post-tag" style={getTagStyle(tag)}>
                           #{tag}
                         </span>
                       ))}
@@ -1075,17 +1147,28 @@ const Comunidad = () => {
                       onClick={() => toggleLike(post._id || post.id)}
                       className={`comunidad-action-btn ${post.liked ? 'liked' : ''}`}
                     >
-                      <Heart size={20} fill={post.liked ? 'currentColor' : 'none'} />
+                      <IconoMeGusta size={20} />
                       <span className="comunidad-action-label">Me gusta</span>
                       <span className="comunidad-action-count">{post.likes || 0}</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigate(`/comunidad/publicacion/${post._id || post.id}`, { state: { from: location.pathname } })}
-                      className="comunidad-action-btn"
+                      onClick={() => {
+                        const postId = post._id || post.id;
+                        const willOpen = !openComments[postId];
+                        toggleComments(postId);
+                        if (willOpen) {
+                          setTimeout(() => {
+                            const section = document.getElementById(`comunidad-comments-${postId}`);
+                            section?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            section?.querySelector('textarea')?.focus({ preventScroll: true });
+                          }, 80);
+                        }
+                      }}
+                      className={`comunidad-action-btn${openComments[post._id || post.id] ? ' is-comments-open' : ''}`}
                     >
-                      <MessageCircle size={20} />
-                      <span className="comunidad-action-label">Comentar</span>
+                      <IconoComunidad size={20} />
+                      <span className="comunidad-action-label">{openComments[post._id || post.id] ? 'Ocultar' : 'Comentar'}</span>
                       <span className="comunidad-action-count">{post.commentsCount || 0}</span>
                     </button>
                     <button
@@ -1093,7 +1176,7 @@ const Comunidad = () => {
                       onClick={() => handleShare(post)}
                       className="comunidad-action-btn"
                     >
-                      <Share2 size={20} />
+                      <IconoCompartir size={20} />
                       <span className="comunidad-action-label">Compartir</span>
                     </button>
                     <button
@@ -1101,13 +1184,13 @@ const Comunidad = () => {
                       onClick={() => toggleSave(post._id || post.id)}
                       className={`comunidad-action-btn comunidad-action-btn--save ${post.saved ? 'saved' : ''}`}
                     >
-                      <Bookmark size={20} fill={post.saved ? 'currentColor' : 'none'} />
+                      <IconoGuardados size={20} />
                       <span className="comunidad-action-label">{post.saved ? 'Guardado' : 'Guardar'}</span>
                     </button>
                   </div>
 
                   {openComments[post._id || post.id] && (
-                      <div className="comunidad-comments-section">
+                      <div id={`comunidad-comments-${post._id || post.id}`} className="comunidad-comments-section">
                         {loadingComments[post._id || post.id] ? (
                           <div className="comunidad-comments-loading">
                             <div className="comunidad-loading-spinner"></div>
@@ -1124,16 +1207,16 @@ const Comunidad = () => {
                                 return (
                                   <div key={comment._id || comment.id} className="comunidad-comment">
                                     <div className="comunidad-comment-header">
-                                      <div className="comunidad-comment-avatar">
-                                        {(comment.author || 'U').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
+                                      <div className="comunidad-comment-avatar" style={getAvatarStyle(comment.user?.nombre || comment.author)}>
+                                        {renderAvatarContent(comment.user?.nombre || comment.author, comment.user?.avatarUrl)}
                                       </div>
                                       <div className="comunidad-comment-info">
                                         {comment.user?._id || comment.user ? (
                                           <Link className="comunidad-comment-author comunidad-profile-text-link" to={`/comunidad/usuarios/${comment.user?._id || comment.user}`}>
-                                            {comment.author}
+                                            {comment.user?.nombre || comment.author}
                                           </Link>
                                         ) : (
-                                          <span className="comunidad-comment-author">{comment.author}</span>
+                                          <span className="comunidad-comment-author">{comment.user?.nombre || comment.author}</span>
                                         )}
                                         <span className="comunidad-comment-date">
                                           {getTimeAgo(comment.createdAt)}
@@ -1198,16 +1281,16 @@ const Comunidad = () => {
                                         {replies.map((reply) => (
                                           <div key={reply._id || reply.id} className="comunidad-comment comunidad-reply">
                                             <div className="comunidad-comment-header">
-                                              <div className="comunidad-comment-avatar comunidad-reply-avatar">
-                                                {(reply.author || 'U').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()}
+                                              <div className="comunidad-comment-avatar comunidad-reply-avatar" style={getAvatarStyle(reply.user?.nombre || reply.author)}>
+                                                {renderAvatarContent(reply.user?.nombre || reply.author, reply.user?.avatarUrl)}
                                               </div>
                                               <div className="comunidad-comment-info">
                                                 {reply.user?._id || reply.user ? (
                                                   <Link className="comunidad-comment-author comunidad-profile-text-link" to={`/comunidad/usuarios/${reply.user?._id || reply.user}`}>
-                                                    {reply.author}
+                                                    {reply.user?.nombre || reply.author}
                                                   </Link>
                                                 ) : (
-                                                  <span className="comunidad-comment-author">{reply.author}</span>
+                                                  <span className="comunidad-comment-author">{reply.user?.nombre || reply.author}</span>
                                                 )}
                                                 <span className="comunidad-comment-date">
                                                   {getTimeAgo(reply.createdAt)}
@@ -1225,7 +1308,7 @@ const Comunidad = () => {
                           </div>
                         ) : (
                           <div className="comunidad-comments-empty">
-                            <MessageCircle size={32} />
+                            <IconoComunidad size={32} />
                             <p>Todavía no hay comentarios. ¡Sé el primero en comentar!</p>
                           </div>
                         )}
@@ -1263,7 +1346,7 @@ const Comunidad = () => {
                 <div className="comunidad-edit-modal-header-content">
                   <div className="comunidad-edit-modal-title-group">
                     <div className="comunidad-edit-modal-icon">
-                      <Edit size={20} />
+                      <IconoEditar size={20} />
                     </div>
                     <div>
                       <h3 className="comunidad-edit-modal-title">Editar publicación</h3>

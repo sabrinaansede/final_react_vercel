@@ -1,5 +1,7 @@
-import { ArrowRight, BookOpen, Compass, ListChecks } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { APP_URL } from '../config/appUrl.js'
+import Pilares from './Pilares'
+import { IconoChecklist, IconoComunidad, IconoMapa } from './AppIcons'
 
 const QueEs = () => (
   <section id="que-es" className="about-section section-anchor">
@@ -13,15 +15,19 @@ const QueEs = () => (
         </p>
         <a className="text-link" href={APP_URL}>Descubrí todo lo que ofrece AutiSi <ArrowRight size={17} aria-hidden="true" /></a>
         <div className="about-points" aria-label="Qué podés hacer en AutiSi">
-          <span><Compass size={17} aria-hidden="true" /> Explorar</span>
-          <span><ListChecks size={17} aria-hidden="true" /> Prepararte</span>
-          <span><BookOpen size={17} aria-hidden="true" /> Informarte</span>
+          <span><IconoMapa size={17} /> Explorar</span>
+          <span><IconoChecklist size={17} /> Prepararte</span>
+          <span><IconoComunidad size={17} /> Informarte</span>
         </div>
       </div>
 
       <div className="about-visual">
         <img className="about-family-photo" src="/assets/autismo.jpg" alt="Una persona adulta acompaña a un niño durante una actividad en casa" width="1077" height="716" loading="lazy" decoding="async" />
       </div>
+    </div>
+
+    <div className="section-container about-pillars">
+      <Pilares />
     </div>
   </section>
 )
